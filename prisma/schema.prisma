@@ -1,0 +1,62 @@
+
+generator client {
+   provider     = "prisma-client"
+   output       = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum Role {
+  ADMIN
+  COACH
+  ATHLETE
+}
+model User {
+  id        Int       @id @default(autoincrement())
+  role      Role
+  email     String    @unique
+  phone     String?
+  firstName String?
+  lastName  String?
+  dateOfBirth DateTime?
+  gender    Gender?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  athleteProfile Athlete? @relation("UserToAthlete")
+  coachProfile   Coach?   @relation("UserToCoach")
+}
+
+model Coach {
+  id                Int       @id @default(autoincrement())
+  userId            Int       @unique
+  user              User      @relation("UserToCoach", fields: [userId], references: [id])
+  
+  athletes          Athlete[] @relation("CoachToAthletes")
+
+  specialization String?
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Athlete {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation("UserToAthlete", fields: [userId], references: [id])
+  coachId   Int
+  coach     Coach    @relation("CoachToAthletes", fields: [coachId], references: [id])
+  
+  height    Float?
+  weight    Float?
+  position  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

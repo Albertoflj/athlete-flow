@@ -1,6 +1,25 @@
 services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    container_name: athlete-flow-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: athlete_flow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   app:
     build: .
+    image: athlete-flow-app
     ports:
       - "3000:3000"
     volumes:
@@ -8,3 +27,24 @@ services:
       - /app/node_modules
     environment:
       NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/athlete_flow?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+
+  studio:
+    image: athlete-flow-app
+    ports:
+      - "5555:5555"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/athlete_flow?schema=public
+    command: npm run db:studio
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
