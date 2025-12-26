@@ -18,17 +18,67 @@ enum Role {
   COACH
   ATHLETE
 }
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
+}
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@map("session")
+}
+
 model User {
-  id        Int       @id @default(autoincrement())
-  role      Role
-  email     String    @unique
-  phone     String?
-  firstName String?
-  lastName  String?
-  dateOfBirth DateTime?
-  gender    Gender?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  role          Role
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  phone         String?
+  name          String?
+  firstName     String?
+  lastName      String?
+  dateOfBirth   DateTime?
+  gender        Gender?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
 
   athleteProfile Athlete? @relation("UserToAthlete")
   coachProfile   Coach?   @relation("UserToCoach")
@@ -36,7 +86,7 @@ model User {
 
 model Coach {
   id                Int       @id @default(autoincrement())
-  userId            Int       @unique
+  userId            String    @unique
   user              User      @relation("UserToCoach", fields: [userId], references: [id])
   
   athletes          Athlete[] @relation("CoachToAthletes")
@@ -49,7 +99,7 @@ model Coach {
 
 model Athlete {
   id        Int      @id @default(autoincrement())
-  userId    Int      @unique
+  userId    String   @unique
   user      User     @relation("UserToAthlete", fields: [userId], references: [id])
   coachId   Int
   coach     Coach    @relation("CoachToAthletes", fields: [coachId], references: [id])
