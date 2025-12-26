@@ -1,5 +1,9 @@
-import { ComponentExample } from "@/components/component-example";
+import LogInOut from '@/components/LogInOut';
 
 export default function Page() {
-return <ComponentExample />;
+  return (
+    <div className="flex justify-center items-center h-screen">
+      <LogInOut />
+    </div>
+  );
 }
