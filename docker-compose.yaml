@@ -46,5 +46,19 @@ services:
       db:
         condition: service_healthy
 
+  python-service:
+    build: ./python-service
+    container_name: athlete-flow-python
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./python-service:/app
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/athlete_flow?schema=public
+      PYTHON_SERVICE_URL: http://python-service:8000
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
