@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { signUp } from "@/lib/auth-client";
+import { signUp, useSession } from "@/lib/auth-client";
 import { Role, Gender } from "@/generated/prisma/enums";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Card,
   CardContent,
@@ -25,10 +26,17 @@ import {
 
 export default function SignUpPage() {
   const router = useRouter();
+  const { data: session, isPending } = useSession();
   const [error, setError] = useState<string | null>(null);
   const [role, setRole] = useState<Role>("ATHLETE");
   const [gender, setGender] = useState<Gender | "">("");
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isPending && session?.user) {
+      router.push("/");
+    }
+  }, [session, isPending, router]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -62,6 +70,18 @@ export default function SignUpPage() {
     } else {
       router.push("/");
     }
+  }
+
+  if (isPending) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-neutral-950">
+        <Spinner size="lg" className="text-white" />
+      </main>
+    );
+  }
+
+  if (session?.user) {
+    return null;
   }
 
   return (
