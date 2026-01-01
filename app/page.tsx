@@ -2,15 +2,24 @@
 
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "@/lib/auth-client";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function Home() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession();
 
   const handleSignOut = async () => {
     await signOut();
     router.push("/");
   };
+
+  if (isPending) {
+    return (
+      <main className="flex items-center justify-center h-screen bg-neutral-950 text-white">
+        <Spinner size="lg" className="text-white" />
+      </main>
+    );
+  }
 
   return (
     <main className="flex items-center justify-center h-screen bg-neutral-950 text-white">
