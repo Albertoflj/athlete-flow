@@ -3,10 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "@/lib/auth-client";
 import { Spinner } from "@/components/ui/spinner";
+import { useEffect } from "react";
 
 export default function Home() {
   const router = useRouter();
   const { data: session, isPending } = useSession();
+
+  useEffect(() => {
+    if (!isPending && session?.user) {
+      if (session.user.role === "UNDETERMINED") {
+        router.push("/profile-setup");
+      } else {
+        router.push("/dashboard");
+      }
+    }
+  }, [session, isPending, router]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -21,8 +32,17 @@ export default function Home() {
     );
   }
 
+  if (session?.user) {
+    return null;
+  }
+
   return (
-    <main className="flex items-center justify-center h-screen bg-neutral-950 text-white">
+    <main className="flex flex-col items-center justify-center h-screen bg-neutral-950 text-white gap-6">
+      {session?.user && (
+        <div className="text-lg">
+          You are <span className="font-semibold capitalize">{session.user.role?.toLowerCase()}</span>
+        </div>
+      )}
       <div className="flex gap-4">
         {session?.user ? (
           <button

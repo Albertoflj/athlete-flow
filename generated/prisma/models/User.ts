@@ -323,7 +323,7 @@ export type UserScalarWhereWithAggregatesInput = {
 
 export type UserCreateInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -342,7 +342,7 @@ export type UserCreateInput = {
 
 export type UserUncheckedCreateInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -399,7 +399,7 @@ export type UserUncheckedUpdateInput = {
 
 export type UserCreateManyInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -562,7 +562,7 @@ export type UserUpdateOneRequiredWithoutAthleteProfileNestedInput = {
 
 export type UserCreateWithoutAccountsInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -580,7 +580,7 @@ export type UserCreateWithoutAccountsInput = {
 
 export type UserUncheckedCreateWithoutAccountsInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -650,7 +650,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
 
 export type UserCreateWithoutSessionsInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -668,7 +668,7 @@ export type UserCreateWithoutSessionsInput = {
 
 export type UserUncheckedCreateWithoutSessionsInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -738,7 +738,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
 
 export type UserCreateWithoutCoachProfileInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -756,7 +756,7 @@ export type UserCreateWithoutCoachProfileInput = {
 
 export type UserUncheckedCreateWithoutCoachProfileInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -826,7 +826,7 @@ export type UserUncheckedUpdateWithoutCoachProfileInput = {
 
 export type UserCreateWithoutAthleteProfileInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null
@@ -844,7 +844,7 @@ export type UserCreateWithoutAthleteProfileInput = {
 
 export type UserUncheckedCreateWithoutAthleteProfileInput = {
   id?: string
-  role: $Enums.Role
+  role?: $Enums.Role
   email: string
   emailVerified?: boolean
   phone?: string | null

@@ -17,6 +17,7 @@ enum Role {
   ADMIN
   COACH
   ATHLETE
+  UNDETERMINED
 }
 model Account {
   id                    String    @id
@@ -65,7 +66,7 @@ model Session {
 
 model User {
   id            String    @id @default(cuid())
-  role          Role
+  role          Role      @default(UNDETERMINED)
   email         String    @unique
   emailVerified Boolean   @default(false)
   phone         String?

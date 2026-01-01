@@ -16,9 +16,9 @@ export const auth = betterAuth({
         required: false,
       },
       role: {
-        type: ['ADMIN', 'COACH', 'ATHLETE'],
-        required: true,
-        defaultValue: 'ATHLETE',
+        type: ['ADMIN', 'COACH', 'ATHLETE', 'UNDETERMINED'],
+        required: false,
+        defaultValue: 'UNDETERMINED',
       },
       firstName: {
         type: 'string',

@@ -4,16 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signUp, useSession } from "@/lib/auth-client";
-import { Role, Gender } from "@/generated/prisma/enums";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -28,8 +20,6 @@ export default function SignUpPage() {
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const [error, setError] = useState<string | null>(null);
-  const [role, setRole] = useState<Role>("ATHLETE");
-  const [gender, setGender] = useState<Gender | "">("");
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -45,9 +35,6 @@ export default function SignUpPage() {
 
     const formData = new FormData(e.currentTarget);
 
-    const dateOfBirthValue = formData.get("dateOfBirth") as string;
-    const dateOfBirth = dateOfBirthValue ? new Date(dateOfBirthValue) : undefined;
-
     const firstName = formData.get("firstName") as string;
     const lastName = formData.get("lastName") as string;
     
@@ -57,10 +44,6 @@ export default function SignUpPage() {
       name: `${firstName} ${lastName}`,
       email: formData.get("email") as string,
       password: formData.get("password") as string,
-      role: role,
-      phone: (formData.get("phone") as string) || undefined,
-      dateOfBirth: dateOfBirth,
-      gender: gender || undefined,
     });
 
     setIsLoading(false);
@@ -68,7 +51,7 @@ export default function SignUpPage() {
     if (res.error) {
       setError(res.error.message || "Something went wrong.");
     } else {
-      router.push("/");
+      router.push("/profile-setup");
     }
   }
 
@@ -155,66 +138,6 @@ export default function SignUpPage() {
               <p className="text-xs text-muted-foreground">
                 Must be at least 8 characters
               </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="role">Role</Label>
-              <Select
-                value={role}
-                onValueChange={(value) => setRole(value as Role)}
-                required
-                disabled={isLoading}
-              >
-                <SelectTrigger id="role">
-                  <SelectValue placeholder="Select role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ATHLETE">Athlete</SelectItem>
-                  <SelectItem value="COACH">Coach</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone <span className="text-muted-foreground">(Optional)</span></Label>
-              <Input
-                id="phone"
-                name="phone"
-                type="tel"
-                placeholder="+1 (555) 000-0000"
-                disabled={isLoading}
-                autoComplete="tel"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="dateOfBirth">Date of Birth <span className="text-muted-foreground">(Optional)</span></Label>
-                <Input
-                  id="dateOfBirth"
-                  name="dateOfBirth"
-                  type="date"
-                  disabled={isLoading}
-                  autoComplete="bday"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="gender">Gender <span className="text-muted-foreground">(Optional)</span></Label>
-                <Select
-                  value={gender}
-                  onValueChange={(value) => setGender(value as Gender)}
-                  disabled={isLoading}
-                >
-                  <SelectTrigger id="gender">
-                    <SelectValue placeholder="Select" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="MALE">Male</SelectItem>
-                    <SelectItem value="FEMALE">Female</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
             </div>
 
             <Button

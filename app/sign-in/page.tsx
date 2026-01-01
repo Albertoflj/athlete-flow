@@ -24,7 +24,11 @@ export default function SignInPage() {
 
   useEffect(() => {
     if (!isPending && session?.user) {
-      router.push("/");
+      if (session.user.role === "UNDETERMINED") {
+        router.push("/profile-setup");
+      } else {
+        router.push("/dashboard");
+      }
     }
   }, [session, isPending, router]);
 

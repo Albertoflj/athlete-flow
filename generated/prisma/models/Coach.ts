@@ -360,11 +360,6 @@ export type CoachSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
 }
 
-export type CoachScalarRelationFilter = {
-  is?: Prisma.CoachWhereInput
-  isNot?: Prisma.CoachWhereInput
-}
-
 export type CoachCreateNestedOneWithoutUserInput = {
   create?: Prisma.XOR<Prisma.CoachCreateWithoutUserInput, Prisma.CoachUncheckedCreateWithoutUserInput>
   connectOrCreate?: Prisma.CoachCreateOrConnectWithoutUserInput
@@ -411,10 +406,12 @@ export type CoachCreateNestedOneWithoutAthletesInput = {
   connect?: Prisma.CoachWhereUniqueInput
 }
 
-export type CoachUpdateOneRequiredWithoutAthletesNestedInput = {
+export type CoachUpdateOneWithoutAthletesNestedInput = {
   create?: Prisma.XOR<Prisma.CoachCreateWithoutAthletesInput, Prisma.CoachUncheckedCreateWithoutAthletesInput>
   connectOrCreate?: Prisma.CoachCreateOrConnectWithoutAthletesInput
   upsert?: Prisma.CoachUpsertWithoutAthletesInput
+  disconnect?: Prisma.CoachWhereInput | boolean
+  delete?: Prisma.CoachWhereInput | boolean
   connect?: Prisma.CoachWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CoachUpdateToOneWithWhereWithoutAthletesInput, Prisma.CoachUpdateWithoutAthletesInput>, Prisma.CoachUncheckedUpdateWithoutAthletesInput>
 }

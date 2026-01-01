@@ -20,7 +20,8 @@ export type Gender = (typeof Gender)[keyof typeof Gender]
 export const Role = {
   ADMIN: 'ADMIN',
   COACH: 'COACH',
-  ATHLETE: 'ATHLETE'
+  ATHLETE: 'ATHLETE',
+  UNDETERMINED: 'UNDETERMINED'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
