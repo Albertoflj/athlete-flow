@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Athlete Flow
+
+Real-time athlete monitoring application for coaches to track physiological parameters and prevent overexertion.
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Docker and Docker Compose
+- Node.js 20+ (for local development)
+- Python 3.11+ (for running Python service natively on macOS)
+
+### Running with Docker
+
+Start all services:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker-compose up -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This will start:
+- PostgreSQL database (port 5432)
+- Next.js frontend (port 3000)
+- Prisma Studio (port 5555)
+- Python service (port 8000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Running Python Service Natively on macOS
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Important**: On macOS, Docker containers cannot access Bluetooth devices directly. To use Polar device connectivity, you must run the Python service natively on your host machine.
 
-## Learn More
+1. **Stop the Python service container** (if running):
+   ```bash
+   docker-compose stop python-service
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Navigate to the Python service directory**:
+   ```bash
+   cd python-service
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Run the native setup script**:
+   ```bash
+   ./run-native.sh
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   Or manually:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
 
-## Deploy on Vercel
+4. **Set environment variables**:
+   ```bash
+   export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/athlete_flow?schema=public"
+   export PYTHON_SERVICE_URL="http://localhost:8000"
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. **Start the Python service**:
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+6. **Configure the Next.js app** to connect to the local Python service:
+
+   If the Next.js app is running in Docker, set the environment variable to use `host.docker.internal`:
+   ```bash
+   export PYTHON_SERVICE_URL="http://host.docker.internal:8000"
+   docker-compose restart app
+   ```
+
+   Or update `docker-compose.yaml` to set it in the app service environment, or create a `.env` file:
+   ```
+   PYTHON_SERVICE_URL=http://host.docker.internal:8000
+   ```
+
+   If running Next.js locally (not in Docker), use:
+   ```bash
+   export PYTHON_SERVICE_URL="http://localhost:8000"
+   ```
+
+### Development
+
+The Next.js app runs on [http://localhost:3000](http://localhost:3000).
+
+Prisma Studio is available at [http://localhost:5555](http://localhost:5555).
+
+## Project Structure
+
+- `app/` - Next.js application (frontend and API routes)
+- `python-service/` - FastAPI service for Polar device integration
+- `prisma/` - Database schema and migrations
+- `components/` - React components
+
+## Technologies
+
+- **Frontend**: Next.js, NextAuth, React
+- **Backend**: FastAPI (Python), Next.js API routes
+- **Database**: PostgreSQL with Prisma ORM
+- **Bluetooth**: Bleak, Polar Python SDK

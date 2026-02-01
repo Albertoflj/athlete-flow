@@ -28,11 +28,15 @@ services:
     environment:
       NODE_ENV: development
       DATABASE_URL: postgresql://postgres:postgres@db:5432/athlete_flow?schema=public
+      PYTHON_SERVICE_URL: ${PYTHON_SERVICE_URL:-http://python-service:8000}
     depends_on:
       db:
         condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   studio:
+    build: .
     image: athlete-flow-app
     ports:
       - "5555:5555"
@@ -59,6 +63,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    privileged: true
+    devices:
+      - /dev/bus/usb
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
 
 volumes:
   postgres_data:
