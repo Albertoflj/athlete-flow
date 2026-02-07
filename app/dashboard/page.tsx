@@ -38,8 +38,8 @@ export default function DashboardPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold">Dashboard</h1>
-          <Link href="/profile">
-            <Button variant="outline">Edit Profile</Button>
+          <Link href="/polar">
+            <Button variant="outline">Polar Device</Button>
           </Link>
         </div>
         <div className="text-lg">
