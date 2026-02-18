@@ -11,11 +11,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!isPending && session?.user) {
-      if (session.user.role === "UNDETERMINED") {
-        router.push("/profile-setup");
-      } else {
-        router.push("/dashboard");
-      }
+      router.push("/dashboard");
     }
   }, [session, isPending, router]);
 

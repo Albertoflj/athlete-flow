@@ -5,16 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signIn, useSession } from "@/lib/auth-client";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -24,11 +16,7 @@ export default function SignInPage() {
 
   useEffect(() => {
     if (!isPending && session?.user) {
-      if (session.user.role === "UNDETERMINED") {
-        router.push("/profile-setup");
-      } else {
-        router.push("/dashboard");
-      }
+      router.push("/dashboard");
     }
   }, [session, isPending, router]);
 
@@ -49,7 +37,7 @@ export default function SignInPage() {
     if (res.error) {
       setError(res.error.message || "Something went wrong.");
     } else {
-      router.push("/");
+      router.push("/dashboard");
     }
   }
 
@@ -67,64 +55,55 @@ export default function SignInPage() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-neutral-950 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">Welcome back</CardTitle>
-          <CardDescription className="text-center">
-            Enter your credentials to sign in
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <div className="mb-4 p-3 rounded-md bg-destructive/10 border border-destructive/20 text-destructive text-sm">
-              {error}
-            </div>
-          )}
+      <div className="w-full max-w-sm">
+        <div className="mb-10 text-center">
+          <h1 className="text-3xl font-bold text-white tracking-tight">
+            athlete<span className="text-primary">flow</span>
+          </h1>
+          <p className="text-neutral-400 mt-2 text-sm">Good to see you again</p>
+        </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="john.doe@example.com"
-                required
-                disabled={isLoading}
-                autoComplete="email"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                required
-                disabled={isLoading}
-                autoComplete="current-password"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isLoading}
-            >
-              {isLoading ? "Signing in..." : "Sign In"}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
-            <Link href="/sign-up" className="text-primary hover:underline font-medium">
-              Sign up
-            </Link>
+        {error && (
+          <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+            {error}
           </div>
-        </CardContent>
-      </Card>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <Input
+            name="email"
+            type="email"
+            placeholder="Email"
+            required
+            disabled={isLoading}
+            autoComplete="email"
+            className="bg-neutral-900 border-neutral-800 text-white placeholder:text-neutral-500 h-11"
+          />
+          <Input
+            name="password"
+            type="password"
+            placeholder="Password"
+            required
+            disabled={isLoading}
+            autoComplete="current-password"
+            className="bg-neutral-900 border-neutral-800 text-white placeholder:text-neutral-500 h-11"
+          />
+          <Button
+            type="submit"
+            className="w-full h-11 mt-1"
+            disabled={isLoading}
+          >
+            {isLoading ? <Spinner size="sm" /> : "Sign In"}
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-neutral-500">
+          Don&apos;t have an account?{" "}
+          <Link href="/sign-up" className="text-white hover:text-primary transition-colors">
+            Sign up
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }
