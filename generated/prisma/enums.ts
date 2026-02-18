@@ -25,3 +25,45 @@ export const Role = {
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
+
+
+export const AgeCategory = {
+  U15: 'U15',
+  U17: 'U17',
+  U19: 'U19',
+  SENIOR: 'SENIOR'
+} as const
+
+export type AgeCategory = (typeof AgeCategory)[keyof typeof AgeCategory]
+
+
+export const SessionType = {
+  TRAINING: 'TRAINING',
+  MATCH: 'MATCH',
+  TEST: 'TEST'
+} as const
+
+export type SessionType = (typeof SessionType)[keyof typeof SessionType]
+
+
+export const WeatherCondition = {
+  CLEAR: 'CLEAR',
+  CLOUDY: 'CLOUDY',
+  RAIN: 'RAIN',
+  SNOW: 'SNOW',
+  WIND: 'WIND',
+  EXTREME_HEAT: 'EXTREME_HEAT',
+  EXTREME_COLD: 'EXTREME_COLD'
+} as const
+
+export type WeatherCondition = (typeof WeatherCondition)[keyof typeof WeatherCondition]
+
+
+export const AlertLevel = {
+  NORMAL: 'NORMAL',
+  ACCUMULATION: 'ACCUMULATION',
+  SYSTEMIC_ALERT: 'SYSTEMIC_ALERT',
+  CRITICAL: 'CRITICAL'
+} as const
+
+export type AlertLevel = (typeof AlertLevel)[keyof typeof AlertLevel]

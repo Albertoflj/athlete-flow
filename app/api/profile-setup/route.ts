@@ -31,8 +31,6 @@ export async function POST(request: Request) {
       gender,
       height,
       weight,
-      position,
-      specialization,
     } = body;
 
     if (!role || (role !== "ATHLETE" && role !== "COACH")) {
@@ -65,30 +63,26 @@ export async function POST(request: Request) {
       });
 
       if (role === "ATHLETE") {
-        await tx.athlete.upsert({
+        const athlete = await tx.athlete.upsert({
           where: { userId },
-          create: {
-            userId,
-            height: height ? parseFloat(height) : undefined,
-            weight: weight ? parseFloat(weight) : undefined,
-            position: position || undefined,
-          },
-          update: {
-            height: height ? parseFloat(height) : undefined,
-            weight: weight ? parseFloat(weight) : undefined,
-            position: position || undefined,
-          },
+          create: { userId },
+          update: {},
         });
+
+        if (height || weight) {
+          await tx.athleteMeasurement.create({
+            data: {
+              athleteId: athlete.id,
+              height: height ? parseFloat(height) : undefined,
+              weight: weight ? parseFloat(weight) : undefined,
+            },
+          });
+        }
       } else if (role === "COACH") {
         await tx.coach.upsert({
           where: { userId },
-          create: {
-            userId,
-            specialization: specialization || undefined,
-          },
-          update: {
-            specialization: specialization || undefined,
-          },
+          create: { userId },
+          update: {},
         });
       }
     });

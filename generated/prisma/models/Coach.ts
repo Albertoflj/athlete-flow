@@ -37,7 +37,6 @@ export type CoachSumAggregateOutputType = {
 export type CoachMinAggregateOutputType = {
   id: number | null
   userId: string | null
-  specialization: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -45,7 +44,6 @@ export type CoachMinAggregateOutputType = {
 export type CoachMaxAggregateOutputType = {
   id: number | null
   userId: string | null
-  specialization: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,7 +51,6 @@ export type CoachMaxAggregateOutputType = {
 export type CoachCountAggregateOutputType = {
   id: number
   userId: number
-  specialization: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -71,7 +68,6 @@ export type CoachSumAggregateInputType = {
 export type CoachMinAggregateInputType = {
   id?: true
   userId?: true
-  specialization?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -79,7 +75,6 @@ export type CoachMinAggregateInputType = {
 export type CoachMaxAggregateInputType = {
   id?: true
   userId?: true
-  specialization?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,7 +82,6 @@ export type CoachMaxAggregateInputType = {
 export type CoachCountAggregateInputType = {
   id?: true
   userId?: true
-  specialization?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -182,7 +176,6 @@ export type CoachGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type CoachGroupByOutputType = {
   id: number
   userId: string
-  specialization: string | null
   createdAt: Date
   updatedAt: Date
   _count: CoachCountAggregateOutputType | null
@@ -213,21 +206,21 @@ export type CoachWhereInput = {
   NOT?: Prisma.CoachWhereInput | Prisma.CoachWhereInput[]
   id?: Prisma.IntFilter<"Coach"> | number
   userId?: Prisma.StringFilter<"Coach"> | string
-  specialization?: Prisma.StringNullableFilter<"Coach"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Coach"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Coach"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   athletes?: Prisma.AthleteListRelationFilter
+  groups?: Prisma.GroupListRelationFilter
 }
 
 export type CoachOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  specialization?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   athletes?: Prisma.AthleteOrderByRelationAggregateInput
+  groups?: Prisma.GroupOrderByRelationAggregateInput
 }
 
 export type CoachWhereUniqueInput = Prisma.AtLeast<{
@@ -236,17 +229,16 @@ export type CoachWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.CoachWhereInput | Prisma.CoachWhereInput[]
   OR?: Prisma.CoachWhereInput[]
   NOT?: Prisma.CoachWhereInput | Prisma.CoachWhereInput[]
-  specialization?: Prisma.StringNullableFilter<"Coach"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Coach"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Coach"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   athletes?: Prisma.AthleteListRelationFilter
+  groups?: Prisma.GroupListRelationFilter
 }, "id" | "userId">
 
 export type CoachOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  specialization?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CoachCountOrderByAggregateInput
@@ -262,55 +254,52 @@ export type CoachScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CoachScalarWhereWithAggregatesInput | Prisma.CoachScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Coach"> | number
   userId?: Prisma.StringWithAggregatesFilter<"Coach"> | string
-  specialization?: Prisma.StringNullableWithAggregatesFilter<"Coach"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Coach"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Coach"> | Date | string
 }
 
 export type CoachCreateInput = {
-  specialization?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCoachProfileInput
   athletes?: Prisma.AthleteCreateNestedManyWithoutCoachInput
+  groups?: Prisma.GroupCreateNestedManyWithoutCoachInput
 }
 
 export type CoachUncheckedCreateInput = {
   id?: number
   userId: string
-  specialization?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   athletes?: Prisma.AthleteUncheckedCreateNestedManyWithoutCoachInput
+  groups?: Prisma.GroupUncheckedCreateNestedManyWithoutCoachInput
 }
 
 export type CoachUpdateInput = {
-  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCoachProfileNestedInput
   athletes?: Prisma.AthleteUpdateManyWithoutCoachNestedInput
+  groups?: Prisma.GroupUpdateManyWithoutCoachNestedInput
 }
 
 export type CoachUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   athletes?: Prisma.AthleteUncheckedUpdateManyWithoutCoachNestedInput
+  groups?: Prisma.GroupUncheckedUpdateManyWithoutCoachNestedInput
 }
 
 export type CoachCreateManyInput = {
   id?: number
   userId: string
-  specialization?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CoachUpdateManyMutationInput = {
-  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -318,7 +307,6 @@ export type CoachUpdateManyMutationInput = {
 export type CoachUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -331,7 +319,6 @@ export type CoachNullableScalarRelationFilter = {
 export type CoachCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  specialization?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -343,7 +330,6 @@ export type CoachAvgOrderByAggregateInput = {
 export type CoachMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  specialization?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -351,13 +337,17 @@ export type CoachMaxOrderByAggregateInput = {
 export type CoachMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  specialization?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type CoachSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+}
+
+export type CoachScalarRelationFilter = {
+  is?: Prisma.CoachWhereInput
+  isNot?: Prisma.CoachWhereInput
 }
 
 export type CoachCreateNestedOneWithoutUserInput = {
@@ -416,19 +406,33 @@ export type CoachUpdateOneWithoutAthletesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CoachUpdateToOneWithWhereWithoutAthletesInput, Prisma.CoachUpdateWithoutAthletesInput>, Prisma.CoachUncheckedUpdateWithoutAthletesInput>
 }
 
+export type CoachCreateNestedOneWithoutGroupsInput = {
+  create?: Prisma.XOR<Prisma.CoachCreateWithoutGroupsInput, Prisma.CoachUncheckedCreateWithoutGroupsInput>
+  connectOrCreate?: Prisma.CoachCreateOrConnectWithoutGroupsInput
+  connect?: Prisma.CoachWhereUniqueInput
+}
+
+export type CoachUpdateOneRequiredWithoutGroupsNestedInput = {
+  create?: Prisma.XOR<Prisma.CoachCreateWithoutGroupsInput, Prisma.CoachUncheckedCreateWithoutGroupsInput>
+  connectOrCreate?: Prisma.CoachCreateOrConnectWithoutGroupsInput
+  upsert?: Prisma.CoachUpsertWithoutGroupsInput
+  connect?: Prisma.CoachWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CoachUpdateToOneWithWhereWithoutGroupsInput, Prisma.CoachUpdateWithoutGroupsInput>, Prisma.CoachUncheckedUpdateWithoutGroupsInput>
+}
+
 export type CoachCreateWithoutUserInput = {
-  specialization?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   athletes?: Prisma.AthleteCreateNestedManyWithoutCoachInput
+  groups?: Prisma.GroupCreateNestedManyWithoutCoachInput
 }
 
 export type CoachUncheckedCreateWithoutUserInput = {
   id?: number
-  specialization?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   athletes?: Prisma.AthleteUncheckedCreateNestedManyWithoutCoachInput
+  groups?: Prisma.GroupUncheckedCreateNestedManyWithoutCoachInput
 }
 
 export type CoachCreateOrConnectWithoutUserInput = {
@@ -448,33 +452,33 @@ export type CoachUpdateToOneWithWhereWithoutUserInput = {
 }
 
 export type CoachUpdateWithoutUserInput = {
-  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   athletes?: Prisma.AthleteUpdateManyWithoutCoachNestedInput
+  groups?: Prisma.GroupUpdateManyWithoutCoachNestedInput
 }
 
 export type CoachUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   athletes?: Prisma.AthleteUncheckedUpdateManyWithoutCoachNestedInput
+  groups?: Prisma.GroupUncheckedUpdateManyWithoutCoachNestedInput
 }
 
 export type CoachCreateWithoutAthletesInput = {
-  specialization?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCoachProfileInput
+  groups?: Prisma.GroupCreateNestedManyWithoutCoachInput
 }
 
 export type CoachUncheckedCreateWithoutAthletesInput = {
   id?: number
   userId: string
-  specialization?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  groups?: Prisma.GroupUncheckedCreateNestedManyWithoutCoachInput
 }
 
 export type CoachCreateOrConnectWithoutAthletesInput = {
@@ -494,18 +498,64 @@ export type CoachUpdateToOneWithWhereWithoutAthletesInput = {
 }
 
 export type CoachUpdateWithoutAthletesInput = {
-  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCoachProfileNestedInput
+  groups?: Prisma.GroupUpdateManyWithoutCoachNestedInput
 }
 
 export type CoachUncheckedUpdateWithoutAthletesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  groups?: Prisma.GroupUncheckedUpdateManyWithoutCoachNestedInput
+}
+
+export type CoachCreateWithoutGroupsInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutCoachProfileInput
+  athletes?: Prisma.AthleteCreateNestedManyWithoutCoachInput
+}
+
+export type CoachUncheckedCreateWithoutGroupsInput = {
+  id?: number
+  userId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  athletes?: Prisma.AthleteUncheckedCreateNestedManyWithoutCoachInput
+}
+
+export type CoachCreateOrConnectWithoutGroupsInput = {
+  where: Prisma.CoachWhereUniqueInput
+  create: Prisma.XOR<Prisma.CoachCreateWithoutGroupsInput, Prisma.CoachUncheckedCreateWithoutGroupsInput>
+}
+
+export type CoachUpsertWithoutGroupsInput = {
+  update: Prisma.XOR<Prisma.CoachUpdateWithoutGroupsInput, Prisma.CoachUncheckedUpdateWithoutGroupsInput>
+  create: Prisma.XOR<Prisma.CoachCreateWithoutGroupsInput, Prisma.CoachUncheckedCreateWithoutGroupsInput>
+  where?: Prisma.CoachWhereInput
+}
+
+export type CoachUpdateToOneWithWhereWithoutGroupsInput = {
+  where?: Prisma.CoachWhereInput
+  data: Prisma.XOR<Prisma.CoachUpdateWithoutGroupsInput, Prisma.CoachUncheckedUpdateWithoutGroupsInput>
+}
+
+export type CoachUpdateWithoutGroupsInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutCoachProfileNestedInput
+  athletes?: Prisma.AthleteUpdateManyWithoutCoachNestedInput
+}
+
+export type CoachUncheckedUpdateWithoutGroupsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  athletes?: Prisma.AthleteUncheckedUpdateManyWithoutCoachNestedInput
 }
 
 
@@ -515,10 +565,12 @@ export type CoachUncheckedUpdateWithoutAthletesInput = {
 
 export type CoachCountOutputType = {
   athletes: number
+  groups: number
 }
 
 export type CoachCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   athletes?: boolean | CoachCountOutputTypeCountAthletesArgs
+  groups?: boolean | CoachCountOutputTypeCountGroupsArgs
 }
 
 /**
@@ -538,22 +590,28 @@ export type CoachCountOutputTypeCountAthletesArgs<ExtArgs extends runtime.Types.
   where?: Prisma.AthleteWhereInput
 }
 
+/**
+ * CoachCountOutputType without action
+ */
+export type CoachCountOutputTypeCountGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GroupWhereInput
+}
+
 
 export type CoachSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  specialization?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   athletes?: boolean | Prisma.Coach$athletesArgs<ExtArgs>
+  groups?: boolean | Prisma.Coach$groupsArgs<ExtArgs>
   _count?: boolean | Prisma.CoachCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["coach"]>
 
 export type CoachSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  specialization?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -562,7 +620,6 @@ export type CoachSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type CoachSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  specialization?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -571,15 +628,15 @@ export type CoachSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type CoachSelectScalar = {
   id?: boolean
   userId?: boolean
-  specialization?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CoachOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "specialization" | "createdAt" | "updatedAt", ExtArgs["result"]["coach"]>
+export type CoachOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["coach"]>
 export type CoachInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   athletes?: boolean | Prisma.Coach$athletesArgs<ExtArgs>
+  groups?: boolean | Prisma.Coach$groupsArgs<ExtArgs>
   _count?: boolean | Prisma.CoachCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CoachIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -594,11 +651,11 @@ export type $CoachPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     athletes: Prisma.$AthletePayload<ExtArgs>[]
+    groups: Prisma.$GroupPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     userId: string
-    specialization: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["coach"]>
@@ -997,6 +1054,7 @@ export interface Prisma__CoachClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   athletes<T extends Prisma.Coach$athletesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Coach$athletesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AthletePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  groups<T extends Prisma.Coach$groupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Coach$groupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1028,7 +1086,6 @@ export interface Prisma__CoachClient<T, Null = never, ExtArgs extends runtime.Ty
 export interface CoachFieldRefs {
   readonly id: Prisma.FieldRef<"Coach", 'Int'>
   readonly userId: Prisma.FieldRef<"Coach", 'String'>
-  readonly specialization: Prisma.FieldRef<"Coach", 'String'>
   readonly createdAt: Prisma.FieldRef<"Coach", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Coach", 'DateTime'>
 }
@@ -1448,6 +1505,30 @@ export type Coach$athletesArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.AthleteScalarFieldEnum | Prisma.AthleteScalarFieldEnum[]
+}
+
+/**
+ * Coach.groups
+ */
+export type Coach$groupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Group
+   */
+  select?: Prisma.GroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Group
+   */
+  omit?: Prisma.GroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GroupInclude<ExtArgs> | null
+  where?: Prisma.GroupWhereInput
+  orderBy?: Prisma.GroupOrderByWithRelationInput | Prisma.GroupOrderByWithRelationInput[]
+  cursor?: Prisma.GroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GroupScalarFieldEnum | Prisma.GroupScalarFieldEnum[]
 }
 
 /**

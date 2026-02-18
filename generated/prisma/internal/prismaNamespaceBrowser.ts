@@ -56,7 +56,11 @@ export const ModelName = {
   Session: 'Session',
   User: 'User',
   Coach: 'Coach',
-  Athlete: 'Athlete'
+  Athlete: 'Athlete',
+  Group: 'Group',
+  TrainingSession: 'TrainingSession',
+  AthleteSessionData: 'AthleteSessionData',
+  AthleteMeasurement: 'AthleteMeasurement'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -141,7 +145,6 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const CoachScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
-  specialization: 'specialization',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -153,14 +156,88 @@ export const AthleteScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   coachId: 'coachId',
-  height: 'height',
-  weight: 'weight',
-  position: 'position',
+  groupId: 'groupId',
+  ageCategory: 'ageCategory',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AthleteScalarFieldEnum = (typeof AthleteScalarFieldEnum)[keyof typeof AthleteScalarFieldEnum]
+
+
+export const GroupScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  ageCategory: 'ageCategory',
+  sport: 'sport',
+  description: 'description',
+  coachId: 'coachId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GroupScalarFieldEnum = (typeof GroupScalarFieldEnum)[keyof typeof GroupScalarFieldEnum]
+
+
+export const TrainingSessionScalarFieldEnum = {
+  id: 'id',
+  groupId: 'groupId',
+  type: 'type',
+  date: 'date',
+  duration: 'duration',
+  context: 'context',
+  temperature: 'temperature',
+  weatherCondition: 'weatherCondition',
+  notes: 'notes',
+  avgCardioLoad: 'avgCardioLoad',
+  avgMuscleLoad: 'avgMuscleLoad',
+  avgHrPercent: 'avgHrPercent',
+  avgDistance: 'avgDistance',
+  avgHrv: 'avgHrv',
+  staffConclusions: 'staffConclusions',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrainingSessionScalarFieldEnum = (typeof TrainingSessionScalarFieldEnum)[keyof typeof TrainingSessionScalarFieldEnum]
+
+
+export const AthleteSessionDataScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  athleteId: 'athleteId',
+  cardioLoad: 'cardioLoad',
+  muscleLoad: 'muscleLoad',
+  tlScore: 'tlScore',
+  distance: 'distance',
+  maxSpeed: 'maxSpeed',
+  sprintCount: 'sprintCount',
+  hrAvg: 'hrAvg',
+  hrMax: 'hrMax',
+  hrv: 'hrv',
+  vo2max: 'vo2max',
+  vo2maxLevel: 'vo2maxLevel',
+  alertLevel: 'alertLevel',
+  conclusion: 'conclusion',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AthleteSessionDataScalarFieldEnum = (typeof AthleteSessionDataScalarFieldEnum)[keyof typeof AthleteSessionDataScalarFieldEnum]
+
+
+export const AthleteMeasurementScalarFieldEnum = {
+  id: 'id',
+  athleteId: 'athleteId',
+  date: 'date',
+  height: 'height',
+  weight: 'weight',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AthleteMeasurementScalarFieldEnum = (typeof AthleteMeasurementScalarFieldEnum)[keyof typeof AthleteMeasurementScalarFieldEnum]
 
 
 export const SortOrder = {

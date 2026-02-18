@@ -220,15 +220,11 @@ export type IntNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
 }
 
-export type FloatNullableFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
-  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
-  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
-  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+export type EnumAgeCategoryNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgeCategory | Prisma.EnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAgeCategoryNullableFilter<$PrismaModel> | $Enums.AgeCategory | null
 }
 
 export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -247,6 +243,68 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type EnumAgeCategoryNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgeCategory | Prisma.EnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAgeCategoryNullableWithAggregatesFilter<$PrismaModel> | $Enums.AgeCategory | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAgeCategoryNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAgeCategoryNullableFilter<$PrismaModel>
+}
+
+export type EnumAgeCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgeCategory | Prisma.EnumAgeCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAgeCategoryFilter<$PrismaModel> | $Enums.AgeCategory
+}
+
+export type EnumAgeCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgeCategory | Prisma.EnumAgeCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAgeCategoryWithAggregatesFilter<$PrismaModel> | $Enums.AgeCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAgeCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAgeCategoryFilter<$PrismaModel>
+}
+
+export type EnumSessionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SessionType | Prisma.EnumSessionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SessionType[] | Prisma.ListEnumSessionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SessionType[] | Prisma.ListEnumSessionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSessionTypeFilter<$PrismaModel> | $Enums.SessionType
+}
+
+export type FloatNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type EnumWeatherConditionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeatherCondition | Prisma.EnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.WeatherCondition[] | Prisma.ListEnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.WeatherCondition[] | Prisma.ListEnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumWeatherConditionNullableFilter<$PrismaModel> | $Enums.WeatherCondition | null
+}
+
+export type EnumSessionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SessionType | Prisma.EnumSessionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SessionType[] | Prisma.ListEnumSessionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SessionType[] | Prisma.ListEnumSessionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSessionTypeWithAggregatesFilter<$PrismaModel> | $Enums.SessionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSessionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSessionTypeFilter<$PrismaModel>
+}
+
 export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
@@ -261,6 +319,33 @@ export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _min?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+}
+
+export type EnumWeatherConditionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeatherCondition | Prisma.EnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.WeatherCondition[] | Prisma.ListEnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.WeatherCondition[] | Prisma.ListEnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumWeatherConditionNullableWithAggregatesFilter<$PrismaModel> | $Enums.WeatherCondition | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWeatherConditionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWeatherConditionNullableFilter<$PrismaModel>
+}
+
+export type EnumAlertLevelNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AlertLevel | Prisma.EnumAlertLevelFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AlertLevel[] | Prisma.ListEnumAlertLevelFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AlertLevel[] | Prisma.ListEnumAlertLevelFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAlertLevelNullableFilter<$PrismaModel> | $Enums.AlertLevel | null
+}
+
+export type EnumAlertLevelNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AlertLevel | Prisma.EnumAlertLevelFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AlertLevel[] | Prisma.ListEnumAlertLevelFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AlertLevel[] | Prisma.ListEnumAlertLevelFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAlertLevelNullableWithAggregatesFilter<$PrismaModel> | $Enums.AlertLevel | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAlertLevelNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAlertLevelNullableFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -471,15 +556,11 @@ export type NestedFloatFilter<$PrismaModel = never> = {
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
 }
 
-export type NestedFloatNullableFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
-  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
-  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
-  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+export type NestedEnumAgeCategoryNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgeCategory | Prisma.EnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAgeCategoryNullableFilter<$PrismaModel> | $Enums.AgeCategory | null
 }
 
 export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -498,6 +579,68 @@ export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type NestedFloatNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumAgeCategoryNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgeCategory | Prisma.EnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAgeCategoryNullableWithAggregatesFilter<$PrismaModel> | $Enums.AgeCategory | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAgeCategoryNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAgeCategoryNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumAgeCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgeCategory | Prisma.EnumAgeCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAgeCategoryFilter<$PrismaModel> | $Enums.AgeCategory
+}
+
+export type NestedEnumAgeCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgeCategory | Prisma.EnumAgeCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AgeCategory[] | Prisma.ListEnumAgeCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAgeCategoryWithAggregatesFilter<$PrismaModel> | $Enums.AgeCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAgeCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAgeCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumSessionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SessionType | Prisma.EnumSessionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SessionType[] | Prisma.ListEnumSessionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SessionType[] | Prisma.ListEnumSessionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSessionTypeFilter<$PrismaModel> | $Enums.SessionType
+}
+
+export type NestedEnumWeatherConditionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeatherCondition | Prisma.EnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.WeatherCondition[] | Prisma.ListEnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.WeatherCondition[] | Prisma.ListEnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumWeatherConditionNullableFilter<$PrismaModel> | $Enums.WeatherCondition | null
+}
+
+export type NestedEnumSessionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SessionType | Prisma.EnumSessionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SessionType[] | Prisma.ListEnumSessionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SessionType[] | Prisma.ListEnumSessionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSessionTypeWithAggregatesFilter<$PrismaModel> | $Enums.SessionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSessionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSessionTypeFilter<$PrismaModel>
+}
+
 export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
@@ -512,6 +655,33 @@ export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _min?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumWeatherConditionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeatherCondition | Prisma.EnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.WeatherCondition[] | Prisma.ListEnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.WeatherCondition[] | Prisma.ListEnumWeatherConditionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumWeatherConditionNullableWithAggregatesFilter<$PrismaModel> | $Enums.WeatherCondition | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWeatherConditionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWeatherConditionNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumAlertLevelNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AlertLevel | Prisma.EnumAlertLevelFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AlertLevel[] | Prisma.ListEnumAlertLevelFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AlertLevel[] | Prisma.ListEnumAlertLevelFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAlertLevelNullableFilter<$PrismaModel> | $Enums.AlertLevel | null
+}
+
+export type NestedEnumAlertLevelNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AlertLevel | Prisma.EnumAlertLevelFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AlertLevel[] | Prisma.ListEnumAlertLevelFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AlertLevel[] | Prisma.ListEnumAlertLevelFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAlertLevelNullableWithAggregatesFilter<$PrismaModel> | $Enums.AlertLevel | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAlertLevelNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAlertLevelNullableFilter<$PrismaModel>
 }
 
 

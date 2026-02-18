@@ -19,6 +19,36 @@ enum Role {
   ATHLETE
   UNDETERMINED
 }
+
+enum AgeCategory {
+  U15
+  U17
+  U19
+  SENIOR
+}
+
+enum SessionType {
+  TRAINING
+  MATCH
+  TEST
+}
+
+enum WeatherCondition {
+  CLEAR
+  CLOUDY
+  RAIN
+  SNOW
+  WIND
+  EXTREME_HEAT
+  EXTREME_COLD
+}
+
+enum AlertLevel {
+  NORMAL
+  ACCUMULATION
+  SYSTEMIC_ALERT
+  CRITICAL
+}
 model Account {
   id                    String    @id
   accountId             String
@@ -81,33 +111,129 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
-  athleteProfile Athlete? @relation("UserToAthlete")
-  coachProfile   Coach?   @relation("UserToCoach")
+  athleteProfile    Athlete?          @relation("UserToAthlete")
+  coachProfile      Coach?            @relation("UserToCoach")
+  createdSessions   TrainingSession[]
 }
 
 model Coach {
   id                Int       @id @default(autoincrement())
   userId            String    @unique
   user              User      @relation("UserToCoach", fields: [userId], references: [id])
-  
-  athletes          Athlete[] @relation("CoachToAthletes")
 
-  specialization String?
-  
+  athletes          Athlete[] @relation("CoachToAthletes")
+  groups            Group[]   @relation("CoachToGroups")
+
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 }
 
 model Athlete {
-  id        Int      @id @default(autoincrement())
-  userId    String   @unique
-  user      User     @relation("UserToAthlete", fields: [userId], references: [id])
-  coachId   Int?
-  coach     Coach?   @relation("CoachToAthletes", fields: [coachId], references: [id])
-  
+  id          Int           @id @default(autoincrement())
+  userId      String        @unique
+  user        User          @relation("UserToAthlete", fields: [userId], references: [id])
+  coachId     Int?
+  coach       Coach?        @relation("CoachToAthletes", fields: [coachId], references: [id])
+
+  groupId     Int?
+  group       Group?        @relation("GroupToAthletes", fields: [groupId], references: [id])
+
+  ageCategory AgeCategory?
+
+  measurements        AthleteMeasurement[]
+  sessionData         AthleteSessionData[]
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Group {
+  id          Int           @id @default(autoincrement())
+  name        String
+  ageCategory AgeCategory
+  sport       String        @default("Football")
+  description String?
+
+  coachId     Int
+  coach       Coach         @relation("CoachToGroups", fields: [coachId], references: [id])
+
+  athletes    Athlete[]       @relation("GroupToAthletes")
+  sessions    TrainingSession[]
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model TrainingSession {
+  id          Int           @id @default(autoincrement())
+  groupId     Int
+  group       Group         @relation(fields: [groupId], references: [id])
+
+  type        SessionType
+  date        DateTime
+  duration    Int
+  context     String?
+  temperature Float?
+  weatherCondition WeatherCondition?
+  notes       String?
+
+  avgCardioLoad   Float?
+  avgMuscleLoad   Float?
+  avgHrPercent    Float?
+  avgDistance     Float?
+  avgHrv          Float?
+
+  staffConclusions String?
+
+  createdById String
+  createdBy   User          @relation(fields: [createdById], references: [id])
+
+  athleteData AthleteSessionData[]
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model AthleteSessionData {
+  id        Int       @id @default(autoincrement())
+  sessionId Int
+  session   TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  athleteId Int
+  athlete   Athlete   @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+
+  cardioLoad  Float?
+  muscleLoad  Float?
+  tlScore     Float?
+
+  distance    Float?
+  maxSpeed    Float?
+  sprintCount Int?
+
+  hrAvg       Float?
+  hrMax       Float?
+  hrv         Float?
+
+  vo2max      Float?
+  vo2maxLevel Float?
+
+  alertLevel  AlertLevel?
+  conclusion  String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([sessionId, athleteId])
+}
+
+model AthleteMeasurement {
+  id        Int       @id @default(autoincrement())
+  athleteId Int
+  athlete   Athlete   @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+
+  date      DateTime  @default(now())
   height    Float?
   weight    Float?
-  position  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }

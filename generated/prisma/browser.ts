@@ -47,3 +47,23 @@ export type Coach = Prisma.CoachModel
  * 
  */
 export type Athlete = Prisma.AthleteModel
+/**
+ * Model Group
+ * 
+ */
+export type Group = Prisma.GroupModel
+/**
+ * Model TrainingSession
+ * 
+ */
+export type TrainingSession = Prisma.TrainingSessionModel
+/**
+ * Model AthleteSessionData
+ * 
+ */
+export type AthleteSessionData = Prisma.AthleteSessionDataModel
+/**
+ * Model AthleteMeasurement
+ * 
+ */
+export type AthleteMeasurement = Prisma.AthleteMeasurementModel

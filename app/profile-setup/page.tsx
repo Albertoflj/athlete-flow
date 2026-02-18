@@ -22,7 +22,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
 
 type SetupStep = "role" | "personal" | "profile";
 
@@ -39,8 +38,6 @@ export default function ProfileSetupPage() {
   const [gender, setGender] = useState<Gender | "">("");
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
-  const [position, setPosition] = useState("");
-  const [specialization, setSpecialization] = useState("");
 
   useEffect(() => {
     if (!isPending) {
@@ -92,8 +89,6 @@ export default function ProfileSetupPage() {
           gender: gender || undefined,
           height: role === "ATHLETE" && height ? parseFloat(height) : undefined,
           weight: role === "ATHLETE" && weight ? parseFloat(weight) : undefined,
-          position: role === "ATHLETE" && position ? position : undefined,
-          specialization: role === "COACH" && specialization ? specialization : undefined,
         }),
       });
 
@@ -344,36 +339,9 @@ export default function ProfileSetupPage() {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="position">
-                      Position <span className="text-muted-foreground">(Optional)</span>
-                    </Label>
-                    <Input
-                      id="position"
-                      placeholder="e.g., Forward, Midfielder, Point Guard"
-                      value={position}
-                      onChange={(e) => setPosition(e.target.value)}
-                      disabled={isLoading}
-                    />
-                  </div>
                 </>
               )}
 
-              {role === "COACH" && (
-                <div className="space-y-2">
-                  <Label htmlFor="specialization">
-                    Specialization <span className="text-muted-foreground">(Optional)</span>
-                  </Label>
-                  <Textarea
-                    id="specialization"
-                    placeholder="e.g., Endurance training, Strength and conditioning, Youth development"
-                    value={specialization}
-                    onChange={(e) => setSpecialization(e.target.value)}
-                    disabled={isLoading}
-                    rows={3}
-                  />
-                </div>
-              )}
 
               <div className="flex justify-between pt-4">
                 <Button
