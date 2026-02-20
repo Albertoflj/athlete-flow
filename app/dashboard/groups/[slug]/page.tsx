@@ -104,7 +104,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
               {athletes.map((a) => {
                 const alert = a.sessionData[0]?.alertLevel;
                 return (
-                  <div key={a.id} className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-4 py-3">
+                  <Link key={a.id} href={`/dashboard/groups/${slug}/athletes/${a.id}`} className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-4 py-3 hover:border-neutral-600 transition-colors">
                     <div>
                       <p className="text-sm font-medium">{a.user.name}</p>
                       <p className="text-xs text-neutral-500">{getAge(a.user.dateOfBirth)} y/o</p>
@@ -116,7 +116,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
                     ) : (
                       <span className="text-xs text-neutral-600">No data</span>
                     )}
-                  </div>
+                  </Link>
                 );
               })}
             </div>
