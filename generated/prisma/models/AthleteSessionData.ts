@@ -41,6 +41,7 @@ export type AthleteSessionDataAvgAggregateOutputType = {
   hrv: number | null
   vo2max: number | null
   vo2maxLevel: number | null
+  avgBodyTemp: number | null
 }
 
 export type AthleteSessionDataSumAggregateOutputType = {
@@ -58,6 +59,7 @@ export type AthleteSessionDataSumAggregateOutputType = {
   hrv: number | null
   vo2max: number | null
   vo2maxLevel: number | null
+  avgBodyTemp: number | null
 }
 
 export type AthleteSessionDataMinAggregateOutputType = {
@@ -77,6 +79,7 @@ export type AthleteSessionDataMinAggregateOutputType = {
   vo2maxLevel: number | null
   alertLevel: $Enums.AlertLevel | null
   conclusion: string | null
+  avgBodyTemp: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -98,6 +101,7 @@ export type AthleteSessionDataMaxAggregateOutputType = {
   vo2maxLevel: number | null
   alertLevel: $Enums.AlertLevel | null
   conclusion: string | null
+  avgBodyTemp: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -119,6 +123,7 @@ export type AthleteSessionDataCountAggregateOutputType = {
   vo2maxLevel: number
   alertLevel: number
   conclusion: number
+  avgBodyTemp: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -140,6 +145,7 @@ export type AthleteSessionDataAvgAggregateInputType = {
   hrv?: true
   vo2max?: true
   vo2maxLevel?: true
+  avgBodyTemp?: true
 }
 
 export type AthleteSessionDataSumAggregateInputType = {
@@ -157,6 +163,7 @@ export type AthleteSessionDataSumAggregateInputType = {
   hrv?: true
   vo2max?: true
   vo2maxLevel?: true
+  avgBodyTemp?: true
 }
 
 export type AthleteSessionDataMinAggregateInputType = {
@@ -176,6 +183,7 @@ export type AthleteSessionDataMinAggregateInputType = {
   vo2maxLevel?: true
   alertLevel?: true
   conclusion?: true
+  avgBodyTemp?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -197,6 +205,7 @@ export type AthleteSessionDataMaxAggregateInputType = {
   vo2maxLevel?: true
   alertLevel?: true
   conclusion?: true
+  avgBodyTemp?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -218,6 +227,7 @@ export type AthleteSessionDataCountAggregateInputType = {
   vo2maxLevel?: true
   alertLevel?: true
   conclusion?: true
+  avgBodyTemp?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -326,6 +336,7 @@ export type AthleteSessionDataGroupByOutputType = {
   vo2maxLevel: number | null
   alertLevel: $Enums.AlertLevel | null
   conclusion: string | null
+  avgBodyTemp: number | null
   createdAt: Date
   updatedAt: Date
   _count: AthleteSessionDataCountAggregateOutputType | null
@@ -370,6 +381,7 @@ export type AthleteSessionDataWhereInput = {
   vo2maxLevel?: Prisma.FloatNullableFilter<"AthleteSessionData"> | number | null
   alertLevel?: Prisma.EnumAlertLevelNullableFilter<"AthleteSessionData"> | $Enums.AlertLevel | null
   conclusion?: Prisma.StringNullableFilter<"AthleteSessionData"> | string | null
+  avgBodyTemp?: Prisma.FloatNullableFilter<"AthleteSessionData"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AthleteSessionData"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AthleteSessionData"> | Date | string
   session?: Prisma.XOR<Prisma.TrainingSessionScalarRelationFilter, Prisma.TrainingSessionWhereInput>
@@ -393,6 +405,7 @@ export type AthleteSessionDataOrderByWithRelationInput = {
   vo2maxLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   alertLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   conclusion?: Prisma.SortOrderInput | Prisma.SortOrder
+  avgBodyTemp?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   session?: Prisma.TrainingSessionOrderByWithRelationInput
@@ -420,6 +433,7 @@ export type AthleteSessionDataWhereUniqueInput = Prisma.AtLeast<{
   vo2maxLevel?: Prisma.FloatNullableFilter<"AthleteSessionData"> | number | null
   alertLevel?: Prisma.EnumAlertLevelNullableFilter<"AthleteSessionData"> | $Enums.AlertLevel | null
   conclusion?: Prisma.StringNullableFilter<"AthleteSessionData"> | string | null
+  avgBodyTemp?: Prisma.FloatNullableFilter<"AthleteSessionData"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AthleteSessionData"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AthleteSessionData"> | Date | string
   session?: Prisma.XOR<Prisma.TrainingSessionScalarRelationFilter, Prisma.TrainingSessionWhereInput>
@@ -443,6 +457,7 @@ export type AthleteSessionDataOrderByWithAggregationInput = {
   vo2maxLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   alertLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   conclusion?: Prisma.SortOrderInput | Prisma.SortOrder
+  avgBodyTemp?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AthleteSessionDataCountOrderByAggregateInput
@@ -472,6 +487,7 @@ export type AthleteSessionDataScalarWhereWithAggregatesInput = {
   vo2maxLevel?: Prisma.FloatNullableWithAggregatesFilter<"AthleteSessionData"> | number | null
   alertLevel?: Prisma.EnumAlertLevelNullableWithAggregatesFilter<"AthleteSessionData"> | $Enums.AlertLevel | null
   conclusion?: Prisma.StringNullableWithAggregatesFilter<"AthleteSessionData"> | string | null
+  avgBodyTemp?: Prisma.FloatNullableWithAggregatesFilter<"AthleteSessionData"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AthleteSessionData"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AthleteSessionData"> | Date | string
 }
@@ -490,6 +506,7 @@ export type AthleteSessionDataCreateInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   session: Prisma.TrainingSessionCreateNestedOneWithoutAthleteDataInput
@@ -513,6 +530,7 @@ export type AthleteSessionDataUncheckedCreateInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -531,6 +549,7 @@ export type AthleteSessionDataUpdateInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   session?: Prisma.TrainingSessionUpdateOneRequiredWithoutAthleteDataNestedInput
@@ -554,6 +573,7 @@ export type AthleteSessionDataUncheckedUpdateInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -575,6 +595,7 @@ export type AthleteSessionDataCreateManyInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -593,6 +614,7 @@ export type AthleteSessionDataUpdateManyMutationInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -614,6 +636,7 @@ export type AthleteSessionDataUncheckedUpdateManyInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -650,6 +673,7 @@ export type AthleteSessionDataCountOrderByAggregateInput = {
   vo2maxLevel?: Prisma.SortOrder
   alertLevel?: Prisma.SortOrder
   conclusion?: Prisma.SortOrder
+  avgBodyTemp?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -669,6 +693,7 @@ export type AthleteSessionDataAvgOrderByAggregateInput = {
   hrv?: Prisma.SortOrder
   vo2max?: Prisma.SortOrder
   vo2maxLevel?: Prisma.SortOrder
+  avgBodyTemp?: Prisma.SortOrder
 }
 
 export type AthleteSessionDataMaxOrderByAggregateInput = {
@@ -688,6 +713,7 @@ export type AthleteSessionDataMaxOrderByAggregateInput = {
   vo2maxLevel?: Prisma.SortOrder
   alertLevel?: Prisma.SortOrder
   conclusion?: Prisma.SortOrder
+  avgBodyTemp?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -709,6 +735,7 @@ export type AthleteSessionDataMinOrderByAggregateInput = {
   vo2maxLevel?: Prisma.SortOrder
   alertLevel?: Prisma.SortOrder
   conclusion?: Prisma.SortOrder
+  avgBodyTemp?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -728,6 +755,7 @@ export type AthleteSessionDataSumOrderByAggregateInput = {
   hrv?: Prisma.SortOrder
   vo2max?: Prisma.SortOrder
   vo2maxLevel?: Prisma.SortOrder
+  avgBodyTemp?: Prisma.SortOrder
 }
 
 export type AthleteSessionDataCreateNestedManyWithoutAthleteInput = {
@@ -832,6 +860,7 @@ export type AthleteSessionDataCreateWithoutAthleteInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   session: Prisma.TrainingSessionCreateNestedOneWithoutAthleteDataInput
@@ -853,6 +882,7 @@ export type AthleteSessionDataUncheckedCreateWithoutAthleteInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -903,6 +933,7 @@ export type AthleteSessionDataScalarWhereInput = {
   vo2maxLevel?: Prisma.FloatNullableFilter<"AthleteSessionData"> | number | null
   alertLevel?: Prisma.EnumAlertLevelNullableFilter<"AthleteSessionData"> | $Enums.AlertLevel | null
   conclusion?: Prisma.StringNullableFilter<"AthleteSessionData"> | string | null
+  avgBodyTemp?: Prisma.FloatNullableFilter<"AthleteSessionData"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AthleteSessionData"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AthleteSessionData"> | Date | string
 }
@@ -921,6 +952,7 @@ export type AthleteSessionDataCreateWithoutSessionInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   athlete: Prisma.AthleteCreateNestedOneWithoutSessionDataInput
@@ -942,6 +974,7 @@ export type AthleteSessionDataUncheckedCreateWithoutSessionInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -988,6 +1021,7 @@ export type AthleteSessionDataCreateManyAthleteInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1006,6 +1040,7 @@ export type AthleteSessionDataUpdateWithoutAthleteInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   session?: Prisma.TrainingSessionUpdateOneRequiredWithoutAthleteDataNestedInput
@@ -1027,6 +1062,7 @@ export type AthleteSessionDataUncheckedUpdateWithoutAthleteInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1047,6 +1083,7 @@ export type AthleteSessionDataUncheckedUpdateManyWithoutAthleteInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1067,6 +1104,7 @@ export type AthleteSessionDataCreateManySessionInput = {
   vo2maxLevel?: number | null
   alertLevel?: $Enums.AlertLevel | null
   conclusion?: string | null
+  avgBodyTemp?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1085,6 +1123,7 @@ export type AthleteSessionDataUpdateWithoutSessionInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   athlete?: Prisma.AthleteUpdateOneRequiredWithoutSessionDataNestedInput
@@ -1106,6 +1145,7 @@ export type AthleteSessionDataUncheckedUpdateWithoutSessionInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1126,6 +1166,7 @@ export type AthleteSessionDataUncheckedUpdateManyWithoutSessionInput = {
   vo2maxLevel?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   alertLevel?: Prisma.NullableEnumAlertLevelFieldUpdateOperationsInput | $Enums.AlertLevel | null
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avgBodyTemp?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1149,6 +1190,7 @@ export type AthleteSessionDataSelect<ExtArgs extends runtime.Types.Extensions.In
   vo2maxLevel?: boolean
   alertLevel?: boolean
   conclusion?: boolean
+  avgBodyTemp?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   session?: boolean | Prisma.TrainingSessionDefaultArgs<ExtArgs>
@@ -1172,6 +1214,7 @@ export type AthleteSessionDataSelectCreateManyAndReturn<ExtArgs extends runtime.
   vo2maxLevel?: boolean
   alertLevel?: boolean
   conclusion?: boolean
+  avgBodyTemp?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   session?: boolean | Prisma.TrainingSessionDefaultArgs<ExtArgs>
@@ -1195,6 +1238,7 @@ export type AthleteSessionDataSelectUpdateManyAndReturn<ExtArgs extends runtime.
   vo2maxLevel?: boolean
   alertLevel?: boolean
   conclusion?: boolean
+  avgBodyTemp?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   session?: boolean | Prisma.TrainingSessionDefaultArgs<ExtArgs>
@@ -1218,11 +1262,12 @@ export type AthleteSessionDataSelectScalar = {
   vo2maxLevel?: boolean
   alertLevel?: boolean
   conclusion?: boolean
+  avgBodyTemp?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AthleteSessionDataOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "athleteId" | "cardioLoad" | "muscleLoad" | "tlScore" | "distance" | "maxSpeed" | "sprintCount" | "hrAvg" | "hrMax" | "hrv" | "vo2max" | "vo2maxLevel" | "alertLevel" | "conclusion" | "createdAt" | "updatedAt", ExtArgs["result"]["athleteSessionData"]>
+export type AthleteSessionDataOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "athleteId" | "cardioLoad" | "muscleLoad" | "tlScore" | "distance" | "maxSpeed" | "sprintCount" | "hrAvg" | "hrMax" | "hrv" | "vo2max" | "vo2maxLevel" | "alertLevel" | "conclusion" | "avgBodyTemp" | "createdAt" | "updatedAt", ExtArgs["result"]["athleteSessionData"]>
 export type AthleteSessionDataInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   session?: boolean | Prisma.TrainingSessionDefaultArgs<ExtArgs>
   athlete?: boolean | Prisma.AthleteDefaultArgs<ExtArgs>
@@ -1259,6 +1304,7 @@ export type $AthleteSessionDataPayload<ExtArgs extends runtime.Types.Extensions.
     vo2maxLevel: number | null
     alertLevel: $Enums.AlertLevel | null
     conclusion: string | null
+    avgBodyTemp: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["athleteSessionData"]>
@@ -1702,6 +1748,7 @@ export interface AthleteSessionDataFieldRefs {
   readonly vo2maxLevel: Prisma.FieldRef<"AthleteSessionData", 'Float'>
   readonly alertLevel: Prisma.FieldRef<"AthleteSessionData", 'AlertLevel'>
   readonly conclusion: Prisma.FieldRef<"AthleteSessionData", 'String'>
+  readonly avgBodyTemp: Prisma.FieldRef<"AthleteSessionData", 'Float'>
   readonly createdAt: Prisma.FieldRef<"AthleteSessionData", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AthleteSessionData", 'DateTime'>
 }

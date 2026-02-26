@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import AthleteCharts, { type ChartPoint } from "@/components/athletes/athlete-charts";
+import LiveTrainingPanel from "@/components/sensors/LiveTrainingPanel";
 
 const categoryColors: Record<string, string> = {
   U15:    "text-sky-400 bg-sky-400/10 border-sky-400/20",
@@ -149,6 +150,12 @@ export default async function AthleteDetailPage({
           </div>
         </div>
 
+        {/* Live Training */}
+        <section>
+          <h2 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3">Live Training</h2>
+          <LiveTrainingPanel athleteId={athlete.id} />
+        </section>
+
         {/* Charts */}
         <section>
           <h2 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-4">Performance</h2>
@@ -169,6 +176,7 @@ export default async function AthleteDetailPage({
                     <th className="px-4 py-3">Type</th>
                     <th className="px-4 py-3">HR Avg</th>
                     <th className="px-4 py-3">HR Max</th>
+                    <th className="px-4 py-3">Temp</th>
                     <th className="px-4 py-3">Distance</th>
                     <th className="px-4 py-3">Sprints</th>
                     <th className="px-4 py-3">Cardio Load</th>
@@ -187,6 +195,7 @@ export default async function AthleteDetailPage({
                       </td>
                       <td className="px-4 py-3 text-neutral-300">{stat(row.hrAvg, " bpm", 0)}</td>
                       <td className="px-4 py-3 text-neutral-300">{stat(row.hrMax, " bpm", 0)}</td>
+                      <td className="px-4 py-3 text-amber-400">{stat(row.avgBodyTemp, " °C", 1)}</td>
                       <td className="px-4 py-3 text-neutral-300">{stat(row.distance, " km", 1)}</td>
                       <td className="px-4 py-3 text-neutral-300">{row.sprintCount ?? "—"}</td>
                       <td className="px-4 py-3 text-neutral-300">{stat(row.cardioLoad, "", 0)}</td>

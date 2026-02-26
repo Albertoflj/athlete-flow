@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import AthleteCharts, { type ChartPoint } from "@/components/athletes/athlete-charts";
 import { DashboardHeader } from "./DashboardHeader";
+import LiveTrainingPanel from "@/components/sensors/LiveTrainingPanel";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -18,10 +19,12 @@ type SessionData = {
   cardioLoad: number | null;
   muscleLoad: number | null;
   vo2max: number | null;
+  avgBodyTemp: number | null;
   session: { date: string; type: string; duration: number };
 };
 
 type AthleteData = {
+  id: number;
   ageCategory: string | null;
   measurements: { height: number | null; weight: number | null }[];
   sessionData: SessionData[];
@@ -129,6 +132,12 @@ export default function AthleteView({ user }: AthleteViewProps) {
           <p className="text-neutral-500">No athlete profile found.</p>
         ) : (
           <>
+            {/* Live Training */}
+            <section>
+              <h2 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3">Live Training</h2>
+              <LiveTrainingPanel athleteId={athlete.id} />
+            </section>
+
             {/* Current alert status */}
             {latest?.alertLevel && (
               <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium ${alertColors[latest.alertLevel] ?? ""}`}>
@@ -182,8 +191,9 @@ export default function AthleteView({ user }: AthleteViewProps) {
                         <span className="text-xs text-neutral-500">{sd.session.duration} min</span>
                       </div>
                       <div className="flex items-center gap-4 text-xs text-neutral-500">
-                        {sd.hrAvg    != null && <span>HR {sd.hrAvg.toFixed(0)} bpm</span>}
-                        {sd.distance != null && <span>{sd.distance.toFixed(1)} km</span>}
+                        {sd.hrAvg        != null && <span>HR {sd.hrAvg.toFixed(0)} bpm</span>}
+                        {sd.distance     != null && <span>{sd.distance.toFixed(1)} km</span>}
+                        {sd.avgBodyTemp  != null && <span className="text-amber-400">{sd.avgBodyTemp.toFixed(1)} °C</span>}
                         {sd.alertLevel && (
                           <span className={`px-2 py-0.5 rounded font-medium border ${alertColors[sd.alertLevel] ?? ""}`}>
                             {sd.alertLevel.replace("_", " ")}

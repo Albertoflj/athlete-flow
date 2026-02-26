@@ -1271,6 +1271,8 @@ export const AthleteScalarFieldEnum = {
   coachId: 'coachId',
   groupId: 'groupId',
   ageCategory: 'ageCategory',
+  esp32Port: 'esp32Port',
+  polarDeviceId: 'polarDeviceId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1333,6 +1335,7 @@ export const AthleteSessionDataScalarFieldEnum = {
   vo2maxLevel: 'vo2maxLevel',
   alertLevel: 'alertLevel',
   conclusion: 'conclusion',
+  avgBodyTemp: 'avgBodyTemp',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

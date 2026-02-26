@@ -140,6 +140,9 @@ model Athlete {
 
   ageCategory AgeCategory?
 
+  esp32Port     String?
+  polarDeviceId String?
+
   measurements        AthleteMeasurement[]
   sessionData         AthleteSessionData[]
 
@@ -218,6 +221,7 @@ model AthleteSessionData {
 
   alertLevel  AlertLevel?
   conclusion  String?
+  avgBodyTemp Float?
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
