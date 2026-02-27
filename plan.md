@@ -3,26 +3,26 @@
 ## What it is
 
 A web app for soccer coaches to manage their age-group squads, log training sessions,
-and track athlete performance over time. Athletes can view their own data and progress.
+and track athlete performance over time. Athletes can view their own data and progress,
+and can run live training sessions using wearable sensors and IoT hardware.
 
 ---
 
 ## Roles
 
 - **Coach** — primary user. Manages groups, imports sessions, monitors athletes.
-- **Athlete** — secondary. Views their own sessions, stats, and progress.
+- **Athlete** — secondary. Views their own sessions, stats, and progress. Runs live sessions.
 - **Admin/Manager** — future idea. Would manage multiple coaches. Skip for now.
 
 ---
 
 ## Key decisions
 
-- Athletes are linked to a coach directly in the DB for now. No invite flow yet.
+- Athletes are linked to a coach directly in the DB. No invite flow yet.
 - Sessions are created by importing data (files) via a "New Session" button — not manually typed.
-- Polar device integration = live sessions with real-time BPM.
-- Athletes logging their own RPE/effort = future feature.
+- Live sessions use Polar BLE (heart rate) + ESP32 (body temp + motion) via a Python FastAPI microservice.
 - Groups = age categories in soccer (U15, U17, U19, Senior).
-- Use mock/seed data for stats and graphs until real import is wired up.
+- Seed data used for stats and graphs until real import is wired up.
 
 ---
 
@@ -32,51 +32,42 @@ and track athlete performance over time. Athletes can view their own data and pr
 - Sign up / sign in
 - Role selection (Athlete / Coach) during sign up
 - Athlete fields (DOB, height, weight, gender) on sign up
+- Profile setup page post-signup
 - Basic dashboard stub
 
 ---
 
-### Stage 2 — Coach: Groups & Athlete Views
-The main coach experience. Everything the coach sees day-to-day.
+### Stage 2 — Coach: Groups & Athlete Views ✅ Done
 
-**Pages:**
+**Pages built:**
 
 `/dashboard`
-- Coach lands here
-- Shows "My Groups" — a grid of group cards
-- Each card: group name, age category, number of athletes, maybe last session date
+- Coach view: grid of group cards pulled from DB
+- Athlete view: personal stats + live training panel
 
-`/dashboard/groups/[id]`
+`/dashboard/groups/[slug]`
 - Group detail page
-- Top section: group stats / progression overview (mock data for now, real charts later)
-- Bottom section: list of athletes in the group (name, position if added, last session)
-- "New Session" button → triggers session import flow (Stage 3)
+- Top section: group stats overview
+- Bottom section: athlete roster list
 
-`/dashboard/groups/[id]/athletes/[athleteId]`
+`/dashboard/groups/[slug]/athletes/[athleteId]`
 - Athlete detail page (coach view)
-- Personal info: name, DOB, height/weight history
-- Performance data with shadcn charts:
-  - HR over time (avg, max)
-  - Load over time (cardio + muscle)
-  - Distance / sprints per session
-  - VO2max trend
-  - Alert level history
-- Session list for this athlete with key numbers per row
+- Performance charts: HR over time, load, distance, VO2max, alert levels
+- Session history table with per-row metrics (including avgBodyTemp)
+- Live Training Panel embedded for coach to monitor athlete
 
-**What to build:**
-1. Group cards on dashboard (read from DB, seeded data)
-2. Group detail page — roster + mock stats section
-3. Athlete detail page — charts using shadcn + seeded session data
-4. Seed script with realistic mock data (groups, athletes, sessions, metrics)
+**Also built:**
+- Seed script with realistic data (1 coach, 22 athletes, 4 groups, sessions, metrics)
+- Navigation between dashboard → group → athlete
 
 ---
 
-### Stage 3 — Session Import
+### Stage 3 — Session Import 🔲 Next
 Coaches add a session by uploading a file exported from their tracking device/software.
 
 **Known file formats:**
 - **Excel (.xlsx)** — easiest to parse. Use the `xlsx` library. Likely the main format.
-- **PDF** — harder. Structured reports (lab tests, VO2max, etc). Need a PDF parser (`pdf-parse` or similar). May require per-template parsing logic since PDFs have no standard structure.
+- **PDF** — harder. Structured reports (lab tests, VO2max, etc). Need a PDF parser (`pdf-parse` or similar). May require per-template parsing logic.
 - **Third format TBD** — probably CSV or XML. Add when confirmed.
 
 **Approach:**
@@ -87,7 +78,7 @@ Coaches add a session by uploading a file exported from their tracking device/so
 
 **Pages:**
 
-`/dashboard/groups/[id]/sessions/new`
+`/dashboard/groups/[slug]/sessions/new`
 - File upload UI (drag & drop or button)
 - Detect format, parse, show preview table
 - Coach confirms → creates TrainingSession + AthleteSessionData records
@@ -107,20 +98,14 @@ Coaches add a session by uploading a file exported from their tracking device/so
 
 ---
 
-### Stage 4 — Athlete Dashboard
-Athletes log in and see their own view. Read-only for now.
-
-**Pages:**
+### Stage 4 — Athlete Dashboard ✅ Done
 
 `/dashboard` (athlete view, same URL — role determines what renders)
-- Recent sessions
+- Recent sessions list
 - Current alert level
-- Latest measurements (weight, height trend)
+- Latest measurements (weight, height)
 - Quick stats: last HR, last distance, last load
-
-`/dashboard/sessions/[id]` (athlete view)
-- Their own data for that session
-- Same charts as coach view but scoped to them
+- Live Training Panel (full flow)
 
 `/dashboard/profile`
 - Edit personal info
@@ -128,17 +113,39 @@ Athletes log in and see their own view. Read-only for now.
 
 ---
 
-### Stage 5 — Polar Live Integration
-Already started at `/polar`.
+### Stage 5 — Live Hardware Integration ✅ Done
+More extensive than originally planned. Full live training pipeline implemented.
 
-- Connect Polar device via BLE
-- Live BPM display during an active session
-- Option to attach live data to a session being recorded
+**Python FastAPI microservice** (`python-service/`)
+- Runs natively on macOS (Docker can't access BT adapter)
+- Polar BLE via Bleak + polar-python SDK
+- ESP32 serial via pyserial
+- SSE streaming endpoints for both devices
+
+**Polar OH1 (Heart Rate)**
+- BLE scan: `GET /api/polar/scan`
+- Live HR stream (SSE): `GET /api/polar/stream?deviceId=<address>`
+- Next.js proxies to the Python service
+
+**ESP32 Sensor Node (Body Temp + Motion)**
+- Firmware: `arduino_esp32/arduino_esp32.ino`
+- DS18B20 (GPIO 5) → skin temp, +2 °C offset for core temp estimate
+- MPU-6050 (I2C, GPIO 21/22) → step count, distance, speed
+- BT Classic → appears as `/dev/cu.ESP32-*` on macOS
+- Port listing: `GET /api/esp32/ports`
+- Live temp/motion stream (SSE): `GET /api/esp32/stream?port=<port>`
+
+**Live Training Panel** (`components/sensors/LiveTrainingPanel.tsx`)
+- State machine: `loading → setup → idle → training → saving → done`
+- Setup: scan + select devices, persist to athlete record
+- Training: dual SSE streams, rolling 30-s chart window, full-session accumulators
+- Save: POST to `/api/athlete/sessions` → writes TrainingSession + AthleteSessionData
+- Shown on athlete dashboard and coach's athlete detail page
 
 ---
 
-### Stage 6 — Analytics & Alerts
-The intelligence layer. Needs real data from Stage 3 first.
+### Stage 6 — Analytics & Alerts 🔲 Future
+The intelligence layer. Needs real session data from Stage 3 first.
 
 - Load trend alerts (Normal → Accumulation → Systemic → Critical)
 - Coach overview: team readiness heatmap
@@ -153,23 +160,24 @@ The intelligence layer. Needs real data from Stage 3 first.
 /                                          → redirect
 /sign-in
 /sign-up
+/profile-setup
 
-/dashboard                                 → coach: my groups | athlete: my summary
-/dashboard/groups/[id]                     → group detail + athlete roster
-/dashboard/groups/[id]/sessions/new        → import a session
+/dashboard                                 → coach: my groups | athlete: my summary + live panel
+/dashboard/groups/[slug]                   → group detail + athlete roster
+/dashboard/groups/[slug]/sessions/new      → import a session (Stage 3)
 /dashboard/sessions/[id]                   → session detail (coach edits, athlete reads)
-/dashboard/groups/[id]/athletes/[id]       → athlete detail with charts
+/dashboard/groups/[slug]/athletes/[id]     → athlete detail with charts + live panel
 /dashboard/profile                         → athlete: personal info + measurements
 
-/polar                                     → live device connection
+/polar                                     → Polar device connection UI
 ```
 
 ---
 
-## What to build next (Stage 2, in order)
+## What to build next (Stage 3, in order)
 
-1. **Seed script** — realistic groups, athletes, sessions, metrics so we have something to display
-2. **Dashboard — My Groups** — grid of group cards pulled from DB
-3. **Group detail page** — roster list + placeholder stats section
-4. **Athlete detail page** — shadcn charts for HR, load, distance, VO2max
-5. **Connect everything** — navigation between dashboard → group → athlete
+1. **Excel parser** — parse `.xlsx` upload into normalized session + athlete metrics
+2. **File upload UI** — drag & drop at `/dashboard/groups/[slug]/sessions/new`, preview step
+3. **Session creation API** — from parsed data → TrainingSession + AthleteSessionData
+4. **Session detail page** — `/dashboard/sessions/[id]` with athlete table and alert highlighting
+5. **PDF parser** — after Excel flow is solid
