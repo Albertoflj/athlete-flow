@@ -146,6 +146,8 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
   // Live training data
   const [hrReadings, setHrReadings] = useState<Reading[]>([]);
   const [tempReadings, setTempReadings] = useState<Reading[]>([]);
+  const [steps, setSteps] = useState(0);
+  const [dist, setDist] = useState(0);       // metres
   const [startTime, setStartTime] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [savedStats, setSavedStats] = useState<SavedStats | null>(null);
@@ -158,6 +160,8 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
   // Full-session accumulators (not subject to rolling window) — used when saving
   const allHrRef = useRef<Reading[]>([]);
   const allTempRef = useRef<Reading[]>([]);
+  // Speed readings (non-zero only) for avg speed computation
+  const allSpeedRef = useRef<number[]>([]);
 
   // ── Load stored devices on mount ─────────────────────────────────────────
 
@@ -273,9 +277,12 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     setStartTime(now);
     setHrReadings([]);
     setTempReadings([]);
+    setSteps(0);
+    setDist(0);
     setElapsed(0);
     allHrRef.current = [];
     allTempRef.current = [];
+    allSpeedRef.current = [];
     setPolarStatus("connecting");
     setPolarError(null);
     setPhase("training");
@@ -322,6 +329,9 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
         if (parsed.temp != null) {
           addReading(setTempReadings, allTempRef, parsed.temp + BODY_TEMP_OFFSET);
         }
+        if (parsed.steps != null) setSteps(parsed.steps);
+        if (parsed.dist  != null) setDist(parsed.dist);
+        if (parsed.speed != null && parsed.speed > 0) allSpeedRef.current.push(parsed.speed);
       } catch {
         // ignore malformed events
       }
@@ -528,6 +538,8 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     const sessionTempAvg = mean(tempReadings);
     const sessionTempMin = tempReadings.length ? Math.min(...tempReadings.map((r) => r.value)) : null;
     const sessionTempMax = tempReadings.length ? Math.max(...tempReadings.map((r) => r.value)) : null;
+    const speedVals = allSpeedRef.current;
+    const avgSpeed = speedVals.length ? speedVals.reduce((a, b) => a + b, 0) / speedVals.length : null;
 
     return (
       <div className="space-y-3">
@@ -552,6 +564,12 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
             )}
             {currentTemp != null && (
               <span className="text-amber-400 font-semibold">{currentTemp.toFixed(1)} °C</span>
+            )}
+            {steps > 0 && (
+              <span className="text-sky-400 font-semibold">{steps} steps</span>
+            )}
+            {dist > 0 && (
+              <span className="text-sky-300 font-semibold">{(dist / 1000).toFixed(2)} km</span>
             )}
             <button
               onClick={stopTraining}
@@ -582,14 +600,17 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
 
         {/* Session averages */}
         <div className="bg-neutral-900/60 border border-neutral-800 rounded-xl px-5 py-3">
-          <p className="text-xs text-neutral-500 uppercase tracking-wider mb-2">Session averages</p>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-6 gap-y-2 text-xs">
+          <p className="text-xs text-neutral-500 uppercase tracking-wider mb-2">Session stats</p>
+          <div className="grid grid-cols-2 sm:grid-cols-8 gap-x-6 gap-y-2 text-xs">
             {[
-              { label: "HR avg",    value: fmt(sessionHrAvg,   " bpm", 0), color: "text-red-400" },
-              { label: "HR max",    value: fmt(sessionHrMax,   " bpm", 0), color: "text-red-300" },
-              { label: "Temp avg",  value: fmt(sessionTempAvg, " °C",  1), color: "text-amber-400" },
-              { label: "Temp min",  value: fmt(sessionTempMin, " °C",  1), color: "text-amber-300" },
-              { label: "Temp max",  value: fmt(sessionTempMax, " °C",  1), color: "text-amber-500" },
+              { label: "HR avg",    value: fmt(sessionHrAvg,        " bpm", 0), color: "text-red-400" },
+              { label: "HR max",    value: fmt(sessionHrMax,        " bpm", 0), color: "text-red-300" },
+              { label: "Temp avg",  value: fmt(sessionTempAvg,      " °C",  1), color: "text-amber-400" },
+              { label: "Temp min",  value: fmt(sessionTempMin,      " °C",  1), color: "text-amber-300" },
+              { label: "Temp max",  value: fmt(sessionTempMax,      " °C",  1), color: "text-amber-500" },
+              { label: "Steps",     value: steps > 0 ? String(steps) : "—",    color: "text-sky-400" },
+              { label: "Distance",  value: dist  > 0 ? `${(dist / 1000).toFixed(2)} km` : "—", color: "text-sky-300" },
+              { label: "Avg speed", value: fmt(avgSpeed,            " m/s", 1), color: "text-sky-200" },
             ].map((s) => (
               <div key={s.label}>
                 <p className="text-neutral-600">{s.label}</p>
