@@ -92,7 +92,7 @@ export default async function AthleteDetailPage({
     hrMax:       d.hrMax,
     cardioLoad:  d.cardioLoad,
     muscleLoad:  d.muscleLoad,
-    distance:    d.distance,
+    distance:    d.distance != null ? d.distance / 1000 : null,
     sprintCount: d.sprintCount,
     vo2max:      d.vo2max,
     alertLevel:  d.alertLevel,
@@ -196,7 +196,7 @@ export default async function AthleteDetailPage({
                       <td className="px-4 py-3 text-neutral-300">{stat(row.hrAvg, " bpm", 0)}</td>
                       <td className="px-4 py-3 text-neutral-300">{stat(row.hrMax, " bpm", 0)}</td>
                       <td className="px-4 py-3 text-amber-400">{stat(row.avgBodyTemp, " °C", 1)}</td>
-                      <td className="px-4 py-3 text-neutral-300">{stat(row.distance, " km", 1)}</td>
+                      <td className="px-4 py-3 text-neutral-300">{row.distance != null ? stat(row.distance / 1000, " km", 2) : "—"}</td>
                       <td className="px-4 py-3 text-neutral-300">{row.sprintCount ?? "—"}</td>
                       <td className="px-4 py-3 text-neutral-300">{stat(row.cardioLoad, "", 0)}</td>
                       <td className="px-4 py-3 text-neutral-300">{stat(row.vo2max, "", 1)}</td>

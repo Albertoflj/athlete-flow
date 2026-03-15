@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
+import { IconUpload } from "@tabler/icons-react";
 import { DashboardHeader } from "./DashboardHeader";
+import ImportSessionModal from "@/components/import/ImportSessionModal";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -48,6 +51,7 @@ function timeAgo(dateStr: string): string {
 export default function CoachView({ user }: CoachViewProps) {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/groups")
@@ -61,10 +65,18 @@ export default function CoachView({ user }: CoachViewProps) {
       <DashboardHeader />
 
       <div className="max-w-7xl mx-auto px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold">My Groups</h1>
-          <p className="text-neutral-500 text-sm mt-1">{user.name || user.email}</p>
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">My Groups</h1>
+            <p className="text-neutral-500 text-sm mt-1">{user.name || user.email}</p>
+          </div>
+          <Button onClick={() => setImportOpen(true)} className="gap-2">
+            <IconUpload size={16} />
+            Import Training Session
+          </Button>
         </div>
+
+        <ImportSessionModal open={importOpen} onClose={() => setImportOpen(false)} />
 
         {loading ? (
           <div className="flex items-center justify-center py-24">
