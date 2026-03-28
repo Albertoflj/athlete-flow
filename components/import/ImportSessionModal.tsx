@@ -7,6 +7,7 @@ import {
 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import JSZip from "jszip";
 
 type SkippedRow = {
   athleteId: number | null;
@@ -39,7 +40,6 @@ type AthleteOption = {
   name: string;
 };
 
-type ImportMode = "excel" | "pdf";
 type Phase = "idle" | "dragging" | "ready" | "importing" | "resolving" | "done" | "error";
 
 interface ImportSessionModalProps {
@@ -47,22 +47,38 @@ interface ImportSessionModalProps {
   onClose: () => void;
 }
 
+async function extractFilesFromZip(zipFile: File): Promise<File[]> {
+  const zip = await JSZip.loadAsync(await zipFile.arrayBuffer());
+  const files: File[] = [];
+  for (const [path, entry] of Object.entries(zip.files)) {
+    if (entry.dir) continue;
+    const name = path.split("/").pop() ?? path;
+    if (name.startsWith(".") || name.startsWith("__")) continue;
+    const lower = name.toLowerCase();
+    if (!lower.endsWith(".pdf") && !lower.endsWith(".xlsx")) continue;
+    const blob = await entry.async("blob");
+    files.push(new File([blob], name, { type: lower.endsWith(".pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  }
+  return files;
+}
+
 export default function ImportSessionModal({ open, onClose }: ImportSessionModalProps) {
   const [phase, setPhase] = useState<Phase>("idle");
-  const [mode, setMode] = useState<ImportMode>("excel");
 
-  // Excel state
-  const [file, setFile] = useState<File | null>(null);
-  const [result, setResult] = useState<ImportResult | null>(null);
-
-  // PDF state
+  // Files split by type
+  const [excelFiles, setExcelFiles] = useState<File[]>([]);
   const [pdfFiles, setPdfFiles] = useState<File[]>([]);
+
+  // Results
+  const [excelResult, setExcelResult] = useState<ImportResult | null>(null);
   const [pdfResult, setPdfResult] = useState<PdfResult | null>(null);
+
+  // Resolving state
   const [unmatchedFiles, setUnmatchedFiles] = useState<UnmatchedFile[]>([]);
   const [overrides, setOverrides] = useState<Record<string, number>>({});
   const [allAthletes, setAllAthletes] = useState<AthleteOption[]>([]);
 
-  const [creatingFor, setCreatingFor] = useState<string | null>(null); // filename being created for
+  const [creatingFor, setCreatingFor] = useState<string | null>(null);
   const [newFirstName, setNewFirstName] = useState("");
   const [newLastName, setNewLastName] = useState("");
   const [creatingLoading, setCreatingLoading] = useState(false);
@@ -73,13 +89,11 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
   if (!open) return null;
 
   function handleClose() {
-    // Revoke blob URLs
     unmatchedFiles.forEach((u) => URL.revokeObjectURL(u.blobUrl));
     setPhase("idle");
-    setMode("excel");
-    setFile(null);
-    setResult(null);
+    setExcelFiles([]);
     setPdfFiles([]);
+    setExcelResult(null);
     setPdfResult(null);
     setUnmatchedFiles([]);
     setOverrides({});
@@ -92,88 +106,92 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
     onClose();
   }
 
-  function switchMode(m: ImportMode) {
-    setMode(m);
-    setFile(null);
-    setPdfFiles([]);
-    setPhase("idle");
-    setErrorMsg("");
-  }
+  async function acceptFiles(fileList: File[]) {
+    const xlsxFiles: File[] = [];
+    const pdfs: File[] = [];
 
-  function acceptFiles(fileList: File[]) {
-    if (mode === "excel") {
-      const f = fileList[0];
-      if (!f?.name.endsWith(".xlsx")) {
-        setErrorMsg("Only .xlsx files are supported.");
-        setPhase("error");
-        return;
+    for (const f of fileList) {
+      const lower = f.name.toLowerCase();
+      if (lower.endsWith(".zip")) {
+        const extracted = await extractFilesFromZip(f);
+        for (const ef of extracted) {
+          if (ef.name.toLowerCase().endsWith(".xlsx")) xlsxFiles.push(ef);
+          else if (ef.name.toLowerCase().endsWith(".pdf")) pdfs.push(ef);
+        }
+      } else if (lower.endsWith(".xlsx")) {
+        xlsxFiles.push(f);
+      } else if (lower.endsWith(".pdf")) {
+        pdfs.push(f);
       }
-      setFile(f);
-      setPhase("ready");
-      setErrorMsg("");
-    } else {
-      const pdfs = fileList.filter((f) => f.name.endsWith(".pdf"));
-      if (pdfs.length === 0) {
-        setErrorMsg("Select at least one .pdf file.");
-        setPhase("error");
-        return;
-      }
-      setPdfFiles(pdfs);
-      setPhase("ready");
-      setErrorMsg("");
     }
+
+    if (xlsxFiles.length === 0 && pdfs.length === 0) {
+      setErrorMsg("No supported files found. Upload .xlsx, .pdf, or .zip files.");
+      setPhase("error");
+      return;
+    }
+
+    setExcelFiles(xlsxFiles);
+    setPdfFiles(pdfs);
+    setPhase("ready");
+    setErrorMsg("");
   }
 
   function onDrop(e: React.DragEvent) {
     e.preventDefault();
-    setPhase(mode === "pdf" && pdfFiles.length > 0 ? "ready" : "idle");
     acceptFiles(Array.from(e.dataTransfer.files));
+  }
+
+  async function importExcel(file: File): Promise<ImportResult> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch("/api/coach/sessions/import", { method: "POST", body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error ?? "Excel import failed.");
+    return data;
+  }
+
+  async function importPdfs(pdfs: File[], overrideEntries?: { filename: string; athleteId: number }[]): Promise<{ status: string; imported?: number; skipped?: { filename: string; reason: string }[]; unmatched?: { filename: string; parsedName: string; parsedAge: number | null }[] }> {
+    const formData = new FormData();
+    for (const f of pdfs) formData.append("files[]", f);
+    if (overrideEntries && overrideEntries.length > 0) {
+      formData.append("overrides", JSON.stringify(overrideEntries));
+    }
+    const res = await fetch("/api/coach/body-composition/import", { method: "POST", body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error ?? "PDF import failed.");
+    return data;
   }
 
   async function handleImport() {
     setPhase("importing");
-    setResult(null);
+    setExcelResult(null);
     setPdfResult(null);
     setErrorMsg("");
 
-    if (mode === "excel") {
-      if (!file) return;
-      const formData = new FormData();
-      formData.append("file", file);
-      try {
-        const res = await fetch("/api/coach/sessions/import", { method: "POST", body: formData });
-        const data = await res.json();
-        if (!res.ok) { setErrorMsg(data.error ?? "Import failed."); setPhase("error"); return; }
-        setResult(data);
-        setPhase("done");
-      } catch {
-        setErrorMsg("Network error. Please try again.");
-        setPhase("error");
+    try {
+      // Import Excel files (use the first one — the API accepts a single file)
+      let xlResult: ImportResult | null = null;
+      if (excelFiles.length > 0) {
+        xlResult = await importExcel(excelFiles[0]);
+        setExcelResult(xlResult);
       }
-    } else {
-      if (pdfFiles.length === 0) return;
-      const formData = new FormData();
-      for (const f of pdfFiles) formData.append("files[]", f);
-      if (Object.keys(overrides).length > 0) {
-        formData.append(
-          "overrides",
-          JSON.stringify(Object.entries(overrides).map(([filename, athleteId]) => ({ filename, athleteId })))
-        );
-      }
-      try {
-        const res = await fetch("/api/coach/body-composition/import", { method: "POST", body: formData });
-        const data = await res.json();
-        if (!res.ok) { setErrorMsg(data.error ?? "Import failed."); setPhase("error"); return; }
 
-        if (data.status === "needs_resolution") {
-          // Create blob URLs for the unmatched files so coach can open them
-          const enriched: UnmatchedFile[] = data.unmatched.map((u: { filename: string; parsedName: string; parsedAge: number | null }) => ({
+      // Import PDFs
+      if (pdfFiles.length > 0) {
+        const overrideEntries = Object.keys(overrides).length > 0
+          ? Object.entries(overrides).map(([filename, athleteId]) => ({ filename, athleteId }))
+          : undefined;
+
+        const pdfData = await importPdfs(pdfFiles, overrideEntries);
+
+        if (pdfData.status === "needs_resolution") {
+          const enriched: UnmatchedFile[] = (pdfData.unmatched ?? []).map((u) => ({
             ...u,
             blobUrl: URL.createObjectURL(pdfFiles.find((f) => f.name === u.filename)!),
           }));
           setUnmatchedFiles(enriched);
 
-          // Fetch athlete list for dropdowns
           const athletesRes = await fetch("/api/coach/athletes");
           const athletesData = await athletesRes.json();
           setAllAthletes(athletesData.athletes ?? []);
@@ -182,28 +200,24 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
           return;
         }
 
-        setPdfResult(data);
-        setPhase("done");
-      } catch {
-        setErrorMsg("Network error. Please try again.");
-        setPhase("error");
+        setPdfResult({ imported: pdfData.imported ?? 0, skipped: pdfData.skipped ?? [] });
       }
+
+      setPhase("done");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Import failed.");
+      setPhase("error");
     }
   }
 
   async function importWithOverrides(overrideEntries: { filename: string; athleteId: number }[]) {
     setPhase("importing");
-    const formData = new FormData();
-    for (const f of pdfFiles) formData.append("files[]", f);
-    formData.append("overrides", JSON.stringify(overrideEntries));
     try {
-      const res = await fetch("/api/coach/body-composition/import", { method: "POST", body: formData });
-      const data = await res.json();
-      if (!res.ok) { setErrorMsg(data.error ?? "Import failed."); setPhase("error"); return; }
-      setPdfResult(data);
+      const pdfData = await importPdfs(pdfFiles, overrideEntries);
+      setPdfResult({ imported: pdfData.imported ?? 0, skipped: pdfData.skipped ?? [] });
       setPhase("done");
-    } catch {
-      setErrorMsg("Network error. Please try again.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Import failed.");
       setPhase("error");
     }
   }
@@ -228,7 +242,6 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
       setNewLastName("");
       setCreatingLoading(false);
 
-      // Check if all unmatched files are now resolved — if so, auto-import
       const allNowResolved = unmatchedFiles.every((u) => newOverrides[u.filename]);
       if (allNowResolved) {
         await importWithOverrides(
@@ -240,6 +253,8 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
       setCreatingLoading(false);
     }
   }
+
+  const totalFiles = excelFiles.length + pdfFiles.length;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -257,37 +272,11 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
           </button>
         </div>
 
-        {/* Mode toggle — shown before done/resolving/importing */}
-        {(phase === "idle" || phase === "ready" || phase === "error") && (
-          <div className="flex gap-2 mb-4">
-            <button
-              onClick={() => switchMode("excel")}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors border ${
-                mode === "excel"
-                  ? "bg-emerald-600 border-emerald-500 text-white"
-                  : "bg-neutral-800 border-neutral-700 text-neutral-400 hover:text-white"
-              }`}
-            >
-              Excel (.xlsx)
-            </button>
-            <button
-              onClick={() => switchMode("pdf")}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors border ${
-                mode === "pdf"
-                  ? "bg-red-700 border-red-600 text-white"
-                  : "bg-neutral-800 border-neutral-700 text-neutral-400 hover:text-white"
-              }`}
-            >
-              Body Comp PDF
-            </button>
-          </div>
-        )}
-
         {/* Drop zone */}
         {(phase === "idle" || phase === "dragging" || phase === "ready") && (
           <div
             onDragOver={(e) => { e.preventDefault(); setPhase("dragging"); }}
-            onDragLeave={() => setPhase(file || pdfFiles.length > 0 ? "ready" : "idle")}
+            onDragLeave={() => setPhase(totalFiles > 0 ? "ready" : "idle")}
             onDrop={onDrop}
             onClick={() => inputRef.current?.click()}
             className={`
@@ -295,29 +284,29 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
               ${phase === "dragging"
                 ? "border-blue-500 bg-blue-500/10"
                 : phase === "ready"
-                ? mode === "pdf" ? "border-red-500 bg-red-500/10" : "border-emerald-500 bg-emerald-500/10"
+                ? "border-emerald-500 bg-emerald-500/10"
                 : "border-neutral-700 hover:border-neutral-500 bg-neutral-800/50"}
             `}
           >
             <input
               ref={inputRef}
               type="file"
-              accept={mode === "pdf" ? ".pdf" : ".xlsx"}
-              multiple={mode === "pdf"}
+              accept=".xlsx,.pdf,.zip"
+              multiple
               className="hidden"
               onChange={(e) => { if (e.target.files) acceptFiles(Array.from(e.target.files)); }}
             />
 
-            {phase === "ready" && mode === "excel" && file ? (
+            {phase === "ready" && totalFiles > 0 ? (
               <>
-                <IconFileSpreadsheet size={36} className="text-emerald-400" />
-                <p className="text-emerald-300 font-medium text-sm">{file.name}</p>
-                <p className="text-neutral-500 text-xs">Click or drop to replace</p>
-              </>
-            ) : phase === "ready" && mode === "pdf" && pdfFiles.length > 0 ? (
-              <>
-                <IconFileTypePdf size={36} className="text-red-400" />
-                <div className="flex flex-col items-center gap-1">
+                <div className="flex items-center gap-2">
+                  {excelFiles.length > 0 && <IconFileSpreadsheet size={28} className="text-emerald-400" />}
+                  {pdfFiles.length > 0 && <IconFileTypePdf size={28} className="text-red-400" />}
+                </div>
+                <div className="flex flex-col items-center gap-0.5">
+                  {excelFiles.map((f) => (
+                    <p key={f.name} className="text-emerald-300 text-xs font-medium">{f.name}</p>
+                  ))}
                   {pdfFiles.map((f) => (
                     <p key={f.name} className="text-red-300 text-xs font-medium">{f.name}</p>
                   ))}
@@ -328,9 +317,11 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
               <>
                 <IconUpload size={36} className="text-neutral-500" />
                 <p className="text-neutral-300 text-sm font-medium">
-                  {mode === "pdf" ? "Drop Tamita PDF files here (one per athlete)" : "Drop your .xlsx file here"}
+                  Drop files here
                 </p>
-                <p className="text-neutral-600 text-xs">or click to browse</p>
+                <p className="text-neutral-600 text-xs">
+                  .xlsx, .pdf, or .zip — multiple files supported
+                </p>
               </>
             )}
           </div>
@@ -340,15 +331,21 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
         {phase === "importing" && (
           <div className="flex flex-col items-center gap-3 py-10">
             <Spinner size="lg" className="text-blue-400" />
-            <p className="text-neutral-400 text-sm">
-              {mode === "pdf" ? "Parsing PDFs…" : "Importing sessions…"}
-            </p>
+            <p className="text-neutral-400 text-sm">Importing…</p>
           </div>
         )}
 
         {/* Resolving — unmatched athletes */}
         {phase === "resolving" && (
           <div className="space-y-3 max-h-80 overflow-y-auto">
+            {excelResult && (
+              <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+                <IconCheck size={16} className="text-emerald-400 shrink-0" />
+                <p className="text-emerald-300 text-xs font-medium">
+                  {excelResult.importedSessions} session{excelResult.importedSessions !== 1 ? "s" : ""} imported from Excel
+                </p>
+              </div>
+            )}
             <p className="text-xs text-neutral-500 font-medium uppercase tracking-wide">Athlete resolution required</p>
             {unmatchedFiles.map((u) => (
               <div key={u.filename} className="p-3 bg-neutral-800 rounded-xl space-y-2">
@@ -377,7 +374,6 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
                       if (isNaN(id)) return;
                       const newOverrides = { ...overrides, [u.filename]: id };
                       setOverrides(newOverrides);
-                      // Auto-import when all resolved
                       const allNowResolved = unmatchedFiles.every((um) => newOverrides[um.filename]);
                       if (allNowResolved) {
                         importWithOverrides(
@@ -397,7 +393,6 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
                         setCreatingFor(null);
                       } else {
                         setCreatingFor(u.filename);
-                        // Pre-fill from parsed name
                         const parts = u.parsedName.split(/\s+/);
                         if (parts.length >= 2) {
                           setNewFirstName(parts[0]);
@@ -449,27 +444,29 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
           </div>
         )}
 
-        {/* Done — Excel */}
-        {phase === "done" && mode === "excel" && result && (
+        {/* Done */}
+        {phase === "done" && (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
-              <IconCheck size={20} className="text-emerald-400 shrink-0" />
-              <div>
-                <p className="text-emerald-300 font-medium text-sm">
-                  {result.importedSessions} session{result.importedSessions !== 1 ? "s" : ""} imported
-                </p>
-                {result.newAthletes > 0 && (
-                  <p className="text-sky-400 text-xs mt-0.5">{result.newAthletes} new athlete{result.newAthletes !== 1 ? "s" : ""} created</p>
-                )}
-                {result.skippedRows > 0 && (
-                  <p className="text-neutral-400 text-xs mt-0.5">{result.skippedRows} row{result.skippedRows !== 1 ? "s" : ""} skipped</p>
-                )}
+            {excelResult && (
+              <div className="flex items-center gap-3 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+                <IconCheck size={20} className="text-emerald-400 shrink-0" />
+                <div>
+                  <p className="text-emerald-300 font-medium text-sm">
+                    {excelResult.importedSessions} session{excelResult.importedSessions !== 1 ? "s" : ""} imported
+                  </p>
+                  {excelResult.newAthletes > 0 && (
+                    <p className="text-sky-400 text-xs mt-0.5">{excelResult.newAthletes} new athlete{excelResult.newAthletes !== 1 ? "s" : ""} created</p>
+                  )}
+                  {excelResult.skippedRows > 0 && (
+                    <p className="text-neutral-400 text-xs mt-0.5">{excelResult.skippedRows} row{excelResult.skippedRows !== 1 ? "s" : ""} skipped</p>
+                  )}
+                </div>
               </div>
-            </div>
-            {result.skipped.length > 0 && (
-              <div className="space-y-1.5 max-h-48 overflow-y-auto">
+            )}
+            {excelResult && excelResult.skipped.length > 0 && (
+              <div className="space-y-1.5 max-h-32 overflow-y-auto">
                 <p className="text-xs text-neutral-500 font-medium uppercase tracking-wide">Skipped rows</p>
-                {result.skipped.map((s, i) => (
+                {excelResult.skipped.map((s, i) => (
                   <div key={i} className="flex items-start gap-2 p-2.5 bg-neutral-800 rounded-lg">
                     <IconAlertTriangle size={14} className="text-amber-400 mt-0.5 shrink-0" />
                     <div>
@@ -480,20 +477,16 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
                 ))}
               </div>
             )}
-          </div>
-        )}
-
-        {/* Done — PDF */}
-        {phase === "done" && mode === "pdf" && pdfResult && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
-              <IconCheck size={20} className="text-emerald-400 shrink-0" />
-              <p className="text-emerald-300 font-medium text-sm">
-                {pdfResult.imported} athlete measurement{pdfResult.imported !== 1 ? "s" : ""} saved
-              </p>
-            </div>
-            {pdfResult.skipped.length > 0 && (
-              <div className="space-y-1.5 max-h-48 overflow-y-auto">
+            {pdfResult && (
+              <div className="flex items-center gap-3 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+                <IconCheck size={20} className="text-emerald-400 shrink-0" />
+                <p className="text-emerald-300 font-medium text-sm">
+                  {pdfResult.imported} body comp measurement{pdfResult.imported !== 1 ? "s" : ""} saved
+                </p>
+              </div>
+            )}
+            {pdfResult && pdfResult.skipped.length > 0 && (
+              <div className="space-y-1.5 max-h-32 overflow-y-auto">
                 <p className="text-xs text-neutral-500 font-medium uppercase tracking-wide">Skipped files</p>
                 {pdfResult.skipped.map((s, i) => (
                   <div key={i} className="flex items-start gap-2 p-2.5 bg-neutral-800 rounded-lg">
@@ -504,6 +497,11 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+            {!excelResult && !pdfResult && (
+              <div className="flex items-center gap-3 p-4 bg-neutral-800 rounded-xl">
+                <p className="text-neutral-400 text-sm">No data was imported.</p>
               </div>
             )}
           </div>
@@ -519,7 +517,7 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
 
         {/* Footer */}
         <div className="flex items-center justify-between mt-6 gap-3">
-          {mode === "excel" && phase !== "resolving" && (
+          {excelFiles.length > 0 && phase !== "resolving" && phase !== "importing" && phase !== "done" ? (
             <a
               href="/api/coach/sessions/export-template"
               download
@@ -527,8 +525,7 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
             >
               Download template
             </a>
-          )}
-          {mode === "pdf" && phase !== "resolving" && <span />}
+          ) : <span />}
 
           <div className="flex gap-2 ml-auto">
             {phase === "done" ? (
@@ -542,10 +539,7 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
                 </Button>
                 <Button
                   onClick={handleImport}
-                  disabled={
-                    phase !== "ready" ||
-                    (mode === "excel" ? !file : pdfFiles.length === 0)
-                  }
+                  disabled={phase !== "ready" || totalFiles === 0}
                 >
                   {phase === "importing" ? "Importing…" : "Import"}
                 </Button>
