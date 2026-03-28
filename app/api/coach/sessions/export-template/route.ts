@@ -4,41 +4,71 @@ import prisma from "@/lib/prisma";
 import { headers } from "next/headers";
 import ExcelJS from "exceljs";
 
-// Reference table data mirrored from the original yoyo_test.xlsx (columns G–J)
-const REFERENCE_U15 = [
-  ["Categorie ", "Juniori (U15-U17)", "Tineret (U19)", "Seniori (Pro)"],
-  ["Elită (Foarte Buni)", "> 2200 m", "> 2400 m", "> 2600 m"],
-  ["Excelent / Bun", "1800 – 2200 m", "2000 – 2400 m", "2200 – 2600 m"],
-  ["Mediu", "1400 – 1800 m", "1600 – 2000 m", "1800 – 2200 m"],
-  ["Slab (Pregătire redusă)", "< 1400 m", "< 1600 m", "< 1800 m"],
-  [null, null, null, null],
-  ["Valoare VO2max", "Calificativ Profesional", "Interpretare pe Teren", null],
-  ["> 62", "Elită / Excelent", "Capacitate de efort extremă; recuperare ultra-rapidă între sprinturi.", null],
-  ["57 – 62", "Foarte Bun", "Standard pentru mijlocași și jucători de bandă la nivel profesionist.", null],
-  ["52 – 57", "Bun / Mediu", "Standard pentru fundași centrali sau atacanți; nivel competitiv.", null],
-  ["48 – 52", "Suficient", "Nivel de bază; necesită îmbunătățire pentru joc de intensitate mare.", null],
-  ["< 48", "Scăzut", "Deficit de rezistență pentru fotbalul modern.", null],
+// Colors matching the original yoyo_test.xlsx
+const COLORS = {
+  elite:    "FFFF0000", // red
+  excellent: "FFFFC000", // orange
+  good:     "FFFFFF00", // yellow
+  medium:   "FF00B050", // green
+  weak:     "FF00B0F0", // light blue
+};
+
+// Reference table: [row values, fill color (null = no fill)]
+type RefRow = { values: (string | null)[]; fill: string | null; bold?: boolean };
+
+const REFERENCE_U15: RefRow[] = [
+  { values: ["Categorie ", "Juniori (U15-U17)", "Tineret (U19)", "Seniori (Pro)"], fill: null },
+  { values: ["Elită (Foarte Buni)", "> 2200 m", "> 2400 m", "> 2600 m"], fill: COLORS.elite },
+  { values: ["Excelent / Bun", "1800 – 2200 m", "2000 – 2400 m", "2200 – 2600 m"], fill: COLORS.excellent },
+  { values: ["Mediu", "1400 – 1800 m", "1600 – 2000 m", "1800 – 2200 m"], fill: COLORS.medium },
+  { values: ["Slab (Pregătire redusă)", "< 1400 m", "< 1600 m", "< 1800 m"], fill: COLORS.weak },
+  { values: [null, null, null, null], fill: null },
+  { values: ["Valoare VO2max", "Calificativ Profesional", "Interpretare pe Teren", null], fill: null },
+  { values: ["> 62", "Elită / Excelent", "Capacitate de efort extremă; recuperare ultra-rapidă între sprinturi.", null], fill: COLORS.elite },
+  { values: ["57 – 62", "Foarte Bun", "Standard pentru mijlocași și jucători de bandă la nivel profesionist.", null], fill: COLORS.excellent },
+  { values: ["52 – 57", "Bun / Mediu", "Standard pentru fundași centrali sau atacanți; nivel competitiv.", null], fill: COLORS.good },
+  { values: ["48 – 52", "Suficient", "Nivel de bază; necesită îmbunătățire pentru joc de intensitate mare.", null], fill: COLORS.medium },
+  { values: ["< 48", "Scăzut", "Deficit de rezistență pentru fotbalul modern.", null], fill: COLORS.weak },
 ];
 
-const REFERENCE_U13 = [
-  ["Calificativ", "Distanță (metri)", "Nivel (Lvl)", "Interpretare"],
-  ["Elită", "> 1900 m", "> 18.5", "Top 5% la nivel de academii de elită."],
-  ["Excelent", "1600 - 1900 m", "17.5 - 18.5", "Condiție fizică foarte bună pentru fotbal de performanță."],
-  ["Bine (Peste Medie)", "1300 - 1600 m", "16.5 - 17.5", "Nivel solid, majoritatea jucătorilor de perspectivă sunt aici."],
-  ["Mediu", "1000 - 1300 m", "15.6 - 16.5", "Media obișnuită pentru un grup de juniori."],
-  ["Slab", "700 - 1000 m", "14.7 - 15.5", "Necesită îmbunătățirea capacității aerobe."],
-  [null, null, null, null],
-  ["Valoare VO2max", "Calificativ Profesional", "Interpretare pe Teren", null],
-  ["> 53.5", "Elită / Excelent", "Capacitate de efort extremă; recuperare ultra-rapidă între sprinturi.", null],
-  ["50.1 – 53.5", "Foarte Bun", "Standard pentru mijlocași și jucători de bandă la nivel profesionist.", null],
-  ["47.1 – 50.0", "Bun / Mediu", "Standard pentru fundași centrali sau atacanți; nivel competitiv.", null],
-  ["43.0 – 47.0", "Suficient", "Nivel de bază; necesită îmbunătățire pentru joc de intensitate mare.", null],
-  ["< 43.0", "Scăzut", "Deficit de rezistență pentru fotbalul modern.", null],
+const REFERENCE_U13: RefRow[] = [
+  { values: ["Calificativ", "Distanță (metri)", "Nivel (Lvl)", "Interpretare"], fill: null },
+  { values: ["Elită", "> 1900 m", "> 18.5", "Top 5% la nivel de academii de elită."], fill: COLORS.elite },
+  { values: ["Excelent", "1600 - 1900 m", "17.5 - 18.5", "Condiție fizică foarte bună pentru fotbal de performanță."], fill: COLORS.excellent },
+  { values: ["Bine (Peste Medie)", "1300 - 1600 m", "16.5 - 17.5", "Nivel solid, majoritatea jucătorilor de perspectivă sunt aici."], fill: COLORS.good },
+  { values: ["Mediu", "1000 - 1300 m", "15.6 - 16.5", "Media obișnuită pentru un grup de juniori."], fill: COLORS.medium },
+  { values: ["Slab", "700 - 1000 m", "14.7 - 15.5", "Necesită îmbunătățirea capacității aerobe."], fill: null },
+  { values: [null, null, null, null], fill: null },
+  { values: ["Valoare VO2max", "Calificativ Profesional", "Interpretare pe Teren", null], fill: null },
+  { values: ["> 53.5", "Elită / Excelent", "Capacitate de efort extremă; recuperare ultra-rapidă între sprinturi.", null], fill: COLORS.elite },
+  { values: ["50.1 – 53.5", "Foarte Bun", "Standard pentru mijlocași și jucători de bandă la nivel profesionist.", null], fill: COLORS.excellent },
+  { values: ["47.1 – 50.0", "Bun / Mediu", "Standard pentru fundași centrali sau atacanți; nivel competitiv.", null], fill: COLORS.good },
+  { values: ["43.0 – 47.0", "Suficient", "Nivel de bază; necesită îmbunătățire pentru joc de intensitate mare.", null], fill: COLORS.medium },
+  { values: ["< 43.0", "Scăzut", "Deficit de rezistență pentru fotbalul modern.", null], fill: COLORS.weak },
 ];
 
 function getReferenceTable(ageCategory: string) {
   if (ageCategory === "U13") return REFERENCE_U13;
   return REFERENCE_U15;
+}
+
+
+function applyFill(cell: ExcelJS.Cell, argb: string) {
+  cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb } };
+}
+
+function autoFitColumns(ws: ExcelJS.Worksheet) {
+  const colWidths: number[] = [];
+  ws.eachRow((row) => {
+    row.eachCell({ includeEmpty: false }, (cell, cn) => {
+      const len = cell.value ? String(cell.value).length : 0;
+      colWidths[cn] = Math.max(colWidths[cn] ?? 0, len);
+    });
+  });
+  colWidths.forEach((len, cn) => {
+    const col = ws.getColumn(cn);
+    col.width = Math.ceil(len * 1.15) + 2;
+  });
 }
 
 export async function GET(request: NextRequest) {
@@ -70,22 +100,8 @@ export async function GET(request: NextRequest) {
   for (const group of groups) {
     const ws = workbook.addWorksheet(`${group.sport} ${group.ageCategory}`);
 
-    // ── Column widths ──────────────────────────────────────────────────────────
-    ws.columns = [
-      { width: 10 },  // A: ID
-      { width: 28 },  // B: Nume
-      { width: 40 },  // C: Data/Ora/Temp/Conditii Atm
-      { width: 10 },  // D: VO2Max
-      { width: 14 },  // E: Nivel (Lvl)
-      { width: 15 },  // F: Distanță (m)
-      { width: 2  },  // G: spacer
-      { width: 24 },  // H: ref col 1
-      { width: 22 },  // I: ref col 2
-      { width: 22 },  // J: ref col 3
-      { width: 55 },  // K: ref col 4
-    ];
-
     // ── Row 1: Title ───────────────────────────────────────────────────────────
+    const refTable = getReferenceTable(group.ageCategory);
     const titleRow = ws.addRow([
       null,
       `${group.name} - YoYo test IR-L1`,
@@ -102,26 +118,22 @@ export async function GET(request: NextRequest) {
       "Nivel (Lvl)",
       "Distanță (m)",
       null,
-      ...getReferenceTable(group.ageCategory)[0],
+      ...refTable[0].values,
     ]);
-    headerRow.font = { bold: true };
     headerRow.eachCell((cell) => {
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1A1A1A" } };
-      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.font = { bold: true, color: { argb: "FF1F1F1F" } };
     });
 
     // ── Rows 3+: Athletes + reference table ────────────────────────────────────
-    const refTable = getReferenceTable(group.ageCategory);
-
     group.athletes.forEach((athlete, i) => {
       const fullName =
         athlete.user.firstName && athlete.user.lastName
           ? `${athlete.user.lastName} ${athlete.user.firstName}`
           : athlete.user.name ?? "";
 
-      const refRow = refTable[i + 1] ?? [null, null, null, null];
+      const refEntry = refTable[i + 1] ?? { values: [null, null, null, null], fill: null };
 
-      ws.addRow([
+      const row = ws.addRow([
         athlete.id,
         fullName,
         "",  // Data/Ora — to be filled by coach
@@ -129,15 +141,38 @@ export async function GET(request: NextRequest) {
         "",  // Nivel
         "",  // Distanță
         null,
-        ...refRow,
+        ...refEntry.values,
       ]);
+
+      if (refEntry.fill) {
+        [8, 9, 10, 11].forEach((cn) => {
+          const cell = row.getCell(cn);
+          if (cell.value !== null && cell.value !== undefined) {
+            applyFill(cell, refEntry.fill!);
+          }
+        });
+        row.getCell(8).font = { bold: true, color: { argb: "FF1F1F1F" } };
+      }
+      row.getCell(2).font = { bold: true, color: { argb: "FF1F1F1F" } };
     });
 
     // Fill remaining reference rows if ref table is longer than athlete list
     for (let i = group.athletes.length; i < refTable.length - 1; i++) {
-      const refRow = refTable[i + 1] ?? [null, null, null, null];
-      ws.addRow([null, null, null, null, null, null, null, ...refRow]);
+      const refEntry = refTable[i + 1] ?? { values: [null, null, null, null], fill: null };
+      const row = ws.addRow([null, null, null, null, null, null, null, ...refEntry.values]);
+
+      if (refEntry.fill) {
+        [8, 9, 10, 11].forEach((cn) => {
+          const cell = row.getCell(cn);
+          if (cell.value !== null && cell.value !== undefined) {
+            applyFill(cell, refEntry.fill!);
+          }
+        });
+        row.getCell(8).font = { bold: true, color: { argb: "FF1F1F1F" } };
+      }
     }
+
+    autoFitColumns(ws);
   }
 
   const buffer = await workbook.xlsx.writeBuffer();
