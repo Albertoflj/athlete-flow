@@ -1,101 +1,132 @@
 # Athlete Flow
 
-Real-time athlete monitoring application for coaches to track physiological parameters and prevent overexertion.
+Real-time (mostly vibe-coded) athlete monitoring platform for soccer coaches managing age-group squads. Coaches can track performance metrics across training sessions, manage groups, and receive live physiological data from wearable IoT sensors worn by athletes during training.
 
-## Getting Started
+## Features
 
-### Prerequisites
+- **Role-based dashboards** — separate views for coaches and athletes
+- **Group management** — organize athletes into squads by age category
+- **Performance charts** — heart rate, cardio/muscle load, distance, VO2max trends over time
+- **Live training panel** — real-time HR (Polar OH1 via BLE) and body temperature (ESP32 via Bluetooth Classic) streaming during sessions
+- **Session import** — import session data from Excel/PDF files (including ZIP bundles)
+- **Athlete measurements** — track body composition snapshots (weight, BMI, muscle mass, etc.) over time
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js (App Router), React 19 |
+| Language | TypeScript 5 |
+| Styling | Tailwind CSS 4, shadcn/ui, Tabler Icons |
+| Auth | better-auth |
+| ORM | Prisma 7 |
+| Database | PostgreSQL 16 |
+| Charts | Recharts |
+| IoT/BLE | FastAPI (Python) + Bleak + Polar SDK + pyserial |
+| Hardware | ESP32 (DS18B20 body temp + MPU-6050 IMU via Bluetooth Classic) |
+| DevOps | Docker + Docker Compose |
+
+## Prerequisites
 
 - Docker and Docker Compose
-- Node.js 20+ (for local development)
-- Python 3.11+ (for running Python service natively on macOS)
+- Node.js 20+
+- Python 3.11+ (required for Bluetooth sensor connectivity on macOS)
 
-### Running with Docker
+## Setup
 
-Start all services:
+### 1. Environment variables
 
-```bash
-docker-compose up -d
+Create a `.env` file in the project root:
+
+```env
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/athlete_flow?schema=public"
+BETTER_AUTH_SECRET=<any-random-secret>
+BETTER_AUTH_URL=http://localhost:3000
+PYTHON_SERVICE_URL=http://host.docker.internal:8000
 ```
 
-This will start:
-- PostgreSQL database (port 5432)
-- Next.js frontend (port 3000)
-- Prisma Studio (port 5555)
-- Python service (port 8000)
+> `PYTHON_SERVICE_URL` must use `host.docker.internal` when Next.js runs in Docker and the Python service runs natively on macOS.
 
-### Running Python Service Natively on macOS
+### 2. Start the stack
 
-**Important**: On macOS, Docker containers cannot access Bluetooth devices directly. To use Polar device connectivity, you must run the Python service natively on your host machine.
+```bash
+docker compose up -d
+```
 
-1. **Stop the Python service container** (if running):
-   ```bash
-   docker-compose stop python-service
-   ```
+This starts:
+- PostgreSQL on port 5432
+- Next.js app on port 3000
+- Prisma Studio on port 5555
 
-2. **Navigate to the Python service directory**:
-   ```bash
-   cd python-service
-   ```
+### 3. Apply the database schema and seed data
 
-3. **Run the native setup script**:
-   ```bash
-   ./run-native.sh
-   ```
+```bash
+docker compose exec app npx prisma db push
+docker compose exec app npm run db:seed
+```
 
-   Or manually:
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
+The seed creates 1 coach, 22 athletes across 4 groups (U15, U17, U19, Senior), and sample session data.
 
-4. **Set environment variables**:
-   ```bash
-   export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/athlete_flow?schema=public"
-   export PYTHON_SERVICE_URL="http://localhost:8000"
-   ```
+**Seeded credentials:**
+- Coach: `abagiualbertoflorian@gmail.com`
+- Athletes: `Athlete123!` (password for all seeded athletes)
 
-5. **Start the Python service**:
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-   ```
+### 4. Python service (required for Bluetooth sensors on macOS)
 
-6. **Configure the Next.js app** to connect to the local Python service:
+Docker containers cannot access Bluetooth on macOS. Run the Python service natively:
 
-   If the Next.js app is running in Docker, set the environment variable to use `host.docker.internal`:
-   ```bash
-   export PYTHON_SERVICE_URL="http://host.docker.internal:8000"
-   docker-compose restart app
-   ```
+```bash
+cd python-service
+./run-native.sh
+```
 
-   Or update `docker-compose.yaml` to set it in the app service environment, or create a `.env` file:
-   ```
-   PYTHON_SERVICE_URL=http://host.docker.internal:8000
-   ```
+Or manually:
 
-   If running Next.js locally (not in Docker), use:
-   ```bash
-   export PYTHON_SERVICE_URL="http://localhost:8000"
-   ```
+```bash
+cd python-service
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
 
-### Development
+The Python service handles:
+- **Polar OH1** BLE scan and heart rate streaming
+- **ESP32** serial port listing and body temperature/motion streaming
 
-The Next.js app runs on [http://localhost:3000](http://localhost:3000).
+> Make sure to disconnect the Polar OH1 from Polar Flow or Polar Beat before connecting — it only supports one BLE connection at a time.
 
-Prisma Studio is available at [http://localhost:5555](http://localhost:5555).
+## Running without hardware
+
+The app works fully without the IoT sensors. The live training panel will show connection errors if no devices are available, but all other features (dashboards, charts, session history, imports) work with seeded or imported data.
 
 ## Project Structure
 
-- `app/` - Next.js application (frontend and API routes)
-- `python-service/` - FastAPI service for Polar device integration
-- `prisma/` - Database schema and migrations
-- `components/` - React components
+```
+athlete-flow/
+├── app/                  # Next.js App Router (pages + API routes)
+├── components/           # React components (dashboard, charts, sensors)
+├── lib/                  # Auth + Prisma singleton
+├── prisma/               # Schema, seed, migrations
+├── python-service/       # FastAPI service (Polar BLE + ESP32 serial)
+└── arduino_esp32/        # ESP32 firmware source (DS18B20 + MPU-6050)
+```
 
-## Technologies
+## Useful URLs
 
-- **Frontend**: Next.js, NextAuth, React
-- **Backend**: FastAPI (Python), Next.js API routes
-- **Database**: PostgreSQL with Prisma ORM
-- **Bluetooth**: Bleak, Polar Python SDK
+| Service | URL |
+|---|---|
+| App | http://localhost:3000 |
+| Prisma Studio | http://localhost:5555 |
+| Python service health | http://localhost:8000/health |
+
+## Database changes
+
+This project uses `prisma db push` (not `prisma migrate`). After editing `prisma/schema.prisma`:
+
+```bash
+docker compose exec app npx prisma db push
+npx prisma generate
+```
+
+Then clear the `.next` cache if needed.
