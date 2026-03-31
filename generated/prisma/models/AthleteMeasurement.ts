@@ -31,6 +31,12 @@ export type AthleteMeasurementAvgAggregateOutputType = {
   athleteId: number | null
   height: number | null
   weight: number | null
+  fatPercent: number | null
+  fatMass: number | null
+  fatFreeMass: number | null
+  muscleMass: number | null
+  bmi: number | null
+  metabolicAge: number | null
 }
 
 export type AthleteMeasurementSumAggregateOutputType = {
@@ -38,6 +44,12 @@ export type AthleteMeasurementSumAggregateOutputType = {
   athleteId: number | null
   height: number | null
   weight: number | null
+  fatPercent: number | null
+  fatMass: number | null
+  fatFreeMass: number | null
+  muscleMass: number | null
+  bmi: number | null
+  metabolicAge: number | null
 }
 
 export type AthleteMeasurementMinAggregateOutputType = {
@@ -46,6 +58,12 @@ export type AthleteMeasurementMinAggregateOutputType = {
   date: Date | null
   height: number | null
   weight: number | null
+  fatPercent: number | null
+  fatMass: number | null
+  fatFreeMass: number | null
+  muscleMass: number | null
+  bmi: number | null
+  metabolicAge: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +74,12 @@ export type AthleteMeasurementMaxAggregateOutputType = {
   date: Date | null
   height: number | null
   weight: number | null
+  fatPercent: number | null
+  fatMass: number | null
+  fatFreeMass: number | null
+  muscleMass: number | null
+  bmi: number | null
+  metabolicAge: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +90,12 @@ export type AthleteMeasurementCountAggregateOutputType = {
   date: number
   height: number
   weight: number
+  fatPercent: number
+  fatMass: number
+  fatFreeMass: number
+  muscleMass: number
+  bmi: number
+  metabolicAge: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -77,6 +107,12 @@ export type AthleteMeasurementAvgAggregateInputType = {
   athleteId?: true
   height?: true
   weight?: true
+  fatPercent?: true
+  fatMass?: true
+  fatFreeMass?: true
+  muscleMass?: true
+  bmi?: true
+  metabolicAge?: true
 }
 
 export type AthleteMeasurementSumAggregateInputType = {
@@ -84,6 +120,12 @@ export type AthleteMeasurementSumAggregateInputType = {
   athleteId?: true
   height?: true
   weight?: true
+  fatPercent?: true
+  fatMass?: true
+  fatFreeMass?: true
+  muscleMass?: true
+  bmi?: true
+  metabolicAge?: true
 }
 
 export type AthleteMeasurementMinAggregateInputType = {
@@ -92,6 +134,12 @@ export type AthleteMeasurementMinAggregateInputType = {
   date?: true
   height?: true
   weight?: true
+  fatPercent?: true
+  fatMass?: true
+  fatFreeMass?: true
+  muscleMass?: true
+  bmi?: true
+  metabolicAge?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -102,6 +150,12 @@ export type AthleteMeasurementMaxAggregateInputType = {
   date?: true
   height?: true
   weight?: true
+  fatPercent?: true
+  fatMass?: true
+  fatFreeMass?: true
+  muscleMass?: true
+  bmi?: true
+  metabolicAge?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +166,12 @@ export type AthleteMeasurementCountAggregateInputType = {
   date?: true
   height?: true
   weight?: true
+  fatPercent?: true
+  fatMass?: true
+  fatFreeMass?: true
+  muscleMass?: true
+  bmi?: true
+  metabolicAge?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -209,6 +269,12 @@ export type AthleteMeasurementGroupByOutputType = {
   date: Date
   height: number | null
   weight: number | null
+  fatPercent: number | null
+  fatMass: number | null
+  fatFreeMass: number | null
+  muscleMass: number | null
+  bmi: number | null
+  metabolicAge: number | null
   createdAt: Date
   updatedAt: Date
   _count: AthleteMeasurementCountAggregateOutputType | null
@@ -242,6 +308,12 @@ export type AthleteMeasurementWhereInput = {
   date?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
   height?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
   weight?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatPercent?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatFreeMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  muscleMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  bmi?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  metabolicAge?: Prisma.IntNullableFilter<"AthleteMeasurement"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
   athlete?: Prisma.XOR<Prisma.AthleteScalarRelationFilter, Prisma.AthleteWhereInput>
@@ -253,6 +325,12 @@ export type AthleteMeasurementOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   height?: Prisma.SortOrderInput | Prisma.SortOrder
   weight?: Prisma.SortOrderInput | Prisma.SortOrder
+  fatPercent?: Prisma.SortOrderInput | Prisma.SortOrder
+  fatMass?: Prisma.SortOrderInput | Prisma.SortOrder
+  fatFreeMass?: Prisma.SortOrderInput | Prisma.SortOrder
+  muscleMass?: Prisma.SortOrderInput | Prisma.SortOrder
+  bmi?: Prisma.SortOrderInput | Prisma.SortOrder
+  metabolicAge?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   athlete?: Prisma.AthleteOrderByWithRelationInput
@@ -267,6 +345,12 @@ export type AthleteMeasurementWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
   height?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
   weight?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatPercent?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatFreeMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  muscleMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  bmi?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  metabolicAge?: Prisma.IntNullableFilter<"AthleteMeasurement"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
   athlete?: Prisma.XOR<Prisma.AthleteScalarRelationFilter, Prisma.AthleteWhereInput>
@@ -278,6 +362,12 @@ export type AthleteMeasurementOrderByWithAggregationInput = {
   date?: Prisma.SortOrder
   height?: Prisma.SortOrderInput | Prisma.SortOrder
   weight?: Prisma.SortOrderInput | Prisma.SortOrder
+  fatPercent?: Prisma.SortOrderInput | Prisma.SortOrder
+  fatMass?: Prisma.SortOrderInput | Prisma.SortOrder
+  fatFreeMass?: Prisma.SortOrderInput | Prisma.SortOrder
+  muscleMass?: Prisma.SortOrderInput | Prisma.SortOrder
+  bmi?: Prisma.SortOrderInput | Prisma.SortOrder
+  metabolicAge?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AthleteMeasurementCountOrderByAggregateInput
@@ -296,6 +386,12 @@ export type AthleteMeasurementScalarWhereWithAggregatesInput = {
   date?: Prisma.DateTimeWithAggregatesFilter<"AthleteMeasurement"> | Date | string
   height?: Prisma.FloatNullableWithAggregatesFilter<"AthleteMeasurement"> | number | null
   weight?: Prisma.FloatNullableWithAggregatesFilter<"AthleteMeasurement"> | number | null
+  fatPercent?: Prisma.FloatNullableWithAggregatesFilter<"AthleteMeasurement"> | number | null
+  fatMass?: Prisma.FloatNullableWithAggregatesFilter<"AthleteMeasurement"> | number | null
+  fatFreeMass?: Prisma.FloatNullableWithAggregatesFilter<"AthleteMeasurement"> | number | null
+  muscleMass?: Prisma.FloatNullableWithAggregatesFilter<"AthleteMeasurement"> | number | null
+  bmi?: Prisma.FloatNullableWithAggregatesFilter<"AthleteMeasurement"> | number | null
+  metabolicAge?: Prisma.IntNullableWithAggregatesFilter<"AthleteMeasurement"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AthleteMeasurement"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AthleteMeasurement"> | Date | string
 }
@@ -304,6 +400,12 @@ export type AthleteMeasurementCreateInput = {
   date?: Date | string
   height?: number | null
   weight?: number | null
+  fatPercent?: number | null
+  fatMass?: number | null
+  fatFreeMass?: number | null
+  muscleMass?: number | null
+  bmi?: number | null
+  metabolicAge?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   athlete: Prisma.AthleteCreateNestedOneWithoutMeasurementsInput
@@ -315,6 +417,12 @@ export type AthleteMeasurementUncheckedCreateInput = {
   date?: Date | string
   height?: number | null
   weight?: number | null
+  fatPercent?: number | null
+  fatMass?: number | null
+  fatFreeMass?: number | null
+  muscleMass?: number | null
+  bmi?: number | null
+  metabolicAge?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -323,6 +431,12 @@ export type AthleteMeasurementUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatFreeMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  muscleMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bmi?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  metabolicAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   athlete?: Prisma.AthleteUpdateOneRequiredWithoutMeasurementsNestedInput
@@ -334,6 +448,12 @@ export type AthleteMeasurementUncheckedUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatFreeMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  muscleMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bmi?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  metabolicAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -344,6 +464,12 @@ export type AthleteMeasurementCreateManyInput = {
   date?: Date | string
   height?: number | null
   weight?: number | null
+  fatPercent?: number | null
+  fatMass?: number | null
+  fatFreeMass?: number | null
+  muscleMass?: number | null
+  bmi?: number | null
+  metabolicAge?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -352,6 +478,12 @@ export type AthleteMeasurementUpdateManyMutationInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatFreeMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  muscleMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bmi?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  metabolicAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -362,6 +494,12 @@ export type AthleteMeasurementUncheckedUpdateManyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatFreeMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  muscleMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bmi?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  metabolicAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -382,6 +520,12 @@ export type AthleteMeasurementCountOrderByAggregateInput = {
   date?: Prisma.SortOrder
   height?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  fatPercent?: Prisma.SortOrder
+  fatMass?: Prisma.SortOrder
+  fatFreeMass?: Prisma.SortOrder
+  muscleMass?: Prisma.SortOrder
+  bmi?: Prisma.SortOrder
+  metabolicAge?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -391,6 +535,12 @@ export type AthleteMeasurementAvgOrderByAggregateInput = {
   athleteId?: Prisma.SortOrder
   height?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  fatPercent?: Prisma.SortOrder
+  fatMass?: Prisma.SortOrder
+  fatFreeMass?: Prisma.SortOrder
+  muscleMass?: Prisma.SortOrder
+  bmi?: Prisma.SortOrder
+  metabolicAge?: Prisma.SortOrder
 }
 
 export type AthleteMeasurementMaxOrderByAggregateInput = {
@@ -399,6 +549,12 @@ export type AthleteMeasurementMaxOrderByAggregateInput = {
   date?: Prisma.SortOrder
   height?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  fatPercent?: Prisma.SortOrder
+  fatMass?: Prisma.SortOrder
+  fatFreeMass?: Prisma.SortOrder
+  muscleMass?: Prisma.SortOrder
+  bmi?: Prisma.SortOrder
+  metabolicAge?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -409,6 +565,12 @@ export type AthleteMeasurementMinOrderByAggregateInput = {
   date?: Prisma.SortOrder
   height?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  fatPercent?: Prisma.SortOrder
+  fatMass?: Prisma.SortOrder
+  fatFreeMass?: Prisma.SortOrder
+  muscleMass?: Prisma.SortOrder
+  bmi?: Prisma.SortOrder
+  metabolicAge?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -418,6 +580,12 @@ export type AthleteMeasurementSumOrderByAggregateInput = {
   athleteId?: Prisma.SortOrder
   height?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  fatPercent?: Prisma.SortOrder
+  fatMass?: Prisma.SortOrder
+  fatFreeMass?: Prisma.SortOrder
+  muscleMass?: Prisma.SortOrder
+  bmi?: Prisma.SortOrder
+  metabolicAge?: Prisma.SortOrder
 }
 
 export type AthleteMeasurementCreateNestedManyWithoutAthleteInput = {
@@ -466,6 +634,12 @@ export type AthleteMeasurementCreateWithoutAthleteInput = {
   date?: Date | string
   height?: number | null
   weight?: number | null
+  fatPercent?: number | null
+  fatMass?: number | null
+  fatFreeMass?: number | null
+  muscleMass?: number | null
+  bmi?: number | null
+  metabolicAge?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -475,6 +649,12 @@ export type AthleteMeasurementUncheckedCreateWithoutAthleteInput = {
   date?: Date | string
   height?: number | null
   weight?: number | null
+  fatPercent?: number | null
+  fatMass?: number | null
+  fatFreeMass?: number | null
+  muscleMass?: number | null
+  bmi?: number | null
+  metabolicAge?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -514,6 +694,12 @@ export type AthleteMeasurementScalarWhereInput = {
   date?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
   height?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
   weight?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatPercent?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  fatFreeMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  muscleMass?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  bmi?: Prisma.FloatNullableFilter<"AthleteMeasurement"> | number | null
+  metabolicAge?: Prisma.IntNullableFilter<"AthleteMeasurement"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AthleteMeasurement"> | Date | string
 }
@@ -523,6 +709,12 @@ export type AthleteMeasurementCreateManyAthleteInput = {
   date?: Date | string
   height?: number | null
   weight?: number | null
+  fatPercent?: number | null
+  fatMass?: number | null
+  fatFreeMass?: number | null
+  muscleMass?: number | null
+  bmi?: number | null
+  metabolicAge?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -531,6 +723,12 @@ export type AthleteMeasurementUpdateWithoutAthleteInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatFreeMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  muscleMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bmi?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  metabolicAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -540,6 +738,12 @@ export type AthleteMeasurementUncheckedUpdateWithoutAthleteInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatFreeMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  muscleMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bmi?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  metabolicAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -549,6 +753,12 @@ export type AthleteMeasurementUncheckedUpdateManyWithoutAthleteInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fatFreeMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  muscleMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bmi?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  metabolicAge?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -561,6 +771,12 @@ export type AthleteMeasurementSelect<ExtArgs extends runtime.Types.Extensions.In
   date?: boolean
   height?: boolean
   weight?: boolean
+  fatPercent?: boolean
+  fatMass?: boolean
+  fatFreeMass?: boolean
+  muscleMass?: boolean
+  bmi?: boolean
+  metabolicAge?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   athlete?: boolean | Prisma.AthleteDefaultArgs<ExtArgs>
@@ -572,6 +788,12 @@ export type AthleteMeasurementSelectCreateManyAndReturn<ExtArgs extends runtime.
   date?: boolean
   height?: boolean
   weight?: boolean
+  fatPercent?: boolean
+  fatMass?: boolean
+  fatFreeMass?: boolean
+  muscleMass?: boolean
+  bmi?: boolean
+  metabolicAge?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   athlete?: boolean | Prisma.AthleteDefaultArgs<ExtArgs>
@@ -583,6 +805,12 @@ export type AthleteMeasurementSelectUpdateManyAndReturn<ExtArgs extends runtime.
   date?: boolean
   height?: boolean
   weight?: boolean
+  fatPercent?: boolean
+  fatMass?: boolean
+  fatFreeMass?: boolean
+  muscleMass?: boolean
+  bmi?: boolean
+  metabolicAge?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   athlete?: boolean | Prisma.AthleteDefaultArgs<ExtArgs>
@@ -594,11 +822,17 @@ export type AthleteMeasurementSelectScalar = {
   date?: boolean
   height?: boolean
   weight?: boolean
+  fatPercent?: boolean
+  fatMass?: boolean
+  fatFreeMass?: boolean
+  muscleMass?: boolean
+  bmi?: boolean
+  metabolicAge?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AthleteMeasurementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "athleteId" | "date" | "height" | "weight" | "createdAt" | "updatedAt", ExtArgs["result"]["athleteMeasurement"]>
+export type AthleteMeasurementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "athleteId" | "date" | "height" | "weight" | "fatPercent" | "fatMass" | "fatFreeMass" | "muscleMass" | "bmi" | "metabolicAge" | "createdAt" | "updatedAt", ExtArgs["result"]["athleteMeasurement"]>
 export type AthleteMeasurementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   athlete?: boolean | Prisma.AthleteDefaultArgs<ExtArgs>
 }
@@ -620,6 +854,12 @@ export type $AthleteMeasurementPayload<ExtArgs extends runtime.Types.Extensions.
     date: Date
     height: number | null
     weight: number | null
+    fatPercent: number | null
+    fatMass: number | null
+    fatFreeMass: number | null
+    muscleMass: number | null
+    bmi: number | null
+    metabolicAge: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["athleteMeasurement"]>
@@ -1051,6 +1291,12 @@ export interface AthleteMeasurementFieldRefs {
   readonly date: Prisma.FieldRef<"AthleteMeasurement", 'DateTime'>
   readonly height: Prisma.FieldRef<"AthleteMeasurement", 'Float'>
   readonly weight: Prisma.FieldRef<"AthleteMeasurement", 'Float'>
+  readonly fatPercent: Prisma.FieldRef<"AthleteMeasurement", 'Float'>
+  readonly fatMass: Prisma.FieldRef<"AthleteMeasurement", 'Float'>
+  readonly fatFreeMass: Prisma.FieldRef<"AthleteMeasurement", 'Float'>
+  readonly muscleMass: Prisma.FieldRef<"AthleteMeasurement", 'Float'>
+  readonly bmi: Prisma.FieldRef<"AthleteMeasurement", 'Float'>
+  readonly metabolicAge: Prisma.FieldRef<"AthleteMeasurement", 'Int'>
   readonly createdAt: Prisma.FieldRef<"AthleteMeasurement", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AthleteMeasurement", 'DateTime'>
 }

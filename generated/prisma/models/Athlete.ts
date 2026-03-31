@@ -30,12 +30,14 @@ export type AthleteAvgAggregateOutputType = {
   id: number | null
   coachId: number | null
   groupId: number | null
+  age: number | null
 }
 
 export type AthleteSumAggregateOutputType = {
   id: number | null
   coachId: number | null
   groupId: number | null
+  age: number | null
 }
 
 export type AthleteMinAggregateOutputType = {
@@ -44,6 +46,7 @@ export type AthleteMinAggregateOutputType = {
   coachId: number | null
   groupId: number | null
   ageCategory: $Enums.AgeCategory | null
+  age: number | null
   esp32Port: string | null
   polarDeviceId: string | null
   createdAt: Date | null
@@ -56,6 +59,7 @@ export type AthleteMaxAggregateOutputType = {
   coachId: number | null
   groupId: number | null
   ageCategory: $Enums.AgeCategory | null
+  age: number | null
   esp32Port: string | null
   polarDeviceId: string | null
   createdAt: Date | null
@@ -68,6 +72,7 @@ export type AthleteCountAggregateOutputType = {
   coachId: number
   groupId: number
   ageCategory: number
+  age: number
   esp32Port: number
   polarDeviceId: number
   createdAt: number
@@ -80,12 +85,14 @@ export type AthleteAvgAggregateInputType = {
   id?: true
   coachId?: true
   groupId?: true
+  age?: true
 }
 
 export type AthleteSumAggregateInputType = {
   id?: true
   coachId?: true
   groupId?: true
+  age?: true
 }
 
 export type AthleteMinAggregateInputType = {
@@ -94,6 +101,7 @@ export type AthleteMinAggregateInputType = {
   coachId?: true
   groupId?: true
   ageCategory?: true
+  age?: true
   esp32Port?: true
   polarDeviceId?: true
   createdAt?: true
@@ -106,6 +114,7 @@ export type AthleteMaxAggregateInputType = {
   coachId?: true
   groupId?: true
   ageCategory?: true
+  age?: true
   esp32Port?: true
   polarDeviceId?: true
   createdAt?: true
@@ -118,6 +127,7 @@ export type AthleteCountAggregateInputType = {
   coachId?: true
   groupId?: true
   ageCategory?: true
+  age?: true
   esp32Port?: true
   polarDeviceId?: true
   createdAt?: true
@@ -217,6 +227,7 @@ export type AthleteGroupByOutputType = {
   coachId: number | null
   groupId: number | null
   ageCategory: $Enums.AgeCategory | null
+  age: number | null
   esp32Port: string | null
   polarDeviceId: string | null
   createdAt: Date
@@ -252,6 +263,7 @@ export type AthleteWhereInput = {
   coachId?: Prisma.IntNullableFilter<"Athlete"> | number | null
   groupId?: Prisma.IntNullableFilter<"Athlete"> | number | null
   ageCategory?: Prisma.EnumAgeCategoryNullableFilter<"Athlete"> | $Enums.AgeCategory | null
+  age?: Prisma.IntNullableFilter<"Athlete"> | number | null
   esp32Port?: Prisma.StringNullableFilter<"Athlete"> | string | null
   polarDeviceId?: Prisma.StringNullableFilter<"Athlete"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Athlete"> | Date | string
@@ -269,6 +281,7 @@ export type AthleteOrderByWithRelationInput = {
   coachId?: Prisma.SortOrderInput | Prisma.SortOrder
   groupId?: Prisma.SortOrderInput | Prisma.SortOrder
   ageCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  age?: Prisma.SortOrderInput | Prisma.SortOrder
   esp32Port?: Prisma.SortOrderInput | Prisma.SortOrder
   polarDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -289,6 +302,7 @@ export type AthleteWhereUniqueInput = Prisma.AtLeast<{
   coachId?: Prisma.IntNullableFilter<"Athlete"> | number | null
   groupId?: Prisma.IntNullableFilter<"Athlete"> | number | null
   ageCategory?: Prisma.EnumAgeCategoryNullableFilter<"Athlete"> | $Enums.AgeCategory | null
+  age?: Prisma.IntNullableFilter<"Athlete"> | number | null
   esp32Port?: Prisma.StringNullableFilter<"Athlete"> | string | null
   polarDeviceId?: Prisma.StringNullableFilter<"Athlete"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Athlete"> | Date | string
@@ -306,6 +320,7 @@ export type AthleteOrderByWithAggregationInput = {
   coachId?: Prisma.SortOrderInput | Prisma.SortOrder
   groupId?: Prisma.SortOrderInput | Prisma.SortOrder
   ageCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  age?: Prisma.SortOrderInput | Prisma.SortOrder
   esp32Port?: Prisma.SortOrderInput | Prisma.SortOrder
   polarDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -326,6 +341,7 @@ export type AthleteScalarWhereWithAggregatesInput = {
   coachId?: Prisma.IntNullableWithAggregatesFilter<"Athlete"> | number | null
   groupId?: Prisma.IntNullableWithAggregatesFilter<"Athlete"> | number | null
   ageCategory?: Prisma.EnumAgeCategoryNullableWithAggregatesFilter<"Athlete"> | $Enums.AgeCategory | null
+  age?: Prisma.IntNullableWithAggregatesFilter<"Athlete"> | number | null
   esp32Port?: Prisma.StringNullableWithAggregatesFilter<"Athlete"> | string | null
   polarDeviceId?: Prisma.StringNullableWithAggregatesFilter<"Athlete"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Athlete"> | Date | string
@@ -334,6 +350,7 @@ export type AthleteScalarWhereWithAggregatesInput = {
 
 export type AthleteCreateInput = {
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -351,6 +368,7 @@ export type AthleteUncheckedCreateInput = {
   coachId?: number | null
   groupId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -361,6 +379,7 @@ export type AthleteUncheckedCreateInput = {
 
 export type AthleteUpdateInput = {
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -378,6 +397,7 @@ export type AthleteUncheckedUpdateInput = {
   coachId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -392,6 +412,7 @@ export type AthleteCreateManyInput = {
   coachId?: number | null
   groupId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -400,6 +421,7 @@ export type AthleteCreateManyInput = {
 
 export type AthleteUpdateManyMutationInput = {
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -412,6 +434,7 @@ export type AthleteUncheckedUpdateManyInput = {
   coachId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -439,6 +462,7 @@ export type AthleteCountOrderByAggregateInput = {
   coachId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   ageCategory?: Prisma.SortOrder
+  age?: Prisma.SortOrder
   esp32Port?: Prisma.SortOrder
   polarDeviceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -449,6 +473,7 @@ export type AthleteAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   coachId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
+  age?: Prisma.SortOrder
 }
 
 export type AthleteMaxOrderByAggregateInput = {
@@ -457,6 +482,7 @@ export type AthleteMaxOrderByAggregateInput = {
   coachId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   ageCategory?: Prisma.SortOrder
+  age?: Prisma.SortOrder
   esp32Port?: Prisma.SortOrder
   polarDeviceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -469,6 +495,7 @@ export type AthleteMinOrderByAggregateInput = {
   coachId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   ageCategory?: Prisma.SortOrder
+  age?: Prisma.SortOrder
   esp32Port?: Prisma.SortOrder
   polarDeviceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -479,6 +506,7 @@ export type AthleteSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   coachId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
+  age?: Prisma.SortOrder
 }
 
 export type AthleteScalarRelationFilter = {
@@ -644,6 +672,7 @@ export type AthleteUpdateOneRequiredWithoutMeasurementsNestedInput = {
 
 export type AthleteCreateWithoutUserInput = {
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -659,6 +688,7 @@ export type AthleteUncheckedCreateWithoutUserInput = {
   coachId?: number | null
   groupId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -685,6 +715,7 @@ export type AthleteUpdateToOneWithWhereWithoutUserInput = {
 
 export type AthleteUpdateWithoutUserInput = {
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -700,6 +731,7 @@ export type AthleteUncheckedUpdateWithoutUserInput = {
   coachId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -710,6 +742,7 @@ export type AthleteUncheckedUpdateWithoutUserInput = {
 
 export type AthleteCreateWithoutCoachInput = {
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -725,6 +758,7 @@ export type AthleteUncheckedCreateWithoutCoachInput = {
   userId: string
   groupId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -768,6 +802,7 @@ export type AthleteScalarWhereInput = {
   coachId?: Prisma.IntNullableFilter<"Athlete"> | number | null
   groupId?: Prisma.IntNullableFilter<"Athlete"> | number | null
   ageCategory?: Prisma.EnumAgeCategoryNullableFilter<"Athlete"> | $Enums.AgeCategory | null
+  age?: Prisma.IntNullableFilter<"Athlete"> | number | null
   esp32Port?: Prisma.StringNullableFilter<"Athlete"> | string | null
   polarDeviceId?: Prisma.StringNullableFilter<"Athlete"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Athlete"> | Date | string
@@ -776,6 +811,7 @@ export type AthleteScalarWhereInput = {
 
 export type AthleteCreateWithoutGroupInput = {
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -791,6 +827,7 @@ export type AthleteUncheckedCreateWithoutGroupInput = {
   userId: string
   coachId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -827,6 +864,7 @@ export type AthleteUpdateManyWithWhereWithoutGroupInput = {
 
 export type AthleteCreateWithoutSessionDataInput = {
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -843,6 +881,7 @@ export type AthleteUncheckedCreateWithoutSessionDataInput = {
   coachId?: number | null
   groupId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -868,6 +907,7 @@ export type AthleteUpdateToOneWithWhereWithoutSessionDataInput = {
 
 export type AthleteUpdateWithoutSessionDataInput = {
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -884,6 +924,7 @@ export type AthleteUncheckedUpdateWithoutSessionDataInput = {
   coachId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -893,6 +934,7 @@ export type AthleteUncheckedUpdateWithoutSessionDataInput = {
 
 export type AthleteCreateWithoutMeasurementsInput = {
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -909,6 +951,7 @@ export type AthleteUncheckedCreateWithoutMeasurementsInput = {
   coachId?: number | null
   groupId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -934,6 +977,7 @@ export type AthleteUpdateToOneWithWhereWithoutMeasurementsInput = {
 
 export type AthleteUpdateWithoutMeasurementsInput = {
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -950,6 +994,7 @@ export type AthleteUncheckedUpdateWithoutMeasurementsInput = {
   coachId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -962,6 +1007,7 @@ export type AthleteCreateManyCoachInput = {
   userId: string
   groupId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -970,6 +1016,7 @@ export type AthleteCreateManyCoachInput = {
 
 export type AthleteUpdateWithoutCoachInput = {
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -985,6 +1032,7 @@ export type AthleteUncheckedUpdateWithoutCoachInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -998,6 +1046,7 @@ export type AthleteUncheckedUpdateManyWithoutCoachInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1009,6 +1058,7 @@ export type AthleteCreateManyGroupInput = {
   userId: string
   coachId?: number | null
   ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
   esp32Port?: string | null
   polarDeviceId?: string | null
   createdAt?: Date | string
@@ -1017,6 +1067,7 @@ export type AthleteCreateManyGroupInput = {
 
 export type AthleteUpdateWithoutGroupInput = {
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1032,6 +1083,7 @@ export type AthleteUncheckedUpdateWithoutGroupInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   coachId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1045,6 +1097,7 @@ export type AthleteUncheckedUpdateManyWithoutGroupInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   coachId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1097,6 +1150,7 @@ export type AthleteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   coachId?: boolean
   groupId?: boolean
   ageCategory?: boolean
+  age?: boolean
   esp32Port?: boolean
   polarDeviceId?: boolean
   createdAt?: boolean
@@ -1115,6 +1169,7 @@ export type AthleteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   coachId?: boolean
   groupId?: boolean
   ageCategory?: boolean
+  age?: boolean
   esp32Port?: boolean
   polarDeviceId?: boolean
   createdAt?: boolean
@@ -1130,6 +1185,7 @@ export type AthleteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   coachId?: boolean
   groupId?: boolean
   ageCategory?: boolean
+  age?: boolean
   esp32Port?: boolean
   polarDeviceId?: boolean
   createdAt?: boolean
@@ -1145,13 +1201,14 @@ export type AthleteSelectScalar = {
   coachId?: boolean
   groupId?: boolean
   ageCategory?: boolean
+  age?: boolean
   esp32Port?: boolean
   polarDeviceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AthleteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "coachId" | "groupId" | "ageCategory" | "esp32Port" | "polarDeviceId" | "createdAt" | "updatedAt", ExtArgs["result"]["athlete"]>
+export type AthleteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "coachId" | "groupId" | "ageCategory" | "age" | "esp32Port" | "polarDeviceId" | "createdAt" | "updatedAt", ExtArgs["result"]["athlete"]>
 export type AthleteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   coach?: boolean | Prisma.Athlete$coachArgs<ExtArgs>
@@ -1186,6 +1243,7 @@ export type $AthletePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     coachId: number | null
     groupId: number | null
     ageCategory: $Enums.AgeCategory | null
+    age: number | null
     esp32Port: string | null
     polarDeviceId: string | null
     createdAt: Date
@@ -1623,6 +1681,7 @@ export interface AthleteFieldRefs {
   readonly coachId: Prisma.FieldRef<"Athlete", 'Int'>
   readonly groupId: Prisma.FieldRef<"Athlete", 'Int'>
   readonly ageCategory: Prisma.FieldRef<"Athlete", 'AgeCategory'>
+  readonly age: Prisma.FieldRef<"Athlete", 'Int'>
   readonly esp32Port: Prisma.FieldRef<"Athlete", 'String'>
   readonly polarDeviceId: Prisma.FieldRef<"Athlete", 'String'>
   readonly createdAt: Prisma.FieldRef<"Athlete", 'DateTime'>

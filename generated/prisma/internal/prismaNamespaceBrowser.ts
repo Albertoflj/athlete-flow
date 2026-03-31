@@ -158,6 +158,7 @@ export const AthleteScalarFieldEnum = {
   coachId: 'coachId',
   groupId: 'groupId',
   ageCategory: 'ageCategory',
+  age: 'age',
   esp32Port: 'esp32Port',
   polarDeviceId: 'polarDeviceId',
   createdAt: 'createdAt',
@@ -236,6 +237,12 @@ export const AthleteMeasurementScalarFieldEnum = {
   date: 'date',
   height: 'height',
   weight: 'weight',
+  fatPercent: 'fatPercent',
+  fatMass: 'fatMass',
+  fatFreeMass: 'fatFreeMass',
+  muscleMass: 'muscleMass',
+  bmi: 'bmi',
+  metabolicAge: 'metabolicAge',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

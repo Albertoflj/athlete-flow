@@ -139,6 +139,7 @@ model Athlete {
   group       Group?        @relation("GroupToAthletes", fields: [groupId], references: [id])
 
   ageCategory AgeCategory?
+  age         Int?
 
   esp32Port     String?
   polarDeviceId String?
@@ -234,9 +235,15 @@ model AthleteMeasurement {
   athleteId Int
   athlete   Athlete   @relation(fields: [athleteId], references: [id], onDelete: Cascade)
 
-  date      DateTime  @default(now())
-  height    Float?
-  weight    Float?
+  date         DateTime  @default(now())
+  height       Float?
+  weight       Float?
+  fatPercent   Float?
+  fatMass      Float?
+  fatFreeMass  Float?
+  muscleMass   Float?
+  bmi          Float?
+  metabolicAge Int?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
