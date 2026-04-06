@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { headers } from "next/headers";
 import { randomUUID } from "crypto";
+import { ageCategoryFromAge } from "@/lib/athlete-utils";
 
 export async function GET() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -49,14 +50,6 @@ export async function POST(request: NextRequest) {
   }
 
   const parsedAge = typeof age === "number" ? age : null;
-
-  function ageCategoryFromAge(a: number): "U15" | "U17" | "U19" | "SENIOR" {
-    if (a < 15) return "U15";
-    if (a < 17) return "U17";
-    if (a < 19) return "U19";
-    return "SENIOR";
-  }
-
   const ageCategory = parsedAge ? ageCategoryFromAge(parsedAge) : null;
 
   // Find or create the group for this age category

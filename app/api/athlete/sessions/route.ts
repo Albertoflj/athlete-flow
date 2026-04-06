@@ -2,13 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { headers } from 'next/headers';
+import { computeSessionMetrics } from '@/lib/session-utils';
 
 type Reading = { time: number; value: number };
-
-function mean(values: number[]): number | null {
-  if (values.length === 0) return null;
-  return values.reduce((a, b) => a + b, 0) / values.length;
-}
 
 export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -38,13 +34,12 @@ export async function POST(request: NextRequest) {
   if (!athlete) return NextResponse.json({ error: 'Athlete not found or access denied' }, { status: 403 });
   if (!athlete.groupId) return NextResponse.json({ error: 'Athlete has no group assigned' }, { status: 400 });
 
-  const durationMs = endTime - startTime;
-  const durationMinutes = Math.max(1, Math.round(durationMs / 60_000));
-
-  const hrValues = hrReadings.map((r) => r.value);
-  const hrAvg = mean(hrValues);
-  const hrMax = hrValues.length > 0 ? Math.max(...hrValues) : null;
-  const avgBodyTemp = mean(tempReadings.map((r) => r.value));
+  const { durationMinutes, hrAvg, hrMax, avgBodyTemp } = computeSessionMetrics(
+    hrReadings,
+    tempReadings,
+    startTime,
+    endTime,
+  );
 
   const trainingSession = await prisma.trainingSession.create({
     data: {

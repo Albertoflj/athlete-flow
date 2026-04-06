@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { headers } from "next/headers";
 import { parseTamitaPdf } from "@/lib/parse-tamita-pdf";
 
-function normalizeName(s: string): string {
+export function normalizeName(s: string): string {
   return s
     .toLowerCase()
     .normalize("NFD")
@@ -13,7 +13,7 @@ function normalizeName(s: string): string {
     .trim();
 }
 
-function athleteDisplayName(user: { name: string | null; firstName: string | null; lastName: string | null }): string {
+export function athleteDisplayName(user: { name: string | null; firstName: string | null; lastName: string | null }): string {
   if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`;
   return user.name ?? "";
 }

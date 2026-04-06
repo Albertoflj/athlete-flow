@@ -19,14 +19,14 @@ export type TamitaRecord = {
   metabolicAge: number | null;
 };
 
-function extractFloat(text: string, pattern: RegExp): number | null {
+export function extractFloat(text: string, pattern: RegExp): number | null {
   const m = text.match(pattern);
   if (!m?.[1]) return null;
   const v = parseFloat(m[1].replace(",", "."));
   return isNaN(v) ? null : v;
 }
 
-function parseDate(raw: string): Date | null {
+export function parseDate(raw: string): Date | null {
   const parts = raw.split(/[.\/-]/).map(Number);
   if (parts.length < 3) return null;
   const [d, mo, y] = parts;

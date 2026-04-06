@@ -31,7 +31,7 @@ const WEATHER_MAP: [RegExp, WeatherCondition][] = [
   [/frig extrem|extreme.?cold/i, "EXTREME_COLD"],
 ];
 
-function mapWeather(raw: string): WeatherCondition | null {
+export function mapWeather(raw: string): WeatherCondition | null {
   for (const [re, condition] of WEATHER_MAP) {
     if (re.test(raw)) return condition;
   }
@@ -41,7 +41,7 @@ function mapWeather(raw: string): WeatherCondition | null {
 // ─── Date/time/temp/weather string parser ─────────────────────────────────────
 // Format: "10.02.2026 / 20:00 / 0 Grade /Ninsoare"
 
-function parseDatetimeString(raw: string): {
+export function parseDatetimeString(raw: string): {
   date: Date | null;
   temperatureCelsius: number | null;
   weatherCondition: WeatherCondition | null;
@@ -76,7 +76,7 @@ function parseDatetimeString(raw: string): {
 
 const VALID_AGE_CATEGORIES = new Set(["U15", "U17", "U19", "SENIOR"]);
 
-function parseAgeCategory(sheetName: string): string | null {
+export function parseAgeCategory(sheetName: string): string | null {
   const match = sheetName.match(/U(\d+)/i);
   if (match) {
     const cat = `U${match[1]}`;
