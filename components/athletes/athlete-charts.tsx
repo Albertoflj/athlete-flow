@@ -59,14 +59,14 @@ const alertConfig: ChartConfig = {
 };
 
 const axisProps = {
-  stroke: "#404040",
-  tick: { fill: "#737373", fontSize: 11 },
+  stroke: "var(--color-af-border)",
+  tick: { fill: "var(--color-af-dim)", fontSize: 11 },
 } as const;
 
 function ChartCard({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <div className={`bg-neutral-900 border border-neutral-800 rounded-xl p-5 ${className ?? ""}`}>
-      <p className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-4">{title}</p>
+    <div className={`bg-af-surface border border-af-border rounded-xl p-5 ${className ?? ""}`}>
+      <p className="text-xs font-semibold text-af-dim uppercase tracking-wider mb-4">{title}</p>
       {children}
     </div>
   );
@@ -90,7 +90,7 @@ export default function AthleteCharts({ data }: { data: ChartPoint[] }) {
       <ChartCard title="Heart Rate">
         <ChartContainer config={hrConfig} className="h-[260px] aspect-auto">
           <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-af-elevated)" />
             <XAxis dataKey="date" tickFormatter={fmtDate} {...axisProps} />
             <YAxis {...axisProps} unit=" bpm" />
             <ChartTooltip content={<ChartTooltipContent labelFormatter={fmtLabel} />} />
@@ -105,7 +105,7 @@ export default function AthleteCharts({ data }: { data: ChartPoint[] }) {
       <ChartCard title="Training Load">
         <ChartContainer config={loadConfig} className="h-[260px] aspect-auto">
           <AreaChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-af-elevated)" />
             <XAxis dataKey="date" tickFormatter={fmtDate} {...axisProps} />
             <YAxis {...axisProps} />
             <ChartTooltip content={<ChartTooltipContent labelFormatter={fmtLabel} />} />
@@ -120,7 +120,7 @@ export default function AthleteCharts({ data }: { data: ChartPoint[] }) {
       <ChartCard title="Distance & Sprints" className="lg:col-span-2">
         <ChartContainer config={distConfig} className="h-[260px] aspect-auto">
           <ComposedChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-af-elevated)" />
             <XAxis dataKey="date" tickFormatter={fmtDate} {...axisProps} />
             <YAxis yAxisId="dist" {...axisProps} unit=" km" />
             <YAxis yAxisId="sprint" orientation="right" {...axisProps} />
@@ -136,7 +136,7 @@ export default function AthleteCharts({ data }: { data: ChartPoint[] }) {
       <ChartCard title="VO2max Trend">
         <ChartContainer config={vo2Config} className="h-[260px] aspect-auto">
           <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-af-elevated)" />
             <XAxis dataKey="date" tickFormatter={fmtDate} {...axisProps} />
             <YAxis {...axisProps} domain={["auto", "auto"]} />
             <ChartTooltip content={<ChartTooltipContent labelFormatter={fmtLabel} />} />
@@ -152,7 +152,7 @@ export default function AthleteCharts({ data }: { data: ChartPoint[] }) {
         ) : (
           <ChartContainer config={alertConfig} className="h-[260px] aspect-auto">
             <BarChart data={alertData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-af-elevated)" />
               <XAxis dataKey="date" tickFormatter={fmtDate} {...axisProps} />
               <YAxis
                 {...axisProps}

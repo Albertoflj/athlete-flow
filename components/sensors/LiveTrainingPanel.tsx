@@ -74,10 +74,10 @@ function LiveChart({
   })();
 
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-xl px-4 pt-4 pb-2">
-      <p className="text-xs text-neutral-400 font-medium mb-3">{label}</p>
+    <div className="bg-af-surface border border-af-border rounded-xl px-4 pt-4 pb-2">
+      <p className="text-xs text-af-dim font-medium mb-3">{label}</p>
       {data.length === 0 ? (
-        <div className="h-28 flex items-center justify-center text-neutral-600 text-xs">
+        <div className="h-28 flex items-center justify-center text-af-dim text-xs">
           Waiting for data…
         </div>
       ) : (
@@ -89,13 +89,13 @@ function LiveChart({
               domain={["dataMin", "dataMax"]}
               tickCount={5}
               tickFormatter={(t) => `${Math.round((t - startTime) / 1000)}s`}
-              tick={{ fontSize: 10, fill: "#525252" }}
+              tick={{ fontSize: 10, fill: "var(--color-af-dim)" }}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
               domain={adaptiveDomain}
-              tick={{ fontSize: 10, fill: "#525252" }}
+              tick={{ fontSize: 10, fill: "var(--color-af-dim)" }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `${v}${unit}`}
@@ -103,11 +103,11 @@ function LiveChart({
             />
             <Tooltip
               contentStyle={{
-                background: "#171717",
-                border: "1px solid #262626",
+                background: "var(--color-af-elevated)",
+                border: "1px solid var(--color-af-border)",
                 borderRadius: 8,
                 fontSize: 12,
-                color: "#e5e5e5",
+                color: "var(--color-af-text)",
               }}
               formatter={(v: number) => [`${v.toFixed(1)}${unit}`, label]}
               labelFormatter={(l) => `T+${l}`}
@@ -399,20 +399,20 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
   if (phase === "loading") {
     return (
       <div className="h-20 flex items-center justify-center">
-        <div className="w-5 h-5 border-2 border-neutral-700 border-t-neutral-400 rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-af-border border-t-af-muted rounded-full animate-spin" />
       </div>
     );
   }
 
   if (phase === "setup") {
     return (
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl px-6 py-5 space-y-5">
-        <p className="text-sm text-neutral-400">Configure your sensor devices once — they will be remembered for future sessions.</p>
+      <div className="bg-af-surface border border-af-border rounded-xl px-6 py-5 space-y-5">
+        <p className="text-sm text-af-muted">Configure your sensor devices once — they will be remembered for future sessions.</p>
 
         {/* ESP32 port */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">ESP32 Serial Port</p>
+            <p className="text-xs font-semibold text-af-text uppercase tracking-wider">ESP32 Serial Port</p>
             <button
               onClick={scanPorts}
               disabled={loadingPorts}
@@ -425,7 +425,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
             <select
               value={setupPort}
               onChange={(e) => setSetupPort(e.target.value)}
-              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-neutral-500"
+              className="w-full bg-af-elevated border border-af-border rounded-lg px-3 py-2 text-sm text-af-text focus:outline-none focus:border-af-accent"
             >
               {availablePorts.map((p) => (
                 <option key={p.port} value={p.port}>
@@ -439,7 +439,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
               placeholder="/dev/tty.ESP32-Temp"
               value={setupPort}
               onChange={(e) => setSetupPort(e.target.value)}
-              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+              className="w-full bg-af-elevated border border-af-border rounded-lg px-3 py-2 text-sm text-af-text placeholder:text-af-dim focus:outline-none focus:border-af-accent"
             />
           )}
         </div>
@@ -447,7 +447,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
         {/* Polar device */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">Polar Device</p>
+            <p className="text-xs font-semibold text-af-text uppercase tracking-wider">Polar Device</p>
             <button
               onClick={scanPolar}
               disabled={loadingPolar}
@@ -460,7 +460,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
             <select
               value={setupPolar}
               onChange={(e) => setSetupPolar(e.target.value)}
-              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-neutral-500"
+              className="w-full bg-af-elevated border border-af-border rounded-lg px-3 py-2 text-sm text-af-text focus:outline-none focus:border-af-accent"
             >
               {polarDevices.map((d) => (
                 <option key={d.address} value={d.address}>
@@ -474,7 +474,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
               placeholder="Device address e.g. 0870663E"
               value={setupPolar}
               onChange={(e) => setSetupPolar(e.target.value)}
-              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+              className="w-full bg-af-elevated border border-af-border rounded-lg px-3 py-2 text-sm text-af-text placeholder:text-af-dim focus:outline-none focus:border-af-accent"
             />
           )}
         </div>
@@ -484,7 +484,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
         <button
           onClick={saveDevices}
           disabled={setupSaving || !setupPort || !setupPolar}
-          className="w-full py-2.5 rounded-lg bg-white text-black text-sm font-semibold hover:bg-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="w-full py-2.5 rounded-lg bg-af-accent text-af-base text-sm font-semibold hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
         >
           {setupSaving ? "Saving…" : "Save & Continue"}
         </button>
@@ -494,13 +494,13 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
 
   if (phase === "idle") {
     return (
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl px-6 py-5 flex items-center justify-between gap-4">
+      <div className="bg-af-surface border border-af-border rounded-xl px-6 py-5 flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm text-neutral-300">Ready to record</p>
-          <p className="text-xs text-neutral-500">
-            ESP32: <span className="text-neutral-400">{devices.esp32Port}</span>
+          <p className="text-sm text-af-text">Ready to record</p>
+          <p className="text-xs text-af-dim">
+            ESP32: <span className="text-af-muted">{devices.esp32Port}</span>
             {" · "}
-            Polar: <span className="text-neutral-400">{devices.polarDeviceId}</span>
+            Polar: <span className="text-af-muted">{devices.polarDeviceId}</span>
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -513,13 +513,13 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
               setSetupError(null);
               setPhase("setup");
             }}
-            className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors"
+            className="text-xs text-af-dim hover:text-af-text transition-colors"
           >
             Change devices
           </button>
           <button
             onClick={startTraining}
-            className="px-5 py-2.5 rounded-lg bg-green-500 text-black text-sm font-semibold hover:bg-green-400 transition-colors"
+            className="px-5 py-2.5 rounded-lg bg-af-accent text-af-base text-sm font-semibold hover:brightness-110 transition-all"
           >
             Start Training
           </button>
@@ -544,13 +544,13 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     return (
       <div className="space-y-3">
         {/* Header bar */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+        <div className="bg-af-surface border border-af-border rounded-xl px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-sm font-semibold text-white">Live · {elapsedFmt}</span>
+            <span className="text-sm font-semibold text-af-text">Live · {elapsedFmt}</span>
             {polarStatus === "connecting" && (
-              <span className="text-xs text-neutral-500 flex items-center gap-1.5">
-                <span className="w-3 h-3 border border-neutral-600 border-t-neutral-400 rounded-full animate-spin inline-block" />
+              <span className="text-xs text-af-dim flex items-center gap-1.5">
+                <span className="w-3 h-3 border border-af-border border-t-af-muted rounded-full animate-spin inline-block" />
                 Connecting to Polar…
               </span>
             )}
@@ -599,8 +599,8 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
         </div>
 
         {/* Session averages */}
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-xl px-5 py-3">
-          <p className="text-xs text-neutral-500 uppercase tracking-wider mb-2">Session stats</p>
+        <div className="bg-af-surface border border-af-border rounded-xl px-5 py-3">
+          <p className="text-xs text-af-dim uppercase tracking-wider mb-2">Session stats</p>
           <div className="grid grid-cols-2 sm:grid-cols-8 gap-x-6 gap-y-2 text-xs">
             {[
               { label: "HR avg",    value: fmt(sessionHrAvg,        " bpm", 0), color: "text-red-400" },
@@ -613,7 +613,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
               { label: "Avg speed", value: fmt(avgSpeed,            " m/s", 1), color: "text-sky-200" },
             ].map((s) => (
               <div key={s.label}>
-                <p className="text-neutral-600">{s.label}</p>
+                <p className="text-af-dim">{s.label}</p>
                 <p className={`font-semibold ${s.color}`}>{s.value}</p>
               </div>
             ))}
@@ -625,16 +625,16 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
 
   if (phase === "saving") {
     return (
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl px-6 py-8 flex items-center justify-center gap-3">
-        <div className="w-5 h-5 border-2 border-neutral-700 border-t-neutral-400 rounded-full animate-spin" />
-        <span className="text-sm text-neutral-400">Saving session…</span>
+      <div className="bg-af-surface border border-af-border rounded-xl px-6 py-8 flex items-center justify-center gap-3">
+        <div className="w-5 h-5 border-2 border-af-border border-t-af-muted rounded-full animate-spin" />
+        <span className="text-sm text-af-muted">Saving session…</span>
       </div>
     );
   }
 
   if (phase === "done" && savedStats) {
     return (
-      <div className="bg-neutral-900 border border-green-500/20 rounded-xl px-6 py-5 space-y-3">
+      <div className="bg-af-surface border border-green-500/20 rounded-xl px-6 py-5 space-y-3">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-green-400" />
           <p className="text-sm font-semibold text-green-400">Session saved</p>
@@ -646,9 +646,9 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
             { label: "HR Max",      value: fmt(savedStats.hrMax, " bpm", 0) },
             { label: "Avg Temp",    value: fmt(savedStats.avgBodyTemp, " °C", 1) },
           ].map((s) => (
-            <div key={s.label} className="bg-neutral-800 rounded-lg px-4 py-3">
-              <p className="text-xs text-neutral-500 mb-1">{s.label}</p>
-              <p className="text-sm font-semibold">{s.value}</p>
+            <div key={s.label} className="bg-af-elevated rounded-lg px-4 py-3">
+              <p className="text-xs text-af-dim mb-1">{s.label}</p>
+              <p className="text-sm font-semibold text-af-text">{s.value}</p>
             </div>
           ))}
         </div>

@@ -30,35 +30,36 @@ type AthleteData = {
   sessionData: SessionData[];
 };
 
-type SessionUser = {
-  name: string | null;
-  email: string;
+type SessionUser = { name: string | null; email: string };
+interface AthleteViewProps { user: SessionUser; }
+
+// ─── Design maps ──────────────────────────────────────────────────────────────
+
+const categoryMeta: Record<string, { text: string; bg: string; border: string }> = {
+  U15:    { text: "text-sky-400",     bg: "bg-sky-400/10",     border: "border-sky-400/20" },
+  U17:    { text: "text-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20" },
+  U19:    { text: "text-amber-400",   bg: "bg-amber-400/10",   border: "border-amber-400/20" },
+  SENIOR: { text: "text-rose-400",    bg: "bg-rose-400/10",    border: "border-rose-400/20" },
 };
 
-interface AthleteViewProps {
-  user: SessionUser;
-}
-
-// ─── Color maps ───────────────────────────────────────────────────────────────
-
-const categoryColors: Record<string, string> = {
-  U15:    "text-sky-400 bg-sky-400/10 border-sky-400/20",
-  U17:    "text-emerald-400 bg-emerald-400/10 border-emerald-400/20",
-  U19:    "text-amber-400 bg-amber-400/10 border-amber-400/20",
-  SENIOR: "text-rose-400 bg-rose-400/10 border-rose-400/20",
+const alertMeta: Record<string, { text: string; bg: string; border: string; dot: string; label: string }> = {
+  NORMAL:         { text: "text-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20", dot: "bg-emerald-400", label: "Normal" },
+  ACCUMULATION:   { text: "text-amber-400",   bg: "bg-amber-400/10",   border: "border-amber-400/20",   dot: "bg-amber-400",   label: "Accumulation" },
+  SYSTEMIC_ALERT: { text: "text-orange-400",  bg: "bg-orange-400/10",  border: "border-orange-400/20",  dot: "bg-orange-400",  label: "Systemic Alert" },
+  CRITICAL:       { text: "text-rose-400",    bg: "bg-rose-400/10",    border: "border-rose-400/20",    dot: "bg-rose-400",    label: "Critical" },
 };
 
-const alertColors: Record<string, string> = {
-  NORMAL:         "text-green-400 bg-green-400/10 border-green-400/20",
-  ACCUMULATION:   "text-amber-400 bg-amber-400/10 border-amber-400/20",
-  SYSTEMIC_ALERT: "text-orange-400 bg-orange-400/10 border-orange-400/20",
-  CRITICAL:       "text-red-400 bg-red-400/10 border-red-400/20",
+const sessionTypeMeta: Record<string, { text: string; bg: string }> = {
+  TRAINING: { text: "text-blue-400",   bg: "bg-blue-400/10" },
+  MATCH:    { text: "text-violet-400", bg: "bg-violet-400/10" },
+  TEST:     { text: "text-cyan-400",   bg: "bg-cyan-400/10" },
 };
 
-const sessionTypeColors: Record<string, string> = {
-  TRAINING: "text-blue-400 bg-blue-400/10",
-  MATCH:    "text-purple-400 bg-purple-400/10",
-  TEST:     "text-cyan-400 bg-cyan-400/10",
+const statAccent: Record<string, string> = {
+  "HR Avg":   "text-rose-400",
+  "HR Max":   "text-orange-400",
+  "VO2max":   "text-emerald-400",
+  "Sessions": "text-af-accent",
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -70,6 +71,26 @@ function fmt(v: number | null | undefined, unit = "", dec = 0): string {
 
 function fmtDate(dateStr: string): string {
   return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(new Date(dateStr));
+}
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="font-body text-[0.65rem] font-semibold text-af-dim uppercase tracking-widest mb-3">
+      {children}
+    </h2>
+  );
+}
+
+function StatCard({ label, value }: { label: string; value: string }) {
+  const accent = statAccent[label] ?? "text-af-text";
+  return (
+    <div className="bg-af-surface border border-af-border rounded-xl px-4 py-4">
+      <p className="text-[0.65rem] text-af-dim uppercase tracking-widest mb-1.5">{label}</p>
+      <p className={`font-display font-bold text-2xl tracking-tight leading-none ${accent}`}>{value}</p>
+    </div>
+  );
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -85,8 +106,6 @@ export default function AthleteView({ user }: AthleteViewProps) {
       .finally(() => setLoading(false));
   }, []);
 
-  // Sessions are returned in ascending order (oldest first) — ideal for charts.
-  // For the stats summary we want the most recent session.
   const latest = athlete?.sessionData.at(-1);
   const measurement = athlete?.measurements[0];
 
@@ -105,103 +124,103 @@ export default function AthleteView({ user }: AthleteViewProps) {
     maxSpeed:    sd.maxSpeed,
   }));
 
-  // Most recent sessions for the table (descending)
   const recentSessions = [...(athlete?.sessionData ?? [])].reverse().slice(0, 8);
 
   return (
-    <main className="min-h-screen bg-neutral-950 text-white">
+    <main className="min-h-screen bg-af-base font-body">
       <DashboardHeader />
 
-      <div className="max-w-7xl mx-auto px-8 py-8 space-y-8">
+      <div className="max-w-screen-2xl mx-auto px-6 lg:px-10 py-8 space-y-8">
 
-        {/* Name + category */}
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold">{user.name ?? user.email}</h1>
-          {athlete?.ageCategory && (
-            <span className={`text-xs font-semibold px-2 py-1 rounded-md border ${categoryColors[athlete.ageCategory] ?? ""}`}>
-              {athlete.ageCategory}
-            </span>
-          )}
+        {/* Name + badges */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <h1 className="font-display font-bold text-3xl tracking-tight text-af-text leading-none">
+            {user.name ?? user.email}
+          </h1>
+          {athlete?.ageCategory && categoryMeta[athlete.ageCategory] && (() => {
+            const m = categoryMeta[athlete.ageCategory!]!;
+            return (
+              <span className={`font-display font-bold text-[0.65rem] tracking-widest uppercase px-2 py-0.5 rounded-md border ${m.text} ${m.bg} ${m.border}`}>
+                {athlete.ageCategory}
+              </span>
+            );
+          })()}
+          {latest?.alertLevel && alertMeta[latest.alertLevel] && (() => {
+            const a = alertMeta[latest.alertLevel!]!;
+            return (
+              <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-md border ${a.text} ${a.bg} ${a.border}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${a.dot}`} />
+                {a.label}
+              </span>
+            );
+          })()}
         </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-24">
-            <Spinner size="lg" className="text-neutral-600" />
+            <Spinner size="lg" className="text-af-border" />
           </div>
         ) : !athlete ? (
-          <p className="text-neutral-500">No athlete profile found.</p>
+          <p className="text-af-dim text-sm">No athlete profile found.</p>
         ) : (
           <>
-            {/* Live Training */}
             <section>
-              <h2 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3">Live Training</h2>
+              <SectionHeading>Live Training</SectionHeading>
               <LiveTrainingPanel athleteId={athlete.id} />
             </section>
 
-            {/* Current alert status */}
-            {latest?.alertLevel && (
-              <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium ${alertColors[latest.alertLevel] ?? ""}`}>
-                <span className="w-2 h-2 rounded-full bg-current" />
-                Current status: {latest.alertLevel.replace("_", " ")}
-              </div>
-            )}
-
-            {/* Stats grid */}
             <section>
-              <h2 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3">Stats</h2>
+              <SectionHeading>Latest Session Stats</SectionHeading>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { label: "HR Avg",   value: fmt(latest?.hrAvg,       " bpm") },
-                  { label: "HR Max",   value: fmt(latest?.hrMax,       " bpm") },
-                  { label: "Distance", value: fmt(latest?.distance,    " km", 1) },
-                  { label: "Load",     value: fmt(latest?.cardioLoad,  "",    0) },
-                  { label: "VO2max",   value: fmt(latest?.vo2max,      "",    1) },
-                  { label: "Height",   value: fmt(measurement?.height, " cm") },
-                  { label: "Weight",   value: fmt(measurement?.weight, " kg", 1) },
-                  { label: "Sessions", value: String(athlete.sessionData.length) },
-                ].map((s) => (
-                  <div key={s.label} className="bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-4">
-                    <p className="text-xs text-neutral-500 mb-1">{s.label}</p>
-                    <p className="text-lg font-semibold">{s.value}</p>
-                  </div>
-                ))}
+                <StatCard label="HR Avg"   value={fmt(latest?.hrAvg,       " bpm")} />
+                <StatCard label="HR Max"   value={fmt(latest?.hrMax,       " bpm")} />
+                <StatCard label="Distance" value={fmt(latest?.distance,    " km", 1)} />
+                <StatCard label="Load"     value={fmt(latest?.cardioLoad,  "",    0)} />
+                <StatCard label="VO2max"   value={fmt(latest?.vo2max,      "",    1)} />
+                <StatCard label="Height"   value={fmt(measurement?.height, " cm")} />
+                <StatCard label="Weight"   value={fmt(measurement?.weight, " kg", 1)} />
+                <StatCard label="Sessions" value={String(athlete.sessionData.length)} />
               </div>
             </section>
 
-            {/* Performance charts */}
             <section>
-              <h2 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-4">Performance</h2>
+              <SectionHeading>Performance</SectionHeading>
               <AthleteCharts data={chartData} />
             </section>
 
-            {/* Recent sessions */}
             <section>
-              <h2 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3">Recent Sessions</h2>
+              <SectionHeading>Recent Sessions</SectionHeading>
               {recentSessions.length === 0 ? (
-                <p className="text-neutral-500 text-sm">No sessions yet.</p>
+                <p className="text-af-dim text-sm">No sessions yet.</p>
               ) : (
                 <div className="space-y-2">
-                  {recentSessions.map((sd) => (
-                    <div key={sd.id} className="bg-neutral-900 border border-neutral-800 rounded-lg px-4 py-3 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className={`text-xs font-medium px-2 py-0.5 rounded ${sessionTypeColors[sd.session.type] ?? ""}`}>
-                          {sd.session.type}
-                        </span>
-                        <span className="text-sm font-medium">{fmtDate(sd.session.date)}</span>
-                        <span className="text-xs text-neutral-500">{sd.session.duration} min</span>
+                  {recentSessions.map((sd) => {
+                    const typeMeta = sessionTypeMeta[sd.session.type];
+                    const alert = sd.alertLevel ? alertMeta[sd.alertLevel] : null;
+                    return (
+                      <div key={sd.id} className="bg-af-surface border border-af-border rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                          {typeMeta && (
+                            <span className={`font-display font-bold text-[0.6rem] tracking-widest uppercase px-2 py-0.5 rounded shrink-0 ${typeMeta.text} ${typeMeta.bg}`}>
+                              {sd.session.type}
+                            </span>
+                          )}
+                          <span className="text-sm font-medium text-af-text">{fmtDate(sd.session.date)}</span>
+                          <span className="text-xs text-af-dim">{sd.session.duration} min</span>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          {sd.hrAvg       != null && <span className="text-xs text-af-muted">{sd.hrAvg.toFixed(0)} bpm</span>}
+                          {sd.distance    != null && <span className="text-xs text-af-muted">{sd.distance.toFixed(1)} km</span>}
+                          {sd.avgBodyTemp != null && <span className="text-xs text-amber-400">{sd.avgBodyTemp.toFixed(1)} °C</span>}
+                          {alert && (
+                            <span className={`text-[0.65rem] font-medium px-2 py-0.5 rounded border ${alert.text} ${alert.bg} ${alert.border}`}>
+                              {alert.label}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-4 text-xs text-neutral-500">
-                        {sd.hrAvg        != null && <span>HR {sd.hrAvg.toFixed(0)} bpm</span>}
-                        {sd.distance     != null && <span>{sd.distance.toFixed(1)} km</span>}
-                        {sd.avgBodyTemp  != null && <span className="text-amber-400">{sd.avgBodyTemp.toFixed(1)} °C</span>}
-                        {sd.alertLevel && (
-                          <span className={`px-2 py-0.5 rounded font-medium border ${alertColors[sd.alertLevel] ?? ""}`}>
-                            {sd.alertLevel.replace("_", " ")}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
