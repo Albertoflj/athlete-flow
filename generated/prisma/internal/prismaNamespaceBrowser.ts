@@ -60,6 +60,8 @@ export const ModelName = {
   Group: 'Group',
   TrainingSession: 'TrainingSession',
   AthleteSessionData: 'AthleteSessionData',
+  AthleteCondition: 'AthleteCondition',
+  Notification: 'Notification',
   AthleteMeasurement: 'AthleteMeasurement'
 } as const
 
@@ -231,6 +233,33 @@ export const AthleteSessionDataScalarFieldEnum = {
 export type AthleteSessionDataScalarFieldEnum = (typeof AthleteSessionDataScalarFieldEnum)[keyof typeof AthleteSessionDataScalarFieldEnum]
 
 
+export const AthleteConditionScalarFieldEnum = {
+  id: 'id',
+  athleteId: 'athleteId',
+  date: 'date',
+  muscleData: 'muscleData',
+  fatigueLevel: 'fatigueLevel',
+  notes: 'notes',
+  seenByCoach: 'seenByCoach',
+  createdAt: 'createdAt'
+} as const
+
+export type AthleteConditionScalarFieldEnum = (typeof AthleteConditionScalarFieldEnum)[keyof typeof AthleteConditionScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  message: 'message',
+  link: 'link',
+  read: 'read',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
 export const AthleteMeasurementScalarFieldEnum = {
   id: 'id',
   athleteId: 'athleteId',
@@ -258,6 +287,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: 'JsonNull'
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -272,4 +308,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: 'DbNull',
+  JsonNull: 'JsonNull',
+  AnyNull: 'AnyNull'
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

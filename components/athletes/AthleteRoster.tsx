@@ -10,6 +10,7 @@ type AthleteRow = {
   id: number;
   user: { name: string | null; dateOfBirth: Date | null };
   sessionData: { alertLevel: string | null; hrAvg: number | null; distance: number | null }[];
+  conditions: { id: number }[];
 };
 
 type Props = {
@@ -136,8 +137,11 @@ export default function AthleteRoster({ athletes, slug, meta }: Props) {
                     </div>
                   </div>
 
-                  {/* Right: alert + chevron */}
+                  {/* Right: unseen condition dot + alert + chevron */}
                   <div className="flex items-center gap-2 shrink-0">
+                    {a.conditions.length > 0 && (
+                      <span title="Unseen condition report" className="w-2 h-2 rounded-full bg-af-accent animate-pulse" />
+                    )}
                     {alertM ? (
                       <span className={`inline-flex items-center gap-1 text-[0.65rem] font-medium px-2 py-0.5 rounded-md border ${alertM.text} ${alertM.bg} ${alertM.border}`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${alertM.dot}`} />

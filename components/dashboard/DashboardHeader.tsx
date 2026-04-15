@@ -3,7 +3,8 @@
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useSession, signOut } from "@/lib/auth-client";
-import { IconLogout, IconChevronRight } from "@tabler/icons-react";
+import { IconLogout, IconChevronRight, IconBell } from "@tabler/icons-react";
+import { useEffect, useRef, useState } from "react";
 
 // ─── Breadcrumb builder ───────────────────────────────────────────────────────
 
@@ -11,28 +12,145 @@ type Crumb = { label: string; href?: string };
 
 function buildCrumbs(pathname: string): Crumb[] {
   const parts = pathname.split("/").filter(Boolean);
-  // parts: ["dashboard"] | ["dashboard","groups","u15"] | ["dashboard","groups","u15","athletes","127"]
-
-  if (parts.length <= 1) return []; // root dashboard — no breadcrumb needed
-
+  if (parts.length <= 1) return [];
   const crumbs: Crumb[] = [{ label: "Dashboard", href: "/dashboard" }];
-
   if (parts[1] === "groups" && parts[2]) {
     const category = parts[2].toUpperCase();
     crumbs.push({ label: category, href: `/dashboard/groups/${parts[2]}` });
-
     if (parts[3] === "athletes" && parts[4]) {
-      crumbs.push({ label: "Athlete" }); // name unknown without data — kept generic
+      crumbs.push({ label: "Athlete" });
     }
   }
-
   return crumbs;
+}
+
+// ─── Notification types ───────────────────────────────────────────────────────
+
+type Notification = {
+  id: number;
+  type: string;
+  message: string;
+  link: string | null;
+  read: boolean;
+  createdAt: string;
+};
+
+function timeAgo(dateStr: string): string {
+  const secs = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+  if (secs < 60)   return "just now";
+  if (secs < 3600) return `${Math.floor(secs / 60)}m ago`;
+  if (secs < 86400) return `${Math.floor(secs / 3600)}h ago`;
+  return `${Math.floor(secs / 86400)}d ago`;
+}
+
+// ─── Notification bell ────────────────────────────────────────────────────────
+
+function NotificationBell() {
+  const router = useRouter();
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const unread = notifications.filter((n) => !n.read).length;
+
+  const fetchNotifications = async () => {
+    try {
+      const res = await fetch("/api/notifications");
+      if (!res.ok) return;
+      const d = await res.json();
+      setNotifications(d.notifications ?? []);
+    } catch {}
+  };
+
+  // Poll every 60s when tab is focused
+  useEffect(() => {
+    fetchNotifications();
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") fetchNotifications();
+    }, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const markRead = async (n: Notification) => {
+    if (!n.read) {
+      await fetch(`/api/notifications/${n.id}/read`, { method: "PUT" });
+      setNotifications((prev) => prev.map((x) => x.id === n.id ? { ...x, read: true } : x));
+    }
+    setOpen(false);
+    if (n.link) router.push(n.link);
+  };
+
+  const markAllRead = async () => {
+    await fetch("/api/notifications/read-all", { method: "PUT" });
+    setNotifications((prev) => prev.map((x) => ({ ...x, read: true })));
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="relative flex items-center justify-center w-8 h-8 rounded-lg border border-af-border hover:border-af-border-strong hover:bg-af-elevated transition-colors text-af-muted hover:text-af-text"
+      >
+        <IconBell size={16} />
+        {unread > 0 && (
+          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-af-accent text-af-base text-[0.55rem] font-bold flex items-center justify-center leading-none">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-10 w-80 bg-af-surface border border-af-border rounded-2xl shadow-2xl z-50 overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-af-border">
+            <span className="text-xs font-bold uppercase tracking-widest text-af-muted">Notifications</span>
+            {unread > 0 && (
+              <button onClick={markAllRead} className="text-[0.65rem] text-af-accent hover:underline font-semibold">
+                Mark all read
+              </button>
+            )}
+          </div>
+
+          {/* List */}
+          <div className="max-h-80 overflow-y-auto divide-y divide-af-border">
+            {notifications.length === 0 ? (
+              <p className="text-sm text-af-dim text-center py-8">No notifications yet.</p>
+            ) : (
+              notifications.slice(0, 10).map((n) => (
+                <button
+                  key={n.id}
+                  onClick={() => markRead(n)}
+                  className={`w-full text-left px-4 py-3.5 flex items-start gap-3 transition-colors hover:bg-af-elevated ${!n.read ? "bg-af-accent/5" : ""}`}
+                >
+                  <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${!n.read ? "bg-af-accent" : "bg-af-border-strong"}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-xs leading-snug ${!n.read ? "text-af-text font-medium" : "text-af-muted"}`}>
+                      {n.message}
+                    </p>
+                    <p className="text-[0.6rem] text-af-dim mt-0.5">{timeAgo(n.createdAt)}</p>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 interface DashboardHeaderProps {
-  /** Optional: pass athlete name to show in the last breadcrumb crumb */
   athleteName?: string;
 }
 
@@ -43,13 +161,11 @@ export function DashboardHeader({ athleteName }: DashboardHeaderProps = {}) {
   const user = session?.user as any;
 
   const crumbs = buildCrumbs(pathname ?? "");
-
-  // Patch last crumb with actual athlete name if provided
   if (athleteName && crumbs.length > 0) {
     crumbs[crumbs.length - 1].label = athleteName;
   }
 
-async function handleSignOut() {
+  async function handleSignOut() {
     await signOut();
     router.push("/sign-in");
   }
@@ -76,10 +192,7 @@ async function handleSignOut() {
                   <span key={i} className="flex items-center gap-1.5 min-w-0">
                     {i > 0 && <IconChevronRight size={13} className="text-af-border-strong shrink-0" />}
                     {crumb.href && !isLast ? (
-                      <Link
-                        href={crumb.href}
-                        className="text-sm text-af-muted hover:text-af-text transition-colors truncate"
-                      >
+                      <Link href={crumb.href} className="text-sm text-af-muted hover:text-af-text transition-colors truncate">
                         {crumb.label}
                       </Link>
                     ) : (
@@ -94,11 +207,12 @@ async function handleSignOut() {
           </>
         )}
 
-        {/* Spacer */}
         <div className="flex-1" />
 
-        {/* User + sign out */}
-        <div className="flex items-center gap-4 shrink-0">
+        {/* Right side: bell + user + sign out */}
+        <div className="flex items-center gap-3 shrink-0">
+          <NotificationBell />
+
           {user?.name && (
             <div className="hidden sm:flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-af-accent/15 border border-af-accent/20 flex items-center justify-center font-display font-bold text-xs text-af-accent">

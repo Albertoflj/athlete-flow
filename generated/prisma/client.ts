@@ -85,6 +85,16 @@ export type TrainingSession = Prisma.TrainingSessionModel
  */
 export type AthleteSessionData = Prisma.AthleteSessionDataModel
 /**
+ * Model AthleteCondition
+ * 
+ */
+export type AthleteCondition = Prisma.AthleteConditionModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
  * Model AthleteMeasurement
  * 
  */

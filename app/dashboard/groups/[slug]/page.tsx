@@ -63,6 +63,11 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
           take: 1,
           select: { alertLevel: true, hrAvg: true, distance: true },
         },
+        conditions: {
+          where: { seenByCoach: false },
+          select: { id: true },
+          take: 1,
+        },
       },
       orderBy: { user: { name: "asc" } },
     }),

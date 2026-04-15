@@ -114,6 +114,7 @@ model User {
   athleteProfile    Athlete?          @relation("UserToAthlete")
   coachProfile      Coach?            @relation("UserToCoach")
   createdSessions   TrainingSession[]
+  notifications     Notification[]
 }
 
 model Coach {
@@ -146,6 +147,7 @@ model Athlete {
 
   measurements        AthleteMeasurement[]
   sessionData         AthleteSessionData[]
+  conditions          AthleteCondition[]
 
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
@@ -228,6 +230,33 @@ model AthleteSessionData {
   updatedAt   DateTime  @updatedAt
 
   @@unique([sessionId, athleteId])
+}
+
+model AthleteCondition {
+  id           Int      @id @default(autoincrement())
+  athleteId    Int
+  athlete      Athlete  @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  date         DateTime @default(now())
+  muscleData   Json
+  fatigueLevel Int?
+  notes        String?
+  seenByCoach  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@map("athlete_conditions")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("notifications")
 }
 
 model AthleteMeasurement {

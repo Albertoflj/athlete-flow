@@ -393,6 +393,8 @@ export const ModelName = {
   Group: 'Group',
   TrainingSession: 'TrainingSession',
   AthleteSessionData: 'AthleteSessionData',
+  AthleteCondition: 'AthleteCondition',
+  Notification: 'Notification',
   AthleteMeasurement: 'AthleteMeasurement'
 } as const
 
@@ -409,7 +411,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "verification" | "session" | "user" | "coach" | "athlete" | "group" | "trainingSession" | "athleteSessionData" | "athleteMeasurement"
+    modelProps: "account" | "verification" | "session" | "user" | "coach" | "athlete" | "group" | "trainingSession" | "athleteSessionData" | "athleteCondition" | "notification" | "athleteMeasurement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1079,6 +1081,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AthleteCondition: {
+      payload: Prisma.$AthleteConditionPayload<ExtArgs>
+      fields: Prisma.AthleteConditionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AthleteConditionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AthleteConditionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>
+        }
+        findFirst: {
+          args: Prisma.AthleteConditionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AthleteConditionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>
+        }
+        findMany: {
+          args: Prisma.AthleteConditionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>[]
+        }
+        create: {
+          args: Prisma.AthleteConditionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>
+        }
+        createMany: {
+          args: Prisma.AthleteConditionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AthleteConditionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>[]
+        }
+        delete: {
+          args: Prisma.AthleteConditionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>
+        }
+        update: {
+          args: Prisma.AthleteConditionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AthleteConditionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AthleteConditionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AthleteConditionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AthleteConditionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AthleteConditionPayload>
+        }
+        aggregate: {
+          args: Prisma.AthleteConditionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAthleteCondition>
+        }
+        groupBy: {
+          args: Prisma.AthleteConditionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AthleteConditionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AthleteConditionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AthleteConditionCountAggregateOutputType> | number
+        }
+      }
+    }
+    Notification: {
+      payload: Prisma.$NotificationPayload<ExtArgs>
+      fields: Prisma.NotificationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        update: {
+          args: Prisma.NotificationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotification>
+        }
+        groupBy: {
+          args: Prisma.NotificationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationCountAggregateOutputType> | number
+        }
+      }
+    }
     AthleteMeasurement: {
       payload: Prisma.$AthleteMeasurementPayload<ExtArgs>
       fields: Prisma.AthleteMeasurementFieldRefs
@@ -1344,6 +1494,33 @@ export const AthleteSessionDataScalarFieldEnum = {
 export type AthleteSessionDataScalarFieldEnum = (typeof AthleteSessionDataScalarFieldEnum)[keyof typeof AthleteSessionDataScalarFieldEnum]
 
 
+export const AthleteConditionScalarFieldEnum = {
+  id: 'id',
+  athleteId: 'athleteId',
+  date: 'date',
+  muscleData: 'muscleData',
+  fatigueLevel: 'fatigueLevel',
+  notes: 'notes',
+  seenByCoach: 'seenByCoach',
+  createdAt: 'createdAt'
+} as const
+
+export type AthleteConditionScalarFieldEnum = (typeof AthleteConditionScalarFieldEnum)[keyof typeof AthleteConditionScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  message: 'message',
+  link: 'link',
+  read: 'read',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
 export const AthleteMeasurementScalarFieldEnum = {
   id: 'id',
   athleteId: 'athleteId',
@@ -1371,6 +1548,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -1385,6 +1569,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1539,6 +1732,20 @@ export type EnumAlertLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
 export type ListEnumAlertLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AlertLevel[]'>
     
 
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1643,6 +1850,8 @@ export type GlobalOmitConfig = {
   group?: Prisma.GroupOmit
   trainingSession?: Prisma.TrainingSessionOmit
   athleteSessionData?: Prisma.AthleteSessionDataOmit
+  athleteCondition?: Prisma.AthleteConditionOmit
+  notification?: Prisma.NotificationOmit
   athleteMeasurement?: Prisma.AthleteMeasurementOmit
 }
 

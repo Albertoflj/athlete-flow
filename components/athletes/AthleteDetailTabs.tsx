@@ -10,6 +10,7 @@ import {
 import AthleteCharts, { type ChartPoint } from "@/components/athletes/athlete-charts";
 import BodyCompositionCharts, { type SerializedMeasurement } from "@/components/athletes/body-composition-charts";
 import LiveTrainingPanel from "@/components/sensors/LiveTrainingPanel";
+import BodyMap, { type MuscleData } from "@/components/athletes/BodyMap";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -490,6 +491,7 @@ export default function AthleteDetailTabs({
         <TabsTrigger value="performance" className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Performance</TabsTrigger>
         <TabsTrigger value="composition" className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Body Composition</TabsTrigger>
         <TabsTrigger value="sessions"    className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Sessions</TabsTrigger>
+        <TabsTrigger value="condition"   className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Condition</TabsTrigger>
         <TabsTrigger value="live"        className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5 inline-block" />
           Live
@@ -525,9 +527,158 @@ export default function AthleteDetailTabs({
         )}
       </TabsContent>
 
+      <TabsContent value="condition">
+        <ConditionTab athleteId={athleteId} />
+      </TabsContent>
+
       <TabsContent value="live">
         <LiveTrainingPanel athleteId={athleteId} />
       </TabsContent>
     </Tabs>
+  );
+}
+
+// ─── Condition Tab ─────────────────────────────────────────────────────────────
+
+type ConditionRecord = {
+  id: number;
+  muscleData: MuscleData;
+  fatigueLevel: number | null;
+  notes: string | null;
+  seenByCoach: boolean;
+  createdAt: string;
+};
+
+const fatigueLabels = ["", "Fresh", "Good", "Moderate", "Tired", "Exhausted"];
+const fatigueColors = ["", "text-af-accent", "text-emerald-400", "text-amber-400", "text-orange-400", "text-rose-400"];
+
+function ConditionTab({ athleteId }: { athleteId: number }) {
+  const [conditions, setConditions] = useState<ConditionRecord[]>([]);
+  const [loading, setLoading]       = useState(true);
+  const [marking, setMarking]       = useState<number | null>(null);
+  const [selected, setSelected]     = useState<ConditionRecord | null>(null);
+
+  const load = () => {
+    setLoading(true);
+    fetch(`/api/athlete/condition?athleteId=${athleteId}`)
+      .then((r) => r.json())
+      .then((d) => {
+        setConditions(d.conditions ?? []);
+        setSelected(d.conditions?.[0] ?? null);
+      })
+      .finally(() => setLoading(false));
+  };
+
+  useState(() => { load(); });
+
+  const markSeen = async (id: number) => {
+    setMarking(id);
+    await fetch(`/api/coach/condition/${id}/seen`, { method: "PUT" });
+    setMarking(null);
+    load();
+  };
+
+  if (loading) return <div className="py-16 text-center text-af-dim text-sm">Loading condition history…</div>;
+
+  if (conditions.length === 0) {
+    return (
+      <div className="py-16 text-center">
+        <p className="text-af-muted text-sm">No condition reports submitted yet.</p>
+        <p className="text-af-dim text-xs mt-1">The athlete will appear here once they submit a pre-session check-in.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6">
+      {/* Sidebar: history list */}
+      <div className="flex flex-col gap-2">
+        <p className="text-[0.65rem] font-semibold uppercase tracking-widest text-af-dim mb-1">History</p>
+        {conditions.map((c) => {
+          const date = new Date(c.createdAt);
+          const isSelected = selected?.id === c.id;
+          const muscleCount = Object.keys(c.muscleData).length;
+          return (
+            <button
+              key={c.id}
+              onClick={() => setSelected(c)}
+              className={`text-left rounded-xl border px-4 py-3 transition-colors ${
+                isSelected
+                  ? "bg-af-surface border-af-accent/40"
+                  : "bg-af-surface border-af-border hover:border-af-border-strong"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-af-text">
+                  {date.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+                </span>
+                {!c.seenByCoach && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-af-accent shrink-0" />
+                )}
+              </div>
+              <p className="text-[0.65rem] text-af-dim mt-0.5">
+                {muscleCount} muscle{muscleCount !== 1 ? "s" : ""} flagged
+                {c.fatigueLevel ? ` · fatigue ${c.fatigueLevel}/5` : ""}
+              </p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Detail panel */}
+      {selected && (
+        <div className="bg-af-surface border border-af-border rounded-2xl p-6 flex flex-col gap-6">
+          {/* Header */}
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <p className="text-xs text-af-dim uppercase tracking-widest font-semibold">
+                {new Date(selected.createdAt).toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}
+              </p>
+              {selected.fatigueLevel && (
+                <p className={`text-sm font-bold mt-0.5 ${fatigueColors[selected.fatigueLevel]}`}>
+                  Fatigue: {selected.fatigueLevel}/5 — {fatigueLabels[selected.fatigueLevel]}
+                </p>
+              )}
+            </div>
+            {!selected.seenByCoach && (
+              <button
+                onClick={() => markSeen(selected.id)}
+                disabled={marking === selected.id}
+                className="text-xs font-bold uppercase tracking-widest bg-af-accent text-af-base px-4 py-2 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {marking === selected.id ? "Marking…" : "Mark as seen"}
+              </button>
+            )}
+            {selected.seenByCoach && (
+              <span className="text-xs text-af-accent font-semibold uppercase tracking-widest">✓ Seen</span>
+            )}
+          </div>
+
+          {/* Body map read-only */}
+          <BodyMap value={selected.muscleData} readOnly />
+
+          {/* Muscle chips */}
+          {Object.keys(selected.muscleData).length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(selected.muscleData).map(([id, state]) => (
+                <span key={id} className={`text-[0.65rem] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md border ${
+                  state === "sore" ? "text-amber-400 bg-amber-400/10 border-amber-400/20" : "text-rose-400 bg-rose-400/10 border-rose-400/20"
+                }`}>
+                  {id.replace(/-/g, " ")} — {state}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Notes */}
+          {selected.notes && (
+            <div className="bg-af-elevated border border-af-border rounded-xl px-4 py-3">
+              <p className="text-[0.65rem] uppercase tracking-widest text-af-dim font-semibold mb-1">Notes</p>
+              <p className="text-sm text-af-muted">{selected.notes}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

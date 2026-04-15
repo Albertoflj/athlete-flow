@@ -5,6 +5,7 @@ import { Spinner } from "@/components/ui/spinner";
 import AthleteCharts, { type ChartPoint } from "@/components/athletes/athlete-charts";
 import { DashboardHeader } from "./DashboardHeader";
 import LiveTrainingPanel from "@/components/sensors/LiveTrainingPanel";
+import ConditionCheckIn from "@/components/athletes/ConditionCheckIn";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -96,8 +97,9 @@ function StatCard({ label, value }: { label: string; value: string }) {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function AthleteView({ user }: AthleteViewProps) {
-  const [athlete, setAthlete] = useState<AthleteData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [athlete, setAthlete]           = useState<AthleteData | null>(null);
+  const [loading, setLoading]           = useState(true);
+  const [showCondition, setShowCondition] = useState(false);
 
   useEffect(() => {
     fetch("/api/athlete/me")
@@ -164,6 +166,26 @@ export default function AthleteView({ user }: AthleteViewProps) {
           <p className="text-af-dim text-sm">No athlete profile found.</p>
         ) : (
           <>
+            <section>
+              <div className="flex items-center justify-between mb-3">
+                <SectionHeading>Pre-session Check-in</SectionHeading>
+                <button
+                  onClick={() => setShowCondition((v) => !v)}
+                  className="text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  {showCondition ? "Hide" : "Report condition"}
+                </button>
+              </div>
+              {showCondition && (
+                <div className="bg-af-surface border border-af-border rounded-2xl p-6">
+                  <ConditionCheckIn
+                    athleteId={athlete.id}
+                    onSubmitted={() => setShowCondition(false)}
+                  />
+                </div>
+              )}
+            </section>
+
             <section>
               <SectionHeading>Live Training</SectionHeading>
               <LiveTrainingPanel athleteId={athlete.id} />
