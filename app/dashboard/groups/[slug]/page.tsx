@@ -3,9 +3,9 @@ import prisma from "@/lib/prisma";
 import { AgeCategory } from "@/generated/prisma/enums";
 import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
-import Link from "next/link";
-import { IconChevronRight, IconUsers, IconCalendar, IconActivity } from "@tabler/icons-react";
+import { IconUsers, IconCalendar, IconActivity } from "@tabler/icons-react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import AthleteRoster from "@/components/athletes/AthleteRoster";
 
 // ─── Design maps ──────────────────────────────────────────────────────────────
 
@@ -16,13 +16,6 @@ const categoryMeta: Record<string, { text: string; bg: string; border: string; b
   SENIOR: { text: "text-rose-400",    bg: "bg-rose-400/10",    border: "border-rose-400/20",    bar: "from-rose-400/50" },
 };
 
-const alertMeta: Record<string, { text: string; bg: string; border: string; dot: string; label: string }> = {
-  NORMAL:         { text: "text-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20", dot: "bg-emerald-400", label: "Normal" },
-  ACCUMULATION:   { text: "text-amber-400",   bg: "bg-amber-400/10",   border: "border-amber-400/20",   dot: "bg-amber-400",   label: "Accumulation" },
-  SYSTEMIC_ALERT: { text: "text-orange-400",  bg: "bg-orange-400/10",  border: "border-orange-400/20",  dot: "bg-orange-400",  label: "Systemic Alert" },
-  CRITICAL:       { text: "text-rose-400",    bg: "bg-rose-400/10",    border: "border-rose-400/20",    dot: "bg-rose-400",    label: "Critical" },
-};
-
 const sessionTypeMeta: Record<string, { text: string; bg: string }> = {
   TRAINING: { text: "text-blue-400",   bg: "bg-blue-400/10" },
   MATCH:    { text: "text-violet-400", bg: "bg-violet-400/10" },
@@ -30,11 +23,6 @@ const sessionTypeMeta: Record<string, { text: string; bg: string }> = {
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function getAge(dob: Date | null): string {
-  if (!dob) return "—";
-  return Math.floor((Date.now() - new Date(dob).getTime()) / (365.25 * 86_400_000)).toString();
-}
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(date));
@@ -156,48 +144,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-6">
 
           {/* ── Athlete roster ── */}
-          <section>
-            <h2 className="flex items-center gap-2 text-xs font-semibold text-af-dim uppercase tracking-widest mb-4">
-              <IconUsers size={13} /> Squad · {athletes.length} athletes
-            </h2>
-
-            {/* Roster grid — 2 columns on wide screens */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {athletes.map((a) => {
-                const latestData = a.sessionData[0];
-                const alertM = latestData?.alertLevel ? alertMeta[latestData.alertLevel] : null;
-                return (
-                  <Link key={a.id} href={`/dashboard/groups/${slug}/athletes/${a.id}`} className="block group/row">
-                    <div className="bg-af-surface border border-af-border rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 transition-colors hover:border-af-border-strong">
-                      {/* Avatar + name */}
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-display font-bold text-base shrink-0 ${meta ? `${meta.bg} ${meta.border} ${meta.text} border` : "bg-af-border text-af-muted"}`}>
-                          {(a.user.name ?? "?").charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-af-text truncate">{a.user.name}</p>
-                          <p className="text-xs text-af-dim">{getAge(a.user.dateOfBirth)} y/o</p>
-                        </div>
-                      </div>
-
-                      {/* Right: alert + chevron */}
-                      <div className="flex items-center gap-2 shrink-0">
-                        {alertM ? (
-                          <span className={`inline-flex items-center gap-1 text-[0.65rem] font-medium px-2 py-0.5 rounded-md border ${alertM.text} ${alertM.bg} ${alertM.border}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${alertM.dot}`} />
-                            {alertM.label}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-af-border-strong">—</span>
-                        )}
-                        <IconChevronRight size={15} className="text-af-border-strong transition-colors group-hover/row:text-af-accent" />
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
+          <AthleteRoster athletes={athletes} slug={slug} meta={meta} />
 
           {/* ── Sessions sidebar ── */}
           <section>
