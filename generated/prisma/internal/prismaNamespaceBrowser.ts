@@ -62,6 +62,7 @@ export const ModelName = {
   AthleteSessionData: 'AthleteSessionData',
   AthleteCondition: 'AthleteCondition',
   Notification: 'Notification',
+  NutritionRecommendation: 'NutritionRecommendation',
   AthleteMeasurement: 'AthleteMeasurement'
 } as const
 
@@ -258,6 +259,27 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NutritionRecommendationScalarFieldEnum = {
+  id: 'id',
+  athleteId: 'athleteId',
+  calories: 'calories',
+  protein: 'protein',
+  carbs: 'carbs',
+  fat: 'fat',
+  hydration: 'hydration',
+  focus: 'focus',
+  preMeal: 'preMeal',
+  postMeal: 'postMeal',
+  notes: 'notes',
+  basedOnLoad: 'basedOnLoad',
+  alertLevel: 'alertLevel',
+  generatedAt: 'generatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NutritionRecommendationScalarFieldEnum = (typeof NutritionRecommendationScalarFieldEnum)[keyof typeof NutritionRecommendationScalarFieldEnum]
 
 
 export const AthleteMeasurementScalarFieldEnum = {

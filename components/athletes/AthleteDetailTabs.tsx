@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { IconChevronRight, IconArrowLeft, IconArrowUp, IconArrowDown, IconMinus } from "@tabler/icons-react";
+import { IconChevronRight, IconArrowLeft, IconArrowUp, IconArrowDown, IconMinus, IconRefresh, IconSalad, IconDroplet, IconFlame, IconMeat } from "@tabler/icons-react";
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis,
   LineChart, Line, ResponsiveContainer, Tooltip,
@@ -493,6 +493,7 @@ export default function AthleteDetailTabs({
         <TabsTrigger value="sessions"    className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Sessions</TabsTrigger>
         <TabsTrigger value="condition"   className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Condition</TabsTrigger>
         <TabsTrigger value="season"      className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Season</TabsTrigger>
+        <TabsTrigger value="nutrition"   className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Nutrition</TabsTrigger>
         <TabsTrigger value="live"        className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5 inline-block" />
           Live
@@ -534,6 +535,10 @@ export default function AthleteDetailTabs({
 
       <TabsContent value="season">
         <SeasonTab sessionRows={sessionRows} athleteId={athleteId} />
+      </TabsContent>
+
+      <TabsContent value="nutrition">
+        <NutritionTab athleteId={athleteId} />
       </TabsContent>
 
       <TabsContent value="live">
@@ -858,6 +863,211 @@ function ConditionTab({ athleteId }: { athleteId: number }) {
             </div>
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Nutrition Tab ─────────────────────────────────────────────────────────────
+
+type NutritionRec = {
+  id: number;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  hydration: number;
+  focus: string;
+  preMeal: string;
+  postMeal: string;
+  notes: string;
+  basedOnLoad: number | null;
+  alertLevel: string | null;
+  generatedAt: string;
+};
+
+const focusMeta: Record<string, { label: string; color: string; bg: string; border: string; desc: string }> = {
+  RECOVERY:    { label: "Recovery",    color: "text-sky-400",     bg: "bg-sky-400/10",     border: "border-sky-400/20",     desc: "Focus on replenishing glycogen stores and reducing inflammation." },
+  PERFORMANCE: { label: "Performance", color: "text-violet-400",  bg: "bg-violet-400/10",  border: "border-violet-400/20",  desc: "Optimise energy availability for high-intensity output." },
+  MAINTENANCE: { label: "Maintenance", color: "text-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20", desc: "Sustain current body composition and energy balance." },
+  WEIGHT_LOSS: { label: "Body Comp",   color: "text-amber-400",   bg: "bg-amber-400/10",   border: "border-amber-400/20",   desc: "Reduce fat mass while preserving lean muscle." },
+};
+
+function MacroBar({ label, grams, total, color, icon }: {
+  label: string; grams: number; total: number; color: string; icon: React.ReactNode;
+}) {
+  const pct = total > 0 ? Math.round((grams / total) * 100) : 0;
+  const kcal = label === "Fat" ? grams * 9 : grams * 4;
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className={`${color}`}>{icon}</span>
+          <span className="text-xs font-semibold text-af-text">{label}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="font-display font-bold text-lg leading-none text-af-text">{grams}g</span>
+          <span className="text-xs text-af-dim">{kcal} kcal</span>
+        </div>
+      </div>
+      <div className="h-2 bg-af-elevated rounded-full overflow-hidden">
+        <div className={`h-full rounded-full ${color.replace("text-", "bg-")} transition-all`} style={{ width: `${pct}%` }} />
+      </div>
+      <p className="text-[0.65rem] text-af-dim">{pct}% of total macros</p>
+    </div>
+  );
+}
+
+function NutritionTab({ athleteId }: { athleteId: number }) {
+  const [rec, setRec] = useState<NutritionRec | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+
+  const load = () => {
+    setLoading(true);
+    fetch(`/api/athlete/nutrition?athleteId=${athleteId}`)
+      .then((r) => r.json())
+      .then((d) => setRec(d.recommendation ?? null))
+      .finally(() => setLoading(false));
+  };
+
+  useState(() => { load(); });
+
+  const generate = async () => {
+    setGenerating(true);
+    const res = await fetch("/api/athlete/nutrition", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ athleteId }),
+    });
+    const d = await res.json();
+    setRec(d.recommendation ?? null);
+    setGenerating(false);
+  };
+
+  const focusM = rec ? (focusMeta[rec.focus] ?? focusMeta.MAINTENANCE) : null;
+  const totalGrams = rec ? rec.protein + rec.carbs + rec.fat : 0;
+
+  if (loading) {
+    return (
+      <div className="py-16 flex items-center justify-center">
+        <div className="w-5 h-5 border-2 border-af-accent/30 border-t-af-accent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Header: focus badge + generate button + timestamp */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-af-dim uppercase tracking-widest">
+            <IconSalad size={13} /> Nutrition Plan
+          </div>
+          {focusM && (
+            <span className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg border ${focusM.color} ${focusM.bg} ${focusM.border}`}>
+              {focusM.label}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-3">
+          {rec && (
+            <span className="text-xs text-af-dim">
+              Generated {new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(rec.generatedAt))}
+            </span>
+          )}
+          <button
+            onClick={generate}
+            disabled={generating}
+            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest bg-af-accent text-af-base px-4 py-2 rounded-xl hover:bg-af-accent/90 transition-colors disabled:opacity-50"
+          >
+            <IconRefresh size={13} className={generating ? "animate-spin" : ""} />
+            {generating ? "Generating…" : rec ? "Regenerate" : "Generate Plan"}
+          </button>
+        </div>
+      </div>
+
+      {!rec ? (
+        /* Empty state */
+        <div className="bg-af-surface border border-af-border rounded-2xl px-8 py-16 flex flex-col items-center text-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-af-elevated border border-af-border flex items-center justify-center">
+            <IconSalad size={22} className="text-af-muted" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-af-text mb-1">No nutrition plan yet</p>
+            <p className="text-xs text-af-dim max-w-xs">Generate a personalised plan based on this athlete&apos;s recent training load, body composition, and alert status.</p>
+          </div>
+          <button
+            onClick={generate}
+            disabled={generating}
+            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest bg-af-accent text-af-base px-5 py-2.5 rounded-xl hover:bg-af-accent/90 transition-colors disabled:opacity-50 mt-2"
+          >
+            <IconRefresh size={13} className={generating ? "animate-spin" : ""} />
+            {generating ? "Generating…" : "Generate Plan"}
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Focus description */}
+          {focusM && (
+            <div className={`rounded-xl border px-4 py-3 text-sm ${focusM.color} ${focusM.bg} ${focusM.border}`}>
+              {focusM.desc}
+              {rec.basedOnLoad != null && (
+                <span className="ml-2 text-xs opacity-70">Avg load: {rec.basedOnLoad.toFixed(0)}</span>
+              )}
+            </div>
+          )}
+
+          {/* Top row: calories + hydration */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-af-surface border border-af-border rounded-2xl p-6 flex items-center gap-5">
+              <div className="w-12 h-12 rounded-xl bg-orange-400/10 border border-orange-400/20 flex items-center justify-center shrink-0">
+                <IconFlame size={22} className="text-orange-400" />
+              </div>
+              <div>
+                <p className="text-[0.65rem] text-af-dim uppercase tracking-widest mb-1">Daily Calories</p>
+                <p className="font-display font-bold text-3xl tracking-tight leading-none text-af-text">{rec.calories.toLocaleString()}</p>
+                <p className="text-xs text-af-dim mt-1">kcal / day</p>
+              </div>
+            </div>
+            <div className="bg-af-surface border border-af-border rounded-2xl p-6 flex items-center gap-5">
+              <div className="w-12 h-12 rounded-xl bg-sky-400/10 border border-sky-400/20 flex items-center justify-center shrink-0">
+                <IconDroplet size={22} className="text-sky-400" />
+              </div>
+              <div>
+                <p className="text-[0.65rem] text-af-dim uppercase tracking-widest mb-1">Hydration</p>
+                <p className="font-display font-bold text-3xl tracking-tight leading-none text-af-text">{rec.hydration.toFixed(1)}</p>
+                <p className="text-xs text-af-dim mt-1">litres / day</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Macros breakdown */}
+          <div className="bg-af-surface border border-af-border rounded-2xl p-6 space-y-5">
+            <p className="text-xs font-semibold text-af-dim uppercase tracking-widest">Macro Split</p>
+            <MacroBar label="Protein" grams={rec.protein} total={totalGrams} color="text-rose-400"    icon={<IconMeat size={14} />} />
+            <MacroBar label="Carbs"   grams={rec.carbs}   total={totalGrams} color="text-amber-400"   icon={<IconFlame size={14} />} />
+            <MacroBar label="Fat"     grams={rec.fat}     total={totalGrams} color="text-violet-400"  icon={<IconDroplet size={14} />} />
+          </div>
+
+          {/* Pre / post meal */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-af-surface border border-af-border rounded-2xl p-5 space-y-2">
+              <p className="text-[0.65rem] font-semibold text-af-dim uppercase tracking-widest">Pre-Training Meal</p>
+              <p className="text-sm text-af-muted leading-relaxed">{rec.preMeal}</p>
+            </div>
+            <div className="bg-af-surface border border-af-border rounded-2xl p-5 space-y-2">
+              <p className="text-[0.65rem] font-semibold text-af-dim uppercase tracking-widest">Post-Training Meal</p>
+              <p className="text-sm text-af-muted leading-relaxed">{rec.postMeal}</p>
+            </div>
+          </div>
+
+          {/* Notes */}
+          <div className="bg-af-surface border border-af-border rounded-2xl p-5 space-y-2">
+            <p className="text-[0.65rem] font-semibold text-af-dim uppercase tracking-widest">Coach Notes</p>
+            <p className="text-sm text-af-muted leading-relaxed">{rec.notes}</p>
+          </div>
+        </>
       )}
     </div>
   );

@@ -395,6 +395,7 @@ export const ModelName = {
   AthleteSessionData: 'AthleteSessionData',
   AthleteCondition: 'AthleteCondition',
   Notification: 'Notification',
+  NutritionRecommendation: 'NutritionRecommendation',
   AthleteMeasurement: 'AthleteMeasurement'
 } as const
 
@@ -411,7 +412,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "verification" | "session" | "user" | "coach" | "athlete" | "group" | "trainingSession" | "athleteSessionData" | "athleteCondition" | "notification" | "athleteMeasurement"
+    modelProps: "account" | "verification" | "session" | "user" | "coach" | "athlete" | "group" | "trainingSession" | "athleteSessionData" | "athleteCondition" | "notification" | "nutritionRecommendation" | "athleteMeasurement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1229,6 +1230,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NutritionRecommendation: {
+      payload: Prisma.$NutritionRecommendationPayload<ExtArgs>
+      fields: Prisma.NutritionRecommendationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NutritionRecommendationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NutritionRecommendationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>
+        }
+        findFirst: {
+          args: Prisma.NutritionRecommendationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NutritionRecommendationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>
+        }
+        findMany: {
+          args: Prisma.NutritionRecommendationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>[]
+        }
+        create: {
+          args: Prisma.NutritionRecommendationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>
+        }
+        createMany: {
+          args: Prisma.NutritionRecommendationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NutritionRecommendationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>[]
+        }
+        delete: {
+          args: Prisma.NutritionRecommendationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>
+        }
+        update: {
+          args: Prisma.NutritionRecommendationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>
+        }
+        deleteMany: {
+          args: Prisma.NutritionRecommendationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NutritionRecommendationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NutritionRecommendationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>[]
+        }
+        upsert: {
+          args: Prisma.NutritionRecommendationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NutritionRecommendationPayload>
+        }
+        aggregate: {
+          args: Prisma.NutritionRecommendationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNutritionRecommendation>
+        }
+        groupBy: {
+          args: Prisma.NutritionRecommendationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NutritionRecommendationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NutritionRecommendationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NutritionRecommendationCountAggregateOutputType> | number
+        }
+      }
+    }
     AthleteMeasurement: {
       payload: Prisma.$AthleteMeasurementPayload<ExtArgs>
       fields: Prisma.AthleteMeasurementFieldRefs
@@ -1519,6 +1594,27 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NutritionRecommendationScalarFieldEnum = {
+  id: 'id',
+  athleteId: 'athleteId',
+  calories: 'calories',
+  protein: 'protein',
+  carbs: 'carbs',
+  fat: 'fat',
+  hydration: 'hydration',
+  focus: 'focus',
+  preMeal: 'preMeal',
+  postMeal: 'postMeal',
+  notes: 'notes',
+  basedOnLoad: 'basedOnLoad',
+  alertLevel: 'alertLevel',
+  generatedAt: 'generatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NutritionRecommendationScalarFieldEnum = (typeof NutritionRecommendationScalarFieldEnum)[keyof typeof NutritionRecommendationScalarFieldEnum]
 
 
 export const AthleteMeasurementScalarFieldEnum = {
@@ -1852,6 +1948,7 @@ export type GlobalOmitConfig = {
   athleteSessionData?: Prisma.AthleteSessionDataOmit
   athleteCondition?: Prisma.AthleteConditionOmit
   notification?: Prisma.NotificationOmit
+  nutritionRecommendation?: Prisma.NutritionRecommendationOmit
   athleteMeasurement?: Prisma.AthleteMeasurementOmit
 }
 

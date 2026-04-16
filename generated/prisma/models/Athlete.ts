@@ -274,6 +274,7 @@ export type AthleteWhereInput = {
   measurements?: Prisma.AthleteMeasurementListRelationFilter
   sessionData?: Prisma.AthleteSessionDataListRelationFilter
   conditions?: Prisma.AthleteConditionListRelationFilter
+  nutritionRecs?: Prisma.NutritionRecommendationListRelationFilter
 }
 
 export type AthleteOrderByWithRelationInput = {
@@ -293,6 +294,7 @@ export type AthleteOrderByWithRelationInput = {
   measurements?: Prisma.AthleteMeasurementOrderByRelationAggregateInput
   sessionData?: Prisma.AthleteSessionDataOrderByRelationAggregateInput
   conditions?: Prisma.AthleteConditionOrderByRelationAggregateInput
+  nutritionRecs?: Prisma.NutritionRecommendationOrderByRelationAggregateInput
 }
 
 export type AthleteWhereUniqueInput = Prisma.AtLeast<{
@@ -315,6 +317,7 @@ export type AthleteWhereUniqueInput = Prisma.AtLeast<{
   measurements?: Prisma.AthleteMeasurementListRelationFilter
   sessionData?: Prisma.AthleteSessionDataListRelationFilter
   conditions?: Prisma.AthleteConditionListRelationFilter
+  nutritionRecs?: Prisma.NutritionRecommendationListRelationFilter
 }, "id" | "userId">
 
 export type AthleteOrderByWithAggregationInput = {
@@ -364,6 +367,7 @@ export type AthleteCreateInput = {
   measurements?: Prisma.AthleteMeasurementCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteUncheckedCreateInput = {
@@ -380,6 +384,7 @@ export type AthleteUncheckedCreateInput = {
   measurements?: Prisma.AthleteMeasurementUncheckedCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataUncheckedCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionUncheckedCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteUpdateInput = {
@@ -395,6 +400,7 @@ export type AthleteUpdateInput = {
   measurements?: Prisma.AthleteMeasurementUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateInput = {
@@ -411,6 +417,7 @@ export type AthleteUncheckedUpdateInput = {
   measurements?: Prisma.AthleteMeasurementUncheckedUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUncheckedUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUncheckedUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteCreateManyInput = {
@@ -677,6 +684,20 @@ export type AthleteUpdateOneRequiredWithoutConditionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AthleteUpdateToOneWithWhereWithoutConditionsInput, Prisma.AthleteUpdateWithoutConditionsInput>, Prisma.AthleteUncheckedUpdateWithoutConditionsInput>
 }
 
+export type AthleteCreateNestedOneWithoutNutritionRecsInput = {
+  create?: Prisma.XOR<Prisma.AthleteCreateWithoutNutritionRecsInput, Prisma.AthleteUncheckedCreateWithoutNutritionRecsInput>
+  connectOrCreate?: Prisma.AthleteCreateOrConnectWithoutNutritionRecsInput
+  connect?: Prisma.AthleteWhereUniqueInput
+}
+
+export type AthleteUpdateOneRequiredWithoutNutritionRecsNestedInput = {
+  create?: Prisma.XOR<Prisma.AthleteCreateWithoutNutritionRecsInput, Prisma.AthleteUncheckedCreateWithoutNutritionRecsInput>
+  connectOrCreate?: Prisma.AthleteCreateOrConnectWithoutNutritionRecsInput
+  upsert?: Prisma.AthleteUpsertWithoutNutritionRecsInput
+  connect?: Prisma.AthleteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AthleteUpdateToOneWithWhereWithoutNutritionRecsInput, Prisma.AthleteUpdateWithoutNutritionRecsInput>, Prisma.AthleteUncheckedUpdateWithoutNutritionRecsInput>
+}
+
 export type AthleteCreateNestedOneWithoutMeasurementsInput = {
   create?: Prisma.XOR<Prisma.AthleteCreateWithoutMeasurementsInput, Prisma.AthleteUncheckedCreateWithoutMeasurementsInput>
   connectOrCreate?: Prisma.AthleteCreateOrConnectWithoutMeasurementsInput
@@ -703,6 +724,7 @@ export type AthleteCreateWithoutUserInput = {
   measurements?: Prisma.AthleteMeasurementCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteUncheckedCreateWithoutUserInput = {
@@ -718,6 +740,7 @@ export type AthleteUncheckedCreateWithoutUserInput = {
   measurements?: Prisma.AthleteMeasurementUncheckedCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataUncheckedCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionUncheckedCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteCreateOrConnectWithoutUserInput = {
@@ -748,6 +771,7 @@ export type AthleteUpdateWithoutUserInput = {
   measurements?: Prisma.AthleteMeasurementUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateWithoutUserInput = {
@@ -763,6 +787,7 @@ export type AthleteUncheckedUpdateWithoutUserInput = {
   measurements?: Prisma.AthleteMeasurementUncheckedUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUncheckedUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUncheckedUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteCreateWithoutCoachInput = {
@@ -777,6 +802,7 @@ export type AthleteCreateWithoutCoachInput = {
   measurements?: Prisma.AthleteMeasurementCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteUncheckedCreateWithoutCoachInput = {
@@ -792,6 +818,7 @@ export type AthleteUncheckedCreateWithoutCoachInput = {
   measurements?: Prisma.AthleteMeasurementUncheckedCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataUncheckedCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionUncheckedCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteCreateOrConnectWithoutCoachInput = {
@@ -848,6 +875,7 @@ export type AthleteCreateWithoutGroupInput = {
   measurements?: Prisma.AthleteMeasurementCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteUncheckedCreateWithoutGroupInput = {
@@ -863,6 +891,7 @@ export type AthleteUncheckedCreateWithoutGroupInput = {
   measurements?: Prisma.AthleteMeasurementUncheckedCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataUncheckedCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionUncheckedCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteCreateOrConnectWithoutGroupInput = {
@@ -903,6 +932,7 @@ export type AthleteCreateWithoutSessionDataInput = {
   group?: Prisma.GroupCreateNestedOneWithoutAthletesInput
   measurements?: Prisma.AthleteMeasurementCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteUncheckedCreateWithoutSessionDataInput = {
@@ -918,6 +948,7 @@ export type AthleteUncheckedCreateWithoutSessionDataInput = {
   updatedAt?: Date | string
   measurements?: Prisma.AthleteMeasurementUncheckedCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionUncheckedCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteCreateOrConnectWithoutSessionDataInput = {
@@ -948,6 +979,7 @@ export type AthleteUpdateWithoutSessionDataInput = {
   group?: Prisma.GroupUpdateOneWithoutAthletesNestedInput
   measurements?: Prisma.AthleteMeasurementUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateWithoutSessionDataInput = {
@@ -963,6 +995,7 @@ export type AthleteUncheckedUpdateWithoutSessionDataInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   measurements?: Prisma.AthleteMeasurementUncheckedUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUncheckedUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteCreateWithoutConditionsInput = {
@@ -977,6 +1010,7 @@ export type AthleteCreateWithoutConditionsInput = {
   group?: Prisma.GroupCreateNestedOneWithoutAthletesInput
   measurements?: Prisma.AthleteMeasurementCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteUncheckedCreateWithoutConditionsInput = {
@@ -992,6 +1026,7 @@ export type AthleteUncheckedCreateWithoutConditionsInput = {
   updatedAt?: Date | string
   measurements?: Prisma.AthleteMeasurementUncheckedCreateNestedManyWithoutAthleteInput
   sessionData?: Prisma.AthleteSessionDataUncheckedCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteCreateOrConnectWithoutConditionsInput = {
@@ -1022,6 +1057,7 @@ export type AthleteUpdateWithoutConditionsInput = {
   group?: Prisma.GroupUpdateOneWithoutAthletesNestedInput
   measurements?: Prisma.AthleteMeasurementUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateWithoutConditionsInput = {
@@ -1037,6 +1073,85 @@ export type AthleteUncheckedUpdateWithoutConditionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   measurements?: Prisma.AthleteMeasurementUncheckedUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUncheckedUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedUpdateManyWithoutAthleteNestedInput
+}
+
+export type AthleteCreateWithoutNutritionRecsInput = {
+  ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
+  esp32Port?: string | null
+  polarDeviceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutAthleteProfileInput
+  coach?: Prisma.CoachCreateNestedOneWithoutAthletesInput
+  group?: Prisma.GroupCreateNestedOneWithoutAthletesInput
+  measurements?: Prisma.AthleteMeasurementCreateNestedManyWithoutAthleteInput
+  sessionData?: Prisma.AthleteSessionDataCreateNestedManyWithoutAthleteInput
+  conditions?: Prisma.AthleteConditionCreateNestedManyWithoutAthleteInput
+}
+
+export type AthleteUncheckedCreateWithoutNutritionRecsInput = {
+  id?: number
+  userId: string
+  coachId?: number | null
+  groupId?: number | null
+  ageCategory?: $Enums.AgeCategory | null
+  age?: number | null
+  esp32Port?: string | null
+  polarDeviceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  measurements?: Prisma.AthleteMeasurementUncheckedCreateNestedManyWithoutAthleteInput
+  sessionData?: Prisma.AthleteSessionDataUncheckedCreateNestedManyWithoutAthleteInput
+  conditions?: Prisma.AthleteConditionUncheckedCreateNestedManyWithoutAthleteInput
+}
+
+export type AthleteCreateOrConnectWithoutNutritionRecsInput = {
+  where: Prisma.AthleteWhereUniqueInput
+  create: Prisma.XOR<Prisma.AthleteCreateWithoutNutritionRecsInput, Prisma.AthleteUncheckedCreateWithoutNutritionRecsInput>
+}
+
+export type AthleteUpsertWithoutNutritionRecsInput = {
+  update: Prisma.XOR<Prisma.AthleteUpdateWithoutNutritionRecsInput, Prisma.AthleteUncheckedUpdateWithoutNutritionRecsInput>
+  create: Prisma.XOR<Prisma.AthleteCreateWithoutNutritionRecsInput, Prisma.AthleteUncheckedCreateWithoutNutritionRecsInput>
+  where?: Prisma.AthleteWhereInput
+}
+
+export type AthleteUpdateToOneWithWhereWithoutNutritionRecsInput = {
+  where?: Prisma.AthleteWhereInput
+  data: Prisma.XOR<Prisma.AthleteUpdateWithoutNutritionRecsInput, Prisma.AthleteUncheckedUpdateWithoutNutritionRecsInput>
+}
+
+export type AthleteUpdateWithoutNutritionRecsInput = {
+  ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutAthleteProfileNestedInput
+  coach?: Prisma.CoachUpdateOneWithoutAthletesNestedInput
+  group?: Prisma.GroupUpdateOneWithoutAthletesNestedInput
+  measurements?: Prisma.AthleteMeasurementUpdateManyWithoutAthleteNestedInput
+  sessionData?: Prisma.AthleteSessionDataUpdateManyWithoutAthleteNestedInput
+  conditions?: Prisma.AthleteConditionUpdateManyWithoutAthleteNestedInput
+}
+
+export type AthleteUncheckedUpdateWithoutNutritionRecsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  coachId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ageCategory?: Prisma.NullableEnumAgeCategoryFieldUpdateOperationsInput | $Enums.AgeCategory | null
+  age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  esp32Port?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  polarDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  measurements?: Prisma.AthleteMeasurementUncheckedUpdateManyWithoutAthleteNestedInput
+  sessionData?: Prisma.AthleteSessionDataUncheckedUpdateManyWithoutAthleteNestedInput
+  conditions?: Prisma.AthleteConditionUncheckedUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteCreateWithoutMeasurementsInput = {
@@ -1051,6 +1166,7 @@ export type AthleteCreateWithoutMeasurementsInput = {
   group?: Prisma.GroupCreateNestedOneWithoutAthletesInput
   sessionData?: Prisma.AthleteSessionDataCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteUncheckedCreateWithoutMeasurementsInput = {
@@ -1066,6 +1182,7 @@ export type AthleteUncheckedCreateWithoutMeasurementsInput = {
   updatedAt?: Date | string
   sessionData?: Prisma.AthleteSessionDataUncheckedCreateNestedManyWithoutAthleteInput
   conditions?: Prisma.AthleteConditionUncheckedCreateNestedManyWithoutAthleteInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedCreateNestedManyWithoutAthleteInput
 }
 
 export type AthleteCreateOrConnectWithoutMeasurementsInput = {
@@ -1096,6 +1213,7 @@ export type AthleteUpdateWithoutMeasurementsInput = {
   group?: Prisma.GroupUpdateOneWithoutAthletesNestedInput
   sessionData?: Prisma.AthleteSessionDataUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateWithoutMeasurementsInput = {
@@ -1111,6 +1229,7 @@ export type AthleteUncheckedUpdateWithoutMeasurementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessionData?: Prisma.AthleteSessionDataUncheckedUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUncheckedUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteCreateManyCoachInput = {
@@ -1137,6 +1256,7 @@ export type AthleteUpdateWithoutCoachInput = {
   measurements?: Prisma.AthleteMeasurementUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateWithoutCoachInput = {
@@ -1152,6 +1272,7 @@ export type AthleteUncheckedUpdateWithoutCoachInput = {
   measurements?: Prisma.AthleteMeasurementUncheckedUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUncheckedUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUncheckedUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateManyWithoutCoachInput = {
@@ -1190,6 +1311,7 @@ export type AthleteUpdateWithoutGroupInput = {
   measurements?: Prisma.AthleteMeasurementUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateWithoutGroupInput = {
@@ -1205,6 +1327,7 @@ export type AthleteUncheckedUpdateWithoutGroupInput = {
   measurements?: Prisma.AthleteMeasurementUncheckedUpdateManyWithoutAthleteNestedInput
   sessionData?: Prisma.AthleteSessionDataUncheckedUpdateManyWithoutAthleteNestedInput
   conditions?: Prisma.AthleteConditionUncheckedUpdateManyWithoutAthleteNestedInput
+  nutritionRecs?: Prisma.NutritionRecommendationUncheckedUpdateManyWithoutAthleteNestedInput
 }
 
 export type AthleteUncheckedUpdateManyWithoutGroupInput = {
@@ -1228,12 +1351,14 @@ export type AthleteCountOutputType = {
   measurements: number
   sessionData: number
   conditions: number
+  nutritionRecs: number
 }
 
 export type AthleteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   measurements?: boolean | AthleteCountOutputTypeCountMeasurementsArgs
   sessionData?: boolean | AthleteCountOutputTypeCountSessionDataArgs
   conditions?: boolean | AthleteCountOutputTypeCountConditionsArgs
+  nutritionRecs?: boolean | AthleteCountOutputTypeCountNutritionRecsArgs
 }
 
 /**
@@ -1267,6 +1392,13 @@ export type AthleteCountOutputTypeCountConditionsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.AthleteConditionWhereInput
 }
 
+/**
+ * AthleteCountOutputType without action
+ */
+export type AthleteCountOutputTypeCountNutritionRecsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NutritionRecommendationWhereInput
+}
+
 
 export type AthleteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1285,6 +1417,7 @@ export type AthleteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   measurements?: boolean | Prisma.Athlete$measurementsArgs<ExtArgs>
   sessionData?: boolean | Prisma.Athlete$sessionDataArgs<ExtArgs>
   conditions?: boolean | Prisma.Athlete$conditionsArgs<ExtArgs>
+  nutritionRecs?: boolean | Prisma.Athlete$nutritionRecsArgs<ExtArgs>
   _count?: boolean | Prisma.AthleteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["athlete"]>
 
@@ -1341,6 +1474,7 @@ export type AthleteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   measurements?: boolean | Prisma.Athlete$measurementsArgs<ExtArgs>
   sessionData?: boolean | Prisma.Athlete$sessionDataArgs<ExtArgs>
   conditions?: boolean | Prisma.Athlete$conditionsArgs<ExtArgs>
+  nutritionRecs?: boolean | Prisma.Athlete$nutritionRecsArgs<ExtArgs>
   _count?: boolean | Prisma.AthleteCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AthleteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1363,6 +1497,7 @@ export type $AthletePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     measurements: Prisma.$AthleteMeasurementPayload<ExtArgs>[]
     sessionData: Prisma.$AthleteSessionDataPayload<ExtArgs>[]
     conditions: Prisma.$AthleteConditionPayload<ExtArgs>[]
+    nutritionRecs: Prisma.$NutritionRecommendationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1775,6 +1910,7 @@ export interface Prisma__AthleteClient<T, Null = never, ExtArgs extends runtime.
   measurements<T extends Prisma.Athlete$measurementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Athlete$measurementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AthleteMeasurementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessionData<T extends Prisma.Athlete$sessionDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Athlete$sessionDataArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AthleteSessionDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conditions<T extends Prisma.Athlete$conditionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Athlete$conditionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AthleteConditionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  nutritionRecs<T extends Prisma.Athlete$nutritionRecsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Athlete$nutritionRecsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NutritionRecommendationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2317,6 +2453,30 @@ export type Athlete$conditionsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.AthleteConditionScalarFieldEnum | Prisma.AthleteConditionScalarFieldEnum[]
+}
+
+/**
+ * Athlete.nutritionRecs
+ */
+export type Athlete$nutritionRecsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NutritionRecommendation
+   */
+  select?: Prisma.NutritionRecommendationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NutritionRecommendation
+   */
+  omit?: Prisma.NutritionRecommendationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NutritionRecommendationInclude<ExtArgs> | null
+  where?: Prisma.NutritionRecommendationWhereInput
+  orderBy?: Prisma.NutritionRecommendationOrderByWithRelationInput | Prisma.NutritionRecommendationOrderByWithRelationInput[]
+  cursor?: Prisma.NutritionRecommendationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NutritionRecommendationScalarFieldEnum | Prisma.NutritionRecommendationScalarFieldEnum[]
 }
 
 /**

@@ -148,6 +148,7 @@ model Athlete {
   measurements        AthleteMeasurement[]
   sessionData         AthleteSessionData[]
   conditions          AthleteCondition[]
+  nutritionRecs       NutritionRecommendation[]
 
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
@@ -257,6 +258,29 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@map("notifications")
+}
+
+model NutritionRecommendation {
+  id          Int      @id @default(autoincrement())
+  athleteId   Int
+  athlete     Athlete  @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+
+  calories    Int
+  protein     Int
+  carbs       Int
+  fat         Int
+  hydration   Float
+  focus       String   // RECOVERY | PERFORMANCE | MAINTENANCE | WEIGHT_LOSS
+  preMeal     String
+  postMeal    String
+  notes       String
+  basedOnLoad Float?
+  alertLevel  String?
+
+  generatedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@map("nutrition_recommendations")
 }
 
 model AthleteMeasurement {
