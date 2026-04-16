@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { randomUUID } from "crypto";
 import { ageCategoryFromAge } from "@/lib/athlete-utils";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -16,10 +16,16 @@ export async function GET() {
     return NextResponse.json({ error: "Not a coach" }, { status: 403 });
   }
 
+  const groupIdParam = request.nextUrl.searchParams.get("groupId");
+  const groupId = groupIdParam ? Number(groupIdParam) : null;
+
   const athletes = await prisma.athlete.findMany({
-    where: { coachId: coach.id },
+    where: {
+      coachId: coach.id,
+      ...(groupId ? { groupId } : {}),
+    },
     include: { user: { select: { name: true, firstName: true, lastName: true } } },
-    orderBy: { id: "asc" },
+    orderBy: { user: { name: "asc" } },
   });
 
   return NextResponse.json({

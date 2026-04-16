@@ -8,7 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import {
   IconCalendar, IconClock, IconCloudRain, IconSnowflake,
   IconWind, IconSun, IconCloud, IconFlame, IconTemperature,
-  IconUsers, IconChevronRight, IconDeviceFloppy,
+  IconUsers, IconChevronRight, IconDeviceFloppy, IconDownload,
 } from "@tabler/icons-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -198,11 +198,16 @@ export default function SessionDetailPage() {
         {session && (
           <>
             {/* ── Hero card ── */}
-            <div className="bg-af-surface border border-af-border rounded-2xl overflow-hidden">
-              <div className="absolute-irrelevant" /> {/* spacer trick not needed here */}
+            <div className="relative bg-af-surface border border-af-border rounded-2xl overflow-hidden">
+              {/* Accent top stripe keyed to session type */}
+              <div className={`absolute top-0 left-0 right-0 h-0.5 ${
+                session.type === "MATCH" ? "bg-linear-to-r from-violet-400/80 to-transparent" :
+                session.type === "TEST"  ? "bg-linear-to-r from-cyan-400/80 to-transparent"   :
+                                           "bg-linear-to-r from-blue-400/80 to-transparent"
+              }`} />
               <div className="px-8 py-6">
                 {/* Breadcrumb */}
-                <div className="flex items-center gap-1.5 text-xs text-af-dim mb-4">
+                <div className="flex items-center gap-1.5 text-xs text-af-dim mb-5">
                   <Link href="/dashboard" className="hover:text-af-text transition-colors">Dashboard</Link>
                   <IconChevronRight size={12} />
                   {groupSlug && (
@@ -219,7 +224,7 @@ export default function SessionDetailPage() {
                 <div className="flex flex-wrap items-start justify-between gap-6">
                   {/* Left: type + date */}
                   <div>
-                    <div className="flex items-center gap-3 mb-2">
+                    <div className="flex items-center gap-3 mb-3">
                       {typeMeta && (
                         <span className={`font-display font-bold text-xs tracking-widest uppercase px-2.5 py-1 rounded-lg ${typeMeta.text} ${typeMeta.bg}`}>
                           {session.type}
@@ -229,48 +234,58 @@ export default function SessionDetailPage() {
                         {formatDate(session.date)}
                       </h1>
                     </div>
-                    <div className="flex flex-wrap items-center gap-4 text-sm text-af-muted mt-2">
-                      <span className="flex items-center gap-1.5">
-                        <IconClock size={14} />
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-af-muted">
+                      <span className="flex items-center gap-1.5 bg-af-elevated border border-af-border rounded-lg px-2.5 py-1">
+                        <IconClock size={13} />
                         {session.duration} min
                       </span>
-                      <span className="flex items-center gap-1.5">
-                        <IconUsers size={14} />
+                      <span className="flex items-center gap-1.5 bg-af-elevated border border-af-border rounded-lg px-2.5 py-1">
+                        <IconUsers size={13} />
                         {session.athleteData.length} athletes
                       </span>
                       {session.weatherCondition && (
-                        <span className="flex items-center gap-1.5">
+                        <span className="flex items-center gap-1.5 bg-af-elevated border border-af-border rounded-lg px-2.5 py-1">
                           <WeatherIcon condition={session.weatherCondition} />
                           {weatherLabel(session.weatherCondition)}
                         </span>
                       )}
                       {session.temperature != null && (
-                        <span className="flex items-center gap-1.5">
-                          <IconTemperature size={14} />
+                        <span className="flex items-center gap-1.5 bg-af-elevated border border-af-border rounded-lg px-2.5 py-1">
+                          <IconTemperature size={13} />
                           {session.temperature}°C
                         </span>
                       )}
                     </div>
                     {(session.context || session.notes) && (
-                      <p className="text-sm text-af-muted mt-3 max-w-xl">
+                      <p className="text-sm text-af-muted mt-3 max-w-xl leading-relaxed">
                         {session.context ?? session.notes}
                       </p>
                     )}
                   </div>
 
-                  {/* Right: aggregate stats */}
-                  <div className="flex items-center gap-8 divide-x divide-af-border">
-                    {[
-                      { label: "HR %",    value: fmt(session.avgHrPercent, "%", 0) },
-                      { label: "Distance", value: fmt(session.avgDistance,  " km", 1) },
-                      { label: "C.Load",  value: fmt(session.avgCardioLoad, "",  0) },
-                      { label: "M.Load",  value: fmt(session.avgMuscleLoad, "",  0) },
-                    ].map(({ label, value }, i) => (
-                      <div key={label} className={i > 0 ? "pl-8" : ""}>
-                        <div className="text-[0.65rem] text-af-dim uppercase tracking-widest mb-1">{label}</div>
-                        <div className="font-display font-bold text-2xl tracking-tight leading-none">{value}</div>
-                      </div>
-                    ))}
+                  {/* Right: aggregate stats + export */}
+                  <div className="flex flex-col items-end gap-5">
+                    <a
+                      href={`/api/coach/sessions/${session.id}/export`}
+                      download
+                      className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
+                    >
+                      <IconDownload size={13} />
+                      Export
+                    </a>
+                    <div className="flex items-center gap-0 divide-x divide-af-border">
+                      {[
+                        { label: "HR %",     value: fmt(session.avgHrPercent, "%", 0) },
+                        { label: "Distance", value: fmt(session.avgDistance,  " km", 1) },
+                        { label: "C.Load",   value: fmt(session.avgCardioLoad, "",  0) },
+                        { label: "M.Load",   value: fmt(session.avgMuscleLoad, "",  0) },
+                      ].map(({ label, value }, i) => (
+                        <div key={label} className={`${i > 0 ? "pl-8" : ""} ${i < 3 ? "pr-8" : ""}`}>
+                          <div className="text-[0.6rem] text-af-dim uppercase tracking-widest mb-1">{label}</div>
+                          <div className="font-display font-bold text-2xl tracking-tight leading-none">{value}</div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -278,57 +293,84 @@ export default function SessionDetailPage() {
 
             {/* ── Athletes table ── */}
             <section>
-              <h2 className="text-xs font-semibold text-af-dim uppercase tracking-widest mb-4 flex items-center gap-2">
-                <IconUsers size={13} /> Athletes
-              </h2>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xs font-semibold text-af-dim uppercase tracking-widest flex items-center gap-2">
+                  <IconUsers size={13} /> Athletes
+                  <span className="text-af-border font-normal">({sortedAthletes.length})</span>
+                </h2>
+                {/* Alert summary pills */}
+                <div className="flex items-center gap-2">
+                  {(["CRITICAL", "SYSTEMIC_ALERT", "ACCUMULATION"] as const).map((level) => {
+                    const count = sortedAthletes.filter((a) => a.alertLevel === level).length;
+                    if (!count) return null;
+                    const m = alertMeta[level];
+                    return (
+                      <span key={level} className={`inline-flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border ${m.text} ${m.bg} ${m.border}`}>
+                        <span className={`w-1 h-1 rounded-full ${m.dot}`} />
+                        {count} {m.label}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
 
               <div className="bg-af-surface border border-af-border rounded-2xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-af-border">
+                      <tr className="border-b border-af-border bg-af-elevated/50">
                         {["Athlete", "HR Avg", "HR Max", "Distance", "Sprints", "Max Speed", "Cardio Load", "Muscle Load", "VO2max", "Body Temp", "Alert"].map((h) => (
-                          <th key={h} className="px-4 py-3 text-left text-[0.65rem] font-semibold text-af-dim uppercase tracking-widest whitespace-nowrap">
+                          <th key={h} className="px-4 py-3 text-left text-[0.6rem] font-semibold text-af-dim uppercase tracking-widest whitespace-nowrap">
                             {h}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-af-border">
+                    <tbody className="divide-y divide-af-border/60">
                       {sortedAthletes.map((row) => {
                         const alert = row.alertLevel ? alertMeta[row.alertLevel] : null;
                         const slug = row.ageCategory ? categorySlug[row.ageCategory] : null;
+                        const isCritical = row.alertLevel === "CRITICAL";
                         return (
-                          <tr key={row.id} className="hover:bg-af-elevated transition-colors">
-                            <td className="px-4 py-3 font-medium whitespace-nowrap">
+                          <tr key={row.id} className={`hover:bg-af-elevated transition-colors ${isCritical ? "bg-rose-400/3" : ""}`}>
+                            <td className="px-4 py-3.5 font-medium whitespace-nowrap">
                               {slug ? (
                                 <Link
                                   href={`/dashboard/groups/${slug}/athletes/${row.athleteId}`}
-                                  className="text-af-text hover:text-af-accent transition-colors"
+                                  className="text-af-text hover:text-af-accent transition-colors flex items-center gap-1.5 group"
                                 >
                                   {row.athleteName ?? "—"}
+                                  <IconChevronRight size={11} className="text-af-dim opacity-0 group-hover:opacity-100 transition-opacity" />
                                 </Link>
                               ) : (
                                 <span>{row.athleteName ?? "—"}</span>
                               )}
                             </td>
-                            <td className="px-4 py-3 text-af-muted">{fmt(row.hrAvg, " bpm")}</td>
-                            <td className="px-4 py-3 text-af-muted">{fmt(row.hrMax, " bpm")}</td>
-                            <td className="px-4 py-3 text-af-muted">{fmt(row.distance, " km", 2)}</td>
-                            <td className="px-4 py-3 text-af-muted">{fmt(row.sprintCount)}</td>
-                            <td className="px-4 py-3 text-af-muted">{fmt(row.maxSpeed, " m/s", 1)}</td>
-                            <td className="px-4 py-3 text-af-muted">{fmt(row.cardioLoad)}</td>
-                            <td className="px-4 py-3 text-af-muted">{fmt(row.muscleLoad)}</td>
-                            <td className="px-4 py-3 text-af-muted">{fmt(row.vo2max, "", 1)}</td>
-                            <td className="px-4 py-3 text-amber-400">{row.avgBodyTemp != null ? `${row.avgBodyTemp.toFixed(1)} °C` : "—"}</td>
-                            <td className="px-4 py-3">
+                            <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.hrAvg, " bpm")}</td>
+                            <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.hrMax, " bpm")}</td>
+                            <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.distance, " km", 2)}</td>
+                            <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.sprintCount)}</td>
+                            <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.maxSpeed, " m/s", 1)}</td>
+                            <td className="px-4 py-3.5">
+                              {row.cardioLoad != null ? (
+                                <span className="font-medium text-emerald-400 tabular-nums">{row.cardioLoad.toFixed(0)}</span>
+                              ) : <span className="text-af-dim">—</span>}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              {row.muscleLoad != null ? (
+                                <span className="font-medium text-amber-400 tabular-nums">{row.muscleLoad.toFixed(0)}</span>
+                              ) : <span className="text-af-dim">—</span>}
+                            </td>
+                            <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.vo2max, "", 1)}</td>
+                            <td className="px-4 py-3.5 text-amber-300 tabular-nums">{row.avgBodyTemp != null ? `${row.avgBodyTemp.toFixed(1)} °C` : "—"}</td>
+                            <td className="px-4 py-3.5">
                               {alert ? (
                                 <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded border whitespace-nowrap ${alert.text} ${alert.bg} ${alert.border}`}>
                                   <span className={`w-1.5 h-1.5 rounded-full ${alert.dot}`} />
                                   {alert.label}
                                 </span>
                               ) : (
-                                <span className="text-af-dim">—</span>
+                                <span className="text-af-dim text-xs">—</span>
                               )}
                             </td>
                           </tr>
@@ -345,7 +387,8 @@ export default function SessionDetailPage() {
               <h2 className="text-xs font-semibold text-af-dim uppercase tracking-widest mb-4 flex items-center gap-2">
                 <IconCalendar size={13} /> Staff Conclusions
               </h2>
-              <div className="bg-af-surface border border-af-border rounded-2xl p-6">
+              <div className="bg-af-surface border border-af-border rounded-2xl p-6 space-y-1">
+                <p className="text-xs text-af-dim mb-4">Internal coaching notes — not visible to athletes.</p>
                 <ConclusionsEditor sessionId={session.id} initial={session.staffConclusions} />
               </div>
             </section>

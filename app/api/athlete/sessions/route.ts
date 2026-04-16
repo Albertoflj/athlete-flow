@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { headers } from 'next/headers';
 import { computeSessionMetrics } from '@/lib/session-utils';
+import { computeAlertLevel } from '@/lib/alert-computation';
 
 type Reading = { time: number; value: number };
 
@@ -57,8 +58,18 @@ export async function POST(request: NextRequest) {
         },
       },
     },
-    select: { id: true },
+    include: { athleteData: { select: { id: true } } },
   });
+
+  // Compute and store alert level based on load history
+  const alertLevel = await computeAlertLevel(athlete.id);
+  const sessionDataId = trainingSession.athleteData[0]?.id;
+  if (sessionDataId) {
+    await prisma.athleteSessionData.update({
+      where: { id: sessionDataId },
+      data: { alertLevel },
+    });
+  }
 
   return NextResponse.json({ sessionId: trainingSession.id });
 }

@@ -162,6 +162,32 @@
   --af-dim:           #374151;      /* 4.60:1 pe #F0F4FF ✅ */
 }
 
+/* ─── Body map interactive SVG ───────────────────────────────────────────── */
+.bodymap {
+  fill: var(--bm-base, #3a4155);
+  cursor: pointer;
+  transition: fill 0.15s ease, opacity 0.15s ease;
+}
+.bodymap:hover {
+  fill: var(--bm-hover, #6b7280);
+  opacity: 0.9;
+}
+:has(.bodymap:hover) .bodymap:not(:hover) {
+  opacity: 0.35;
+}
+.bodymap.sore {
+  fill: var(--bm-sore, #f59e0b);
+}
+.bodymap.injured {
+  fill: var(--bm-injured, #f87171);
+}
+.body-map__model {
+  fill: none;
+  stroke: #484a68;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

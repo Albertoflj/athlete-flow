@@ -4,9 +4,10 @@ import { AgeCategory } from "@/generated/prisma/enums";
 import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
-import { IconUsers, IconCalendar, IconActivity } from "@tabler/icons-react";
+import { IconUsers, IconCalendar, IconActivity, IconAlertTriangle } from "@tabler/icons-react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import AthleteRoster from "@/components/athletes/AthleteRoster";
+import NewSessionButton from "@/components/sessions/NewSessionButton";
 
 // ─── Design maps ──────────────────────────────────────────────────────────────
 
@@ -87,13 +88,19 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
   const meta = categoryMeta[ageCategory];
   const lastSession = sessions[0];
 
-  // Alert counts for summary
-  const alertCounts = athletes.reduce<Record<string, number>>((acc, a) => {
-    const level = a.sessionData[0]?.alertLevel;
-    if (level) acc[level] = (acc[level] ?? 0) + 1;
-    return acc;
-  }, {});
-  const criticalOrAlert = (alertCounts["CRITICAL"] ?? 0) + (alertCounts["SYSTEMIC_ALERT"] ?? 0);
+  // Alert heatmap buckets
+  const alertBuckets: Record<string, { name: string; color: string; dot: string; athletes: string[] }> = {
+    CRITICAL:       { name: "Critical",       color: "text-rose-400",    dot: "bg-rose-400",    athletes: [] },
+    SYSTEMIC_ALERT: { name: "Systemic Alert", color: "text-orange-400",  dot: "bg-orange-400",  athletes: [] },
+    ACCUMULATION:   { name: "Accumulation",   color: "text-amber-400",   dot: "bg-amber-400",   athletes: [] },
+    NORMAL:         { name: "Normal",         color: "text-emerald-400", dot: "bg-emerald-400", athletes: [] },
+  };
+  for (const a of athletes) {
+    const level = a.sessionData[0]?.alertLevel ?? "NORMAL";
+    const name = a.user.name ?? "—";
+    alertBuckets[level]?.athletes.push(name);
+  }
+  const criticalOrAlert = alertBuckets["CRITICAL"].athletes.length + alertBuckets["SYSTEMIC_ALERT"].athletes.length;
 
   return (
     <main className="min-h-screen bg-af-base font-body text-af-text">
@@ -125,7 +132,9 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
               </div>
             </div>
 
-            {/* Quick stats */}
+            {/* Quick stats + action */}
+            <div className="flex items-center gap-6">
+            <NewSessionButton groupId={group.id} />
             <div className="flex items-center gap-8 divide-x divide-af-border">
               {[
                 { icon: <IconUsers size={16} />, label: "Athletes", value: String(athletes.length) },
@@ -143,6 +152,51 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
                 </div>
               ))}
             </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Team Readiness Heatmap ── */}
+        <div className="bg-af-surface border border-af-border rounded-2xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-af-border flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-af-dim uppercase tracking-widest">
+              <IconAlertTriangle size={13} /> Team Readiness
+            </h2>
+            <span className="text-xs text-af-dim">{athletes.length} athletes</span>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-af-border">
+            {Object.entries(alertBuckets).map(([level, bucket]) => {
+              const pct = athletes.length > 0 ? Math.round((bucket.athletes.length / athletes.length) * 100) : 0;
+              return (
+                <div key={level} className="px-5 py-4 space-y-3">
+                  {/* Label + count */}
+                  <div className="flex items-center justify-between">
+                    <div className={`flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-widest ${bucket.color}`}>
+                      <span className={`w-2 h-2 rounded-full ${bucket.dot}`} />
+                      {bucket.name}
+                    </div>
+                    <span className="font-display font-bold text-xl leading-none text-af-text">{bucket.athletes.length}</span>
+                  </div>
+                  {/* Progress bar */}
+                  <div className="h-1 bg-af-elevated rounded-full overflow-hidden">
+                    <div className={`h-full rounded-full ${bucket.dot} transition-all`} style={{ width: `${pct}%` }} />
+                  </div>
+                  {/* Athlete names */}
+                  <div className="space-y-1 min-h-10">
+                    {bucket.athletes.length === 0 ? (
+                      <p className="text-[0.7rem] text-af-dim italic">None</p>
+                    ) : (
+                      bucket.athletes.slice(0, 5).map((name) => (
+                        <p key={name} className="text-xs text-af-muted truncate">{name}</p>
+                      ))
+                    )}
+                    {bucket.athletes.length > 5 && (
+                      <p className="text-[0.65rem] text-af-dim">+{bucket.athletes.length - 5} more</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

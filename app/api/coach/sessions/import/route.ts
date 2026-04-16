@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { headers } from "next/headers";
 import { parseYoyoExcel, type YoyoAthleteRow } from "@/lib/parse-yoyo-excel";
+import { computeAlertLevel } from "@/lib/alert-computation";
 
 async function resolveAthlete(
   row: YoyoAthleteRow,
@@ -153,8 +154,19 @@ export async function POST(request: NextRequest) {
           })),
         },
       },
-      select: { id: true },
+      include: { athleteData: { select: { id: true, athleteId: true } } },
     });
+
+    // Compute and store alert levels for all athletes in this session
+    await Promise.all(
+      trainingSession.athleteData.map(async (ad) => {
+        const alertLevel = await computeAlertLevel(ad.athleteId);
+        await prisma.athleteSessionData.update({
+          where: { id: ad.id },
+          data: { alertLevel },
+        });
+      }),
+    );
 
     imported.push(trainingSession.id);
   }

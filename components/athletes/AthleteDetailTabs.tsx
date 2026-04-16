@@ -492,6 +492,7 @@ export default function AthleteDetailTabs({
         <TabsTrigger value="composition" className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Body Composition</TabsTrigger>
         <TabsTrigger value="sessions"    className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Sessions</TabsTrigger>
         <TabsTrigger value="condition"   className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Condition</TabsTrigger>
+        <TabsTrigger value="season"      className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">Season</TabsTrigger>
         <TabsTrigger value="live"        className="text-xs font-semibold uppercase tracking-wide data-[state=active]:bg-af-surface data-[state=active]:text-af-text text-af-muted">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5 inline-block" />
           Live
@@ -531,10 +532,189 @@ export default function AthleteDetailTabs({
         <ConditionTab athleteId={athleteId} />
       </TabsContent>
 
+      <TabsContent value="season">
+        <SeasonTab sessionRows={sessionRows} athleteId={athleteId} />
+      </TabsContent>
+
       <TabsContent value="live">
         <LiveTrainingPanel athleteId={athleteId} />
       </TabsContent>
     </Tabs>
+  );
+}
+
+// ─── Season Tab ───────────────────────────────────────────────────────────────
+
+function getSeasonYear(date: Date): number {
+  // Season runs Aug 1 → Jul 31. A session in Jan 2026 belongs to season 2025 (2025/26).
+  const m = date.getMonth(); // 0=Jan
+  return m >= 7 ? date.getFullYear() : date.getFullYear() - 1;
+}
+
+function SeasonTab({ sessionRows, athleteId }: { sessionRows: SessionRow[]; athleteId: number }) {
+  const seasons = Array.from(
+    new Set(sessionRows.map((r) => getSeasonYear(new Date(r.session.date))))
+  ).sort((a, b) => b - a);
+
+  const [selectedSeason, setSelectedSeason] = useState<number>(seasons[0] ?? new Date().getFullYear());
+
+  const start = new Date(`${selectedSeason}-08-01`);
+  const end   = new Date(`${selectedSeason + 1}-07-31T23:59:59`);
+  const rows  = sessionRows.filter((r) => {
+    const d = new Date(r.session.date);
+    return d >= start && d <= end;
+  });
+
+  const typeCounts = rows.reduce<Record<string, number>>((acc, r) => {
+    acc[r.session.type] = (acc[r.session.type] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const alertCounts = rows.reduce<Record<string, number>>((acc, r) => {
+    const l = r.alertLevel ?? "NORMAL";
+    acc[l] = (acc[l] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const vals = (fn: (r: SessionRow) => number | null) =>
+    rows.map(fn).filter((v): v is number => v != null);
+
+  const mean = (arr: number[]) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+  const max  = (arr: number[]) => arr.length ? Math.max(...arr) : null;
+  const sum  = (arr: number[]) => arr.reduce((a, b) => a + b, 0);
+
+  const totalDist     = sum(vals((r) => r.distance));
+  const avgCardio     = mean(vals((r) => r.cardioLoad));
+  const avgHr         = mean(vals((r) => r.hrAvg));
+  const peakVo2       = max(vals((r) => r.vo2max));
+  const totalSprints  = sum(vals((r) => r.sprintCount));
+
+  const best  = rows.filter((r) => r.cardioLoad != null).sort((a, b) => (b.cardioLoad ?? 0) - (a.cardioLoad ?? 0))[0] ?? null;
+  const worst = rows.filter((r) => r.cardioLoad != null).sort((a, b) => (a.cardioLoad ?? 0) - (b.cardioLoad ?? 0))[0] ?? null;
+
+  const alertColors: Record<string, string> = {
+    CRITICAL: "bg-rose-400", SYSTEMIC_ALERT: "bg-orange-400",
+    ACCUMULATION: "bg-amber-400", NORMAL: "bg-emerald-400",
+  };
+
+  const typeColors: Record<string, string> = {
+    TRAINING: "bg-blue-400", MATCH: "bg-violet-400", TEST: "bg-cyan-400",
+  };
+
+  const exportUrl = `/api/coach/athletes/${athleteId}/export?season=${selectedSeason}`;
+
+  return (
+    <div className="space-y-6">
+      {/* Season selector + export */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-af-dim uppercase tracking-widest font-semibold">Season</span>
+          <select
+            className="bg-af-elevated border border-af-border rounded-xl px-3 py-1.5 text-sm text-af-text focus:outline-none focus:border-af-accent/50 transition-colors"
+            value={selectedSeason}
+            onChange={(e) => setSelectedSeason(Number(e.target.value))}
+          >
+            {seasons.map((y) => (
+              <option key={y} value={y}>{y}/{String(y + 1).slice(2)}</option>
+            ))}
+          </select>
+        </div>
+        <a
+          href={exportUrl}
+          download
+          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
+        >
+          Export Excel
+        </a>
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="text-af-dim text-sm">No sessions in this season.</p>
+      ) : (
+        <>
+          {/* Summary stat cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { label: "Sessions",    value: String(rows.length) },
+              { label: "Distance",    value: totalDist > 0 ? `${totalDist.toFixed(1)} km` : "—" },
+              { label: "Avg Load",    value: avgCardio != null ? avgCardio.toFixed(0) : "—" },
+              { label: "Avg HR",      value: avgHr != null ? `${avgHr.toFixed(0)} bpm` : "—" },
+              { label: "Peak VO2max", value: peakVo2 != null ? peakVo2.toFixed(1) : "—" },
+              { label: "Sprints",     value: totalSprints > 0 ? String(totalSprints) : "—" },
+            ].map(({ label, value }) => (
+              <div key={label} className="bg-af-elevated border border-af-border rounded-xl px-4 py-4">
+                <p className="text-[0.65rem] text-af-dim uppercase tracking-widest mb-1.5">{label}</p>
+                <p className="font-display font-bold text-xl tracking-tight leading-none text-af-text">{value}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Session type breakdown */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-af-surface border border-af-border rounded-2xl p-5">
+              <p className="text-xs text-af-dim uppercase tracking-widest font-semibold mb-3">Session Types</p>
+              <div className="space-y-2.5">
+                {Object.entries(typeCounts).map(([type, count]) => (
+                  <div key={type} className="flex items-center gap-3">
+                    <span className="text-xs text-af-muted w-20">{type}</span>
+                    <div className="flex-1 h-2 bg-af-base rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${typeColors[type] ?? "bg-af-border"}`}
+                        style={{ width: `${(count / rows.length) * 100}%` }}
+                      />
+                    </div>
+                    <span className="text-xs text-af-dim w-6 text-right">{count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Alert level distribution */}
+            <div className="bg-af-surface border border-af-border rounded-2xl p-5">
+              <p className="text-xs text-af-dim uppercase tracking-widest font-semibold mb-3">Alert Distribution</p>
+              <div className="space-y-2.5">
+                {(["NORMAL", "ACCUMULATION", "SYSTEMIC_ALERT", "CRITICAL"] as const).map((level) => {
+                  const count = alertCounts[level] ?? 0;
+                  return (
+                    <div key={level} className="flex items-center gap-3">
+                      <span className="text-xs text-af-muted w-28 truncate">{alertMeta[level]?.label ?? level}</span>
+                      <div className="flex-1 h-2 bg-af-base rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${alertColors[level]}`}
+                          style={{ width: rows.length > 0 ? `${(count / rows.length) * 100}%` : "0%" }}
+                        />
+                      </div>
+                      <span className="text-xs text-af-dim w-6 text-right">{count}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Best / worst sessions */}
+          {(best || worst) && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                { label: "Highest Load Session", row: best,  accent: "text-emerald-400" },
+                { label: "Lowest Load Session",  row: worst, accent: "text-rose-400" },
+              ].filter(({ row }) => row != null).map(({ label, row, accent }) => (
+                <div key={label} className="bg-af-surface border border-af-border rounded-2xl p-5">
+                  <p className="text-xs text-af-dim uppercase tracking-widest font-semibold mb-2">{label}</p>
+                  <p className="text-sm font-medium text-af-text">{formatDate(row!.session.date)}</p>
+                  <p className={`font-display font-bold text-2xl mt-1 ${accent}`}>
+                    {stat(row!.cardioLoad, " load")}
+                  </p>
+                  <p className="text-xs text-af-muted mt-1">
+                    {stat(row!.distance, " km", 1)} · {stat(row!.hrAvg, " bpm avg HR")}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
