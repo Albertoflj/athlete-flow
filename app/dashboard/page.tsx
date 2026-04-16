@@ -27,6 +27,19 @@ export default function DashboardPage() {
 
   const role = (session.user as any).role;
 
+  if (role === "ADMIN") {
+    router.push("/admin");
+    return <main className="flex items-center justify-center h-screen bg-neutral-950"><Spinner size="lg" className="text-white" /></main>;
+  }
+
+  if (role === "ATHLETE") {
+    const u = session.user as any;
+    if (!u.dateOfBirth || !u.gender) {
+      router.push("/profile-setup");
+      return <main className="flex items-center justify-center h-screen bg-neutral-950"><Spinner size="lg" className="text-white" /></main>;
+    }
+  }
+
   return role === "ATHLETE"
     ? <AthleteView user={session.user} />
     : <CoachView   user={session.user} />;

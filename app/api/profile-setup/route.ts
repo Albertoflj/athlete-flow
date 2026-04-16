@@ -16,7 +16,11 @@ export async function POST(request: Request) {
       );
     }
 
-    if (session.user.role !== "UNDETERMINED") {
+    const userRole = (session.user as any).role;
+    const isAdminCreatedAthlete = userRole === "ATHLETE";
+    const isUndetermined = userRole === "UNDETERMINED";
+
+    if (!isUndetermined && !isAdminCreatedAthlete) {
       return NextResponse.json(
         { error: "Profile already completed" },
         { status: 400 }
@@ -25,13 +29,15 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const {
-      role,
       phone,
       dateOfBirth,
       gender,
       height,
       weight,
     } = body;
+
+    // Admin-created athletes keep their ATHLETE role; UNDETERMINED users must pick
+    const role = isAdminCreatedAthlete ? "ATHLETE" : body.role;
 
     if (!role || (role !== "ATHLETE" && role !== "COACH")) {
       return NextResponse.json(

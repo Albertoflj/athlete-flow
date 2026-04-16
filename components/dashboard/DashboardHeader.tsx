@@ -3,7 +3,7 @@
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useSession, signOut } from "@/lib/auth-client";
-import { IconLogout, IconChevronRight, IconBell } from "@tabler/icons-react";
+import { IconLogout, IconChevronRight, IconBell, IconUsers, IconUserCheck, IconLayoutGrid, IconLayoutDashboard } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 
 // ─── Breadcrumb builder ───────────────────────────────────────────────────────
@@ -211,6 +211,34 @@ export function DashboardHeader({ athleteName }: DashboardHeaderProps = {}) {
           </>
         )}
 
+        {/* Admin nav */}
+        {user?.role === "ADMIN" && (
+          <nav className="flex items-center gap-1 ml-2">
+            {[
+              { href: "/admin",          label: "Overview", icon: IconLayoutDashboard },
+              { href: "/admin/coaches",  label: "Coaches",  icon: IconUserCheck },
+              { href: "/admin/athletes", label: "Athletes", icon: IconUsers },
+              { href: "/admin/groups",   label: "Groups",   icon: IconLayoutGrid },
+            ].map(({ href, label, icon: Icon }) => {
+              const active = pathname === href || (href !== "/admin" && pathname?.startsWith(href));
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    active
+                      ? "bg-af-accent/10 text-af-accent border border-af-accent/20"
+                      : "text-af-muted hover:text-af-text hover:bg-af-elevated border border-transparent"
+                  }`}
+                >
+                  <Icon size={13} />
+                  <span className="hidden sm:inline">{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+
         <div className="flex-1" />
 
         {/* Right side: bell + user + sign out */}
@@ -218,12 +246,15 @@ export function DashboardHeader({ athleteName }: DashboardHeaderProps = {}) {
           <NotificationBell />
 
           {user?.name && (
-            <div className="hidden sm:flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-af-accent/15 border border-af-accent/20 flex items-center justify-center font-display font-bold text-xs text-af-accent">
+            <Link
+              href="/dashboard/profile"
+              className="hidden sm:flex items-center gap-2.5 rounded-lg px-1.5 py-1 -mx-1.5 transition-colors hover:bg-af-elevated group/profile"
+            >
+              <div className="w-7 h-7 rounded-lg bg-af-accent/15 border border-af-accent/20 flex items-center justify-center font-display font-bold text-xs text-af-accent group-hover/profile:bg-af-accent/25 transition-colors">
                 {user.name.charAt(0).toUpperCase()}
               </div>
-              <span className="text-sm text-af-muted">{user.name}</span>
-            </div>
+              <span className="text-sm text-af-muted group-hover/profile:text-af-text transition-colors">{user.name}</span>
+            </Link>
           )}
           <button
             onClick={handleSignOut}

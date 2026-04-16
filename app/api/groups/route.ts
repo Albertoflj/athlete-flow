@@ -16,18 +16,49 @@ export async function GET() {
     return NextResponse.json({ groups: [] });
   }
 
-  const groups = await prisma.group.findMany({
-    where: { coachId: coach.id },
-    include: {
-      _count: { select: { athletes: true } },
-      sessions: {
-        orderBy: { date: "desc" },
-        take: 1,
-        select: { date: true, type: true },
+  const [groups, athletes] = await Promise.all([
+    prisma.group.findMany({
+      where: { coachId: coach.id },
+      include: {
+        _count: { select: { athletes: true } },
+        sessions: {
+          orderBy: { date: "desc" },
+          take: 1,
+          select: { date: true, type: true },
+        },
       },
-    },
-    orderBy: { ageCategory: "asc" },
-  });
+      orderBy: { ageCategory: "asc" },
+    }),
+    prisma.athlete.findMany({
+      where: { group: { coachId: coach.id } },
+      select: {
+        groupId: true,
+        sessionData: {
+          orderBy: { session: { date: "desc" } },
+          take: 1,
+          select: { alertLevel: true },
+        },
+      },
+    }),
+  ]);
 
-  return NextResponse.json({ groups });
+  // Build per-group alert counts from the most recent session data per athlete
+  const alertCountByGroup = new Map<number, { atRisk: number; critical: number }>();
+  for (const a of athletes) {
+    if (!a.groupId) continue;
+    const level = a.sessionData[0]?.alertLevel;
+    if (level === "CRITICAL" || level === "SYSTEMIC_ALERT") {
+      const current = alertCountByGroup.get(a.groupId) ?? { atRisk: 0, critical: 0 };
+      current.atRisk += 1;
+      if (level === "CRITICAL") current.critical += 1;
+      alertCountByGroup.set(a.groupId, current);
+    }
+  }
+
+  return NextResponse.json({
+    groups: groups.map((g) => ({
+      ...g,
+      alertCounts: alertCountByGroup.get(g.id) ?? { atRisk: 0, critical: 0 },
+    })),
+  });
 }

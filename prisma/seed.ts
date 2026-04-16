@@ -166,8 +166,47 @@ const SESSIONS = [
 
 // ─── Main ────────────────────────────────────────────────────────────────────
 
+const ADMIN_EMAIL    = "admin@athleteflow.com";
+const ADMIN_PASSWORD = "Admin123!";
+
 async function main() {
   console.log("🌱 Starting seed...\n");
+
+  // 0. Seed admin user
+  const adminUser = await prisma.user.upsert({
+    where:  { email: ADMIN_EMAIL },
+    create: {
+      email: ADMIN_EMAIL,
+      name: "Club Admin",
+      firstName: "Club",
+      lastName: "Admin",
+      role: "ADMIN",
+      emailVerified: true,
+    },
+    update: {},
+  });
+  const adminAccountExists = await prisma.account.findFirst({
+    where: { userId: adminUser.id, providerId: "credential" },
+  });
+  if (!adminAccountExists) {
+    await prisma.account.create({
+      data: {
+        id: crypto.randomUUID(),
+        accountId: adminUser.id,
+        providerId: "credential",
+        userId: adminUser.id,
+        password: await hashPassword(ADMIN_PASSWORD),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    });
+  }
+  await prisma.admin.upsert({
+    where:  { userId: adminUser.id },
+    create: { userId: adminUser.id, superAdmin: true },
+    update: {},
+  });
+  console.log(`✅ Admin: ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}\n`);
 
   // 1. Find the coach user (must have signed up already)
   const coachUser = await prisma.user.findUnique({ where: { email: COACH_EMAIL } });
@@ -264,11 +303,26 @@ async function main() {
         update: { groupId: group.id, coachId: coach.id },
       });
 
-      // Two measurements — one older, one recent with slight weight shift
+      // Two measurements — one older, one recent with slight body composition shift
+      function bodyComp(weight: number, height: number) {
+        const fatPct     = rand(9, 17, 1);
+        const fatMass    = parseFloat((weight * fatPct / 100).toFixed(2));
+        const fatFree    = parseFloat((weight - fatMass).toFixed(2));
+        const muscleMass = parseFloat((fatFree * rand(0.72, 0.78, 3)).toFixed(2));
+        const bmi        = parseFloat((weight / ((height / 100) ** 2)).toFixed(2));
+        const metAge     = randInt(12, 20);
+        return { fatPercent: fatPct, fatMass, fatFreeMass: fatFree, muscleMass, bmi, metabolicAge: metAge };
+      }
+
+      const w1   = a.weight;
+      const w2   = parseFloat((a.weight + rand(-1.5, 1.5)).toFixed(1));
+      const bc1  = bodyComp(w1, a.height);
+      const bc2  = bodyComp(w2, a.height);
+
       await prisma.athleteMeasurement.createMany({
         data: [
-          { athleteId: athlete.id, date: daysAgo(30), height: a.height, weight: a.weight },
-          { athleteId: athlete.id, date: daysAgo(5),  height: a.height, weight: parseFloat((a.weight + rand(-1.5, 1.5)).toFixed(1)) },
+          { athleteId: athlete.id, date: daysAgo(30), height: a.height, weight: w1, ...bc1 },
+          { athleteId: athlete.id, date: daysAgo(5),  height: a.height, weight: w2, ...bc2 },
         ],
       });
 

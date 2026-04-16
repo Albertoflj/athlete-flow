@@ -113,6 +113,7 @@ model User {
 
   athleteProfile    Athlete?          @relation("UserToAthlete")
   coachProfile      Coach?            @relation("UserToCoach")
+  adminProfile      Admin?            @relation("UserToAdmin")
   createdSessions   TrainingSession[]
   notifications     Notification[]
 }
@@ -260,27 +261,13 @@ model Notification {
   @@map("notifications")
 }
 
-model NutritionRecommendation {
-  id          Int      @id @default(autoincrement())
-  athleteId   Int
-  athlete     Athlete  @relation(fields: [athleteId], references: [id], onDelete: Cascade)
-
-  calories    Int
-  protein     Int
-  carbs       Int
-  fat         Int
-  hydration   Float
-  focus       String   // RECOVERY | PERFORMANCE | MAINTENANCE | WEIGHT_LOSS
-  preMeal     String
-  postMeal    String
-  notes       String
-  basedOnLoad Float?
-  alertLevel  String?
-
-  generatedAt DateTime @default(now())
-  createdAt   DateTime @default(now())
-
-  @@map("nutrition_recommendations")
+model Admin {
+  id         Int      @id @default(autoincrement())
+  userId     String   @unique
+  user       User     @relation("UserToAdmin", fields: [userId], references: [id])
+  superAdmin Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model AthleteMeasurement {
@@ -300,4 +287,25 @@ model AthleteMeasurement {
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+}
+
+model NutritionRecommendation {
+  id          Int      @id @default(autoincrement())
+  athleteId   Int
+  athlete     Athlete  @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  calories    Int
+  protein     Int
+  carbs       Int
+  fat         Int
+  hydration   Float
+  focus       String
+  preMeal     String
+  postMeal    String
+  notes       String
+  basedOnLoad Float?
+  alertLevel  String?
+  generatedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@map("nutrition_recommendations")
 }

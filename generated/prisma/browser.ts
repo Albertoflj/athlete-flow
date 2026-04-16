@@ -73,12 +73,17 @@ export type AthleteCondition = Prisma.AthleteConditionModel
  */
 export type Notification = Prisma.NotificationModel
 /**
- * Model NutritionRecommendation
+ * Model Admin
  * 
  */
-export type NutritionRecommendation = Prisma.NutritionRecommendationModel
+export type Admin = Prisma.AdminModel
 /**
  * Model AthleteMeasurement
  * 
  */
 export type AthleteMeasurement = Prisma.AthleteMeasurementModel
+/**
+ * Model NutritionRecommendation
+ * 
+ */
+export type NutritionRecommendation = Prisma.NutritionRecommendationModel

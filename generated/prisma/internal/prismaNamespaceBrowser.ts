@@ -62,8 +62,9 @@ export const ModelName = {
   AthleteSessionData: 'AthleteSessionData',
   AthleteCondition: 'AthleteCondition',
   Notification: 'Notification',
-  NutritionRecommendation: 'NutritionRecommendation',
-  AthleteMeasurement: 'AthleteMeasurement'
+  Admin: 'Admin',
+  AthleteMeasurement: 'AthleteMeasurement',
+  NutritionRecommendation: 'NutritionRecommendation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -261,25 +262,15 @@ export const NotificationScalarFieldEnum = {
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
-export const NutritionRecommendationScalarFieldEnum = {
+export const AdminScalarFieldEnum = {
   id: 'id',
-  athleteId: 'athleteId',
-  calories: 'calories',
-  protein: 'protein',
-  carbs: 'carbs',
-  fat: 'fat',
-  hydration: 'hydration',
-  focus: 'focus',
-  preMeal: 'preMeal',
-  postMeal: 'postMeal',
-  notes: 'notes',
-  basedOnLoad: 'basedOnLoad',
-  alertLevel: 'alertLevel',
-  generatedAt: 'generatedAt',
-  createdAt: 'createdAt'
+  userId: 'userId',
+  superAdmin: 'superAdmin',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
-export type NutritionRecommendationScalarFieldEnum = (typeof NutritionRecommendationScalarFieldEnum)[keyof typeof NutritionRecommendationScalarFieldEnum]
+export type AdminScalarFieldEnum = (typeof AdminScalarFieldEnum)[keyof typeof AdminScalarFieldEnum]
 
 
 export const AthleteMeasurementScalarFieldEnum = {
@@ -299,6 +290,27 @@ export const AthleteMeasurementScalarFieldEnum = {
 } as const
 
 export type AthleteMeasurementScalarFieldEnum = (typeof AthleteMeasurementScalarFieldEnum)[keyof typeof AthleteMeasurementScalarFieldEnum]
+
+
+export const NutritionRecommendationScalarFieldEnum = {
+  id: 'id',
+  athleteId: 'athleteId',
+  calories: 'calories',
+  protein: 'protein',
+  carbs: 'carbs',
+  fat: 'fat',
+  hydration: 'hydration',
+  focus: 'focus',
+  preMeal: 'preMeal',
+  postMeal: 'postMeal',
+  notes: 'notes',
+  basedOnLoad: 'basedOnLoad',
+  alertLevel: 'alertLevel',
+  generatedAt: 'generatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NutritionRecommendationScalarFieldEnum = (typeof NutritionRecommendationScalarFieldEnum)[keyof typeof NutritionRecommendationScalarFieldEnum]
 
 
 export const SortOrder = {

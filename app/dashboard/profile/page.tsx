@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { Spinner } from "@/components/ui/spinner";
-import { IconUser, IconRuler, IconDeviceFloppy, IconPlus } from "@tabler/icons-react";
+import { IconUser, IconRuler, IconDeviceFloppy, IconPlus, IconLock } from "@tabler/icons-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -195,6 +195,37 @@ export default function ProfilePage() {
     }
   }
 
+  // Password change state
+  const [curPw, setCurPw]     = useState("");
+  const [newPw, setNewPw]     = useState("");
+  const [confPw, setConfPw]   = useState("");
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwMsg, setPwMsg]     = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwMsg(null);
+    if (newPw !== confPw) { setPwMsg({ ok: false, text: "Passwords do not match." }); return; }
+    if (newPw.length < 8) { setPwMsg({ ok: false, text: "New password must be at least 8 characters." }); return; }
+    setPwSaving(true);
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword: curPw, newPassword: newPw }),
+      });
+      const d = await res.json();
+      if (res.ok) {
+        setPwMsg({ ok: true, text: "Password changed." });
+        setCurPw(""); setNewPw(""); setConfPw("");
+      } else {
+        setPwMsg({ ok: false, text: d.error ?? "Failed to change password." });
+      }
+    } finally {
+      setPwSaving(false);
+    }
+  }
+
   const latestMeasurement = athlete?.measurements?.[0] ?? null;
 
   return (
@@ -266,6 +297,40 @@ export default function ProfilePage() {
                   {saveMsg && (
                     <span className={`text-xs font-medium ${saveMsg.ok ? "text-emerald-400" : "text-rose-400"}`}>
                       {saveMsg.text}
+                    </span>
+                  )}
+                </div>
+              </form>
+            </section>
+
+            {/* ── Change password ── */}
+            <section className="bg-af-surface border border-af-border rounded-2xl p-6">
+              <SectionHeading icon={<IconLock size={13} />}>Change Password</SectionHeading>
+              <form onSubmit={handleChangePassword} className="space-y-4 max-w-sm">
+                <div>
+                  <label className={labelCls}>Current Password</label>
+                  <input className={inputCls} type="password" value={curPw} onChange={(e) => setCurPw(e.target.value)} required placeholder="••••••••" />
+                </div>
+                <div>
+                  <label className={labelCls}>New Password</label>
+                  <input className={inputCls} type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} required placeholder="Min. 8 characters" />
+                </div>
+                <div>
+                  <label className={labelCls}>Confirm New Password</label>
+                  <input className={inputCls} type="password" value={confPw} onChange={(e) => setConfPw(e.target.value)} required placeholder="Repeat new password" />
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={pwSaving}
+                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest bg-af-accent text-af-base px-5 py-2.5 rounded-xl hover:bg-af-accent/90 transition-colors disabled:opacity-50"
+                  >
+                    <IconLock size={14} />
+                    {pwSaving ? "Saving…" : "Update password"}
+                  </button>
+                  {pwMsg && (
+                    <span className={`text-xs font-medium ${pwMsg.ok ? "text-emerald-400" : "text-rose-400"}`}>
+                      {pwMsg.text}
                     </span>
                   )}
                 </div>

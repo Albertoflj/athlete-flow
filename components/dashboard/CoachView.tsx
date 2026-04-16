@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Spinner } from "@/components/ui/spinner";
-import { IconUpload, IconUsers, IconCalendar, IconChevronRight } from "@tabler/icons-react";
+import { IconUpload, IconUsers, IconCalendar, IconChevronRight, IconAlertTriangle } from "@tabler/icons-react";
 import { DashboardHeader } from "./DashboardHeader";
 import ImportSessionModal from "@/components/import/ImportSessionModal";
 
@@ -16,12 +16,27 @@ type Group = {
   sport: string;
   _count: { athletes: number };
   sessions: { date: string; type: string }[];
+  alertCounts: { atRisk: number; critical: number };
+};
+
+type ActivitySession = {
+  id: number;
+  date: string;
+  type: string;
+  athleteCount: number;
+  group: { id: number; name: string; ageCategory: string };
 };
 
 type SessionUser = { name: string | null; email: string };
 interface CoachViewProps { user: SessionUser; }
 
 // ─── Category config ──────────────────────────────────────────────────────────
+
+const sessionTypeMeta: Record<string, { text: string; bg: string; label: string }> = {
+  TRAINING: { text: "text-blue-400",   bg: "bg-blue-400/10",   label: "Training" },
+  MATCH:    { text: "text-violet-400", bg: "bg-violet-400/10", label: "Match"    },
+  TEST:     { text: "text-cyan-400",   bg: "bg-cyan-400/10",   label: "Test"     },
+};
 
 const categoryMeta: Record<string, { text: string; bg: string; border: string; bar: string; init: string }> = {
   U15:    { text: "text-sky-400",     bg: "bg-sky-400/10",     border: "border-sky-400/20",     bar: "from-sky-400/60",     init: "text-sky-400 bg-sky-400/10 border-sky-400/20" },
@@ -71,10 +86,18 @@ function GroupCard({ group, slug }: { group: Group; slug: string }) {
           {group.name}
         </h3>
 
-        {/* Athlete count */}
-        <div className="flex items-center gap-1.5 text-af-muted text-xs mb-auto">
-          <IconUsers size={12} />
-          <span>{group._count.athletes} {group._count.athletes === 1 ? "athlete" : "athletes"}</span>
+        {/* Athlete count + alert badge */}
+        <div className="flex items-center gap-3 mb-auto">
+          <div className="flex items-center gap-1.5 text-af-muted text-xs">
+            <IconUsers size={12} />
+            <span>{group._count.athletes} {group._count.athletes === 1 ? "athlete" : "athletes"}</span>
+          </div>
+          {group.alertCounts?.atRisk > 0 && (
+            <span className="inline-flex items-center gap-1 text-[0.6rem] font-semibold px-1.5 py-0.5 rounded-md bg-rose-500/10 border border-rose-500/20 text-rose-400">
+              <IconAlertTriangle size={9} />
+              {group.alertCounts.atRisk} at risk
+            </span>
+          )}
         </div>
 
         {/* Footer */}
@@ -97,17 +120,26 @@ function GroupCard({ group, slug }: { group: Group; slug: string }) {
 
 export default function CoachView({ user }: CoachViewProps) {
   const [groups, setGroups] = useState<Group[]>([]);
+  const [activity, setActivity] = useState<ActivitySession[]>([]);
   const [loading, setLoading] = useState(true);
   const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/groups")
-      .then((r) => r.json())
-      .then((d) => setGroups(d.groups ?? []))
+    Promise.all([
+      fetch("/api/groups").then((r) => r.json()),
+      fetch("/api/coach/activity").then((r) => r.json()),
+    ])
+      .then(([groupData, activityData]) => {
+        setGroups(groupData.groups ?? []);
+        setActivity(activityData.sessions ?? []);
+      })
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
   const totalAthletes = groups.reduce((sum, g) => sum + g._count.athletes, 0);
+  const totalAtRisk   = groups.reduce((sum, g) => sum + (g.alertCounts?.atRisk ?? 0), 0);
+  const totalCritical = groups.reduce((sum, g) => sum + (g.alertCounts?.critical ?? 0), 0);
 
   return (
     <main className="min-h-screen bg-af-base font-body">
@@ -135,9 +167,10 @@ export default function CoachView({ user }: CoachViewProps) {
 
         {/* Summary bar */}
         {!loading && groups.length > 0 && (
-          <div className="flex items-center gap-6 mb-8 pb-6 border-b border-af-border">
+          <div className="flex flex-wrap items-center gap-6 mb-8 pb-6 border-b border-af-border">
+            {/* Base stats */}
             {[
-              { label: "Groups", value: String(groups.length) },
+              { label: "Groups",   value: String(groups.length) },
               { label: "Athletes", value: String(totalAthletes) },
               {
                 label: "Last Activity",
@@ -154,10 +187,45 @@ export default function CoachView({ user }: CoachViewProps) {
                 <div className="text-[0.65rem] text-af-dim uppercase tracking-widest mt-1">{label}</div>
               </div>
             ))}
+
+            <div className="w-px h-8 bg-af-border" />
+
+            {/* Athletes at Risk */}
+            <div className="flex items-center gap-2">
+              {totalAtRisk > 0 && (
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-400" />
+                </span>
+              )}
+              <div>
+                <div className={`font-display font-bold text-2xl tracking-tight leading-none ${totalAtRisk > 0 ? "text-orange-400" : "text-af-text"}`}>
+                  {totalAtRisk}
+                </div>
+                <div className="text-[0.65rem] text-af-dim uppercase tracking-widest mt-1">At Risk</div>
+              </div>
+            </div>
+
+            {/* Critical alerts */}
+            <div className="flex items-center gap-2">
+              {totalCritical > 0 && (
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
+                </span>
+              )}
+              <div>
+                <div className={`font-display font-bold text-2xl tracking-tight leading-none ${totalCritical > 0 ? "text-rose-400" : "text-af-text"}`}>
+                  {totalCritical}
+                </div>
+                <div className="text-[0.65rem] text-af-dim uppercase tracking-widest mt-1">Critical</div>
+              </div>
+            </div>
           </div>
         )}
 
         <ImportSessionModal open={importOpen} onClose={() => setImportOpen(false)} />
+
 
         {/* Content */}
         {loading ? (
@@ -167,15 +235,58 @@ export default function CoachView({ user }: CoachViewProps) {
         ) : groups.length === 0 ? (
           <p className="text-af-dim text-sm">No groups yet.</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {groups.map((group) => (
-              <GroupCard
-                key={group.id}
-                group={group}
-                slug={group.ageCategory.toLowerCase()}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {groups.map((group) => (
+                <GroupCard
+                  key={group.id}
+                  group={group}
+                  slug={group.ageCategory.toLowerCase()}
+                />
+              ))}
+            </div>
+
+            {/* Recent Activity Feed */}
+            {activity.length > 0 && (
+              <div className="mt-10">
+                <h2 className="text-xs font-semibold text-af-dim uppercase tracking-widest mb-4 flex items-center gap-2">
+                  <IconCalendar size={13} /> Recent Activity
+                </h2>
+                <div className="bg-af-surface border border-af-border rounded-2xl divide-y divide-af-border overflow-hidden">
+                  {activity.map((s) => {
+                    const typeMeta = sessionTypeMeta[s.type] ?? { text: "text-af-muted", bg: "bg-af-elevated", label: s.type };
+                    const catMeta = categoryMeta[s.group.ageCategory];
+                    return (
+                      <a key={s.id} href={`/dashboard/sessions/${s.id}`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-af-elevated transition-colors group/row">
+                        {/* Group name + category */}
+                        <div className="flex items-center gap-2 w-40 shrink-0 min-w-0">
+                          {catMeta && (
+                            <span className={`text-[0.55rem] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border ${catMeta.text} ${catMeta.bg} ${catMeta.border} shrink-0`}>
+                              {s.group.ageCategory === "SENIOR" ? "SEN" : s.group.ageCategory}
+                            </span>
+                          )}
+                          <span className="text-sm font-medium text-af-text truncate">{s.group.name}</span>
+                        </div>
+                        {/* Session type */}
+                        <span className={`text-[0.65rem] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md shrink-0 ${typeMeta.text} ${typeMeta.bg}`}>
+                          {typeMeta.label}
+                        </span>
+                        {/* Date */}
+                        <span className="text-xs text-af-dim">{timeAgo(s.date)}</span>
+                        <div className="flex-1" />
+                        {/* Athlete count */}
+                        <div className="flex items-center gap-1.5 text-af-muted text-xs shrink-0">
+                          <IconUsers size={12} />
+                          <span>{s.athleteCount}</span>
+                        </div>
+                        <IconChevronRight size={13} className="text-af-border group-hover/row:text-af-accent transition-colors shrink-0" />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </main>
