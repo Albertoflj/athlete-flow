@@ -20,6 +20,10 @@ function buildCrumbs(pathname: string): Crumb[] {
     if (parts[3] === "athletes" && parts[4]) {
       crumbs.push({ label: "Athlete" });
     }
+  } else if (parts[1] === "sessions" && parts[2]) {
+    crumbs.push({ label: `Session #${parts[2]}` });
+  } else if (parts[1] === "profile") {
+    crumbs.push({ label: "Profile" });
   }
   return crumbs;
 }

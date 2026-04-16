@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Spinner } from "@/components/ui/spinner";
 import AthleteCharts, { type ChartPoint } from "@/components/athletes/athlete-charts";
 import { DashboardHeader } from "./DashboardHeader";
@@ -11,6 +12,7 @@ import ConditionCheckIn from "@/components/athletes/ConditionCheckIn";
 
 type SessionData = {
   id: number;
+  sessionId: number;
   alertLevel: string | null;
   hrAvg: number | null;
   hrMax: number | null;
@@ -139,6 +141,12 @@ export default function AthleteView({ user }: AthleteViewProps) {
           <h1 className="font-display font-bold text-3xl tracking-tight text-af-text leading-none">
             {user.name ?? user.email}
           </h1>
+          <Link
+            href="/dashboard/profile"
+            className="text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-3 py-1.5 rounded-lg transition-colors"
+          >
+            Edit profile
+          </Link>
           {athlete?.ageCategory && categoryMeta[athlete.ageCategory] && (() => {
             const m = categoryMeta[athlete.ageCategory!]!;
             return (
@@ -220,7 +228,7 @@ export default function AthleteView({ user }: AthleteViewProps) {
                     const typeMeta = sessionTypeMeta[sd.session.type];
                     const alert = sd.alertLevel ? alertMeta[sd.alertLevel] : null;
                     return (
-                      <div key={sd.id} className="bg-af-surface border border-af-border rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+                      <Link key={sd.id} href={`/dashboard/sessions/${sd.sessionId}`} className="flex items-center justify-between gap-4 bg-af-surface border border-af-border rounded-xl px-4 py-3 hover:border-af-accent/30 transition-colors">
                         <div className="flex items-center gap-3 min-w-0">
                           {typeMeta && (
                             <span className={`font-display font-bold text-[0.6rem] tracking-widest uppercase px-2 py-0.5 rounded shrink-0 ${typeMeta.text} ${typeMeta.bg}`}>
@@ -240,7 +248,7 @@ export default function AthleteView({ user }: AthleteViewProps) {
                             </span>
                           )}
                         </div>
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>

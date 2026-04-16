@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import {
   IconUpload, IconFileSpreadsheet, IconX, IconCheck,
   IconAlertTriangle, IconFileTypePdf, IconExternalLink, IconPlus,
@@ -312,6 +313,20 @@ export default function ImportSessionModal({ open, onClose }: ImportSessionModal
                   {excelResult.newAthletes  > 0 && <p className="text-sky-400 text-xs mt-0.5">{excelResult.newAthletes} new athlete{excelResult.newAthletes !== 1 ? "s" : ""} created</p>}
                   {excelResult.skippedRows  > 0 && <p className="text-af-muted text-xs mt-0.5">{excelResult.skippedRows} row{excelResult.skippedRows !== 1 ? "s" : ""} skipped</p>}
                 </div>
+              </div>
+            )}
+            {excelResult && excelResult.sessionIds.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {excelResult.sessionIds.map((sid) => (
+                  <Link
+                    key={sid}
+                    href={`/dashboard/sessions/${sid}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    <IconExternalLink size={12} />
+                    View session #{sid}
+                  </Link>
+                ))}
               </div>
             )}
             {excelResult && excelResult.skipped.length > 0 && (

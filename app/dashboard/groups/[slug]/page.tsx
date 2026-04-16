@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { AgeCategory } from "@/generated/prisma/enums";
 import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
+import Link from "next/link";
 import { IconUsers, IconCalendar, IconActivity } from "@tabler/icons-react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import AthleteRoster from "@/components/athletes/AthleteRoster";
@@ -164,7 +165,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
                 {sessions.map((s) => {
                   const typeMeta = sessionTypeMeta[s.type];
                   return (
-                    <div key={s.id} className="bg-af-surface border border-af-border rounded-xl px-4 py-3.5">
+                    <Link key={s.id} href={`/dashboard/sessions/${s.id}`} className="block bg-af-surface border border-af-border rounded-xl px-4 py-3.5 hover:border-af-accent/30 transition-colors">
                       {/* Top row */}
                       <div className="flex items-center justify-between mb-2.5">
                         <div className="flex items-center gap-2">
@@ -190,7 +191,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
                         )}
                         <span className="text-xs text-af-dim ml-auto">{s._count.athleteData} athletes</span>
                       </div>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
