@@ -57,7 +57,8 @@ describe('GET /api/coach/athletes', () => {
       { id: 2, user: { name: 'Maria', firstName: null, lastName: null } },
     ]);
 
-    const res = await GET();
+    const req = makeRequest('http://localhost/api/coach/athletes');
+    const res = await GET(req);
     expect(res.status).toBe(200);
     const { athletes } = await res.json();
     expect(athletes[0].name).toBe('Ion Pop');

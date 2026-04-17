@@ -4,6 +4,10 @@ vi.mock('@/lib/prisma', () => ({
   default: {
     athlete: { findFirst: vi.fn() },
     trainingSession: { create: vi.fn() },
+    athleteSessionData: {
+      findMany: vi.fn().mockResolvedValue([]),
+      update: vi.fn().mockResolvedValue({}),
+    },
   },
 }));
 
@@ -66,7 +70,7 @@ describe('POST /api/athlete/sessions', () => {
   it('creates session and returns sessionId', async () => {
     mockAuth.api.getSession.mockResolvedValue({ user: { id: 'user-1' } });
     mockPrisma.athlete.findFirst.mockResolvedValue({ id: 1, groupId: 5 });
-    mockPrisma.trainingSession.create.mockResolvedValue({ id: 42 });
+    mockPrisma.trainingSession.create.mockResolvedValue({ id: 42, athleteData: [{ id: 1 }] });
 
     const res = await POST(makeRequest(baseBody));
     expect(res.status).toBe(200);
@@ -76,7 +80,7 @@ describe('POST /api/athlete/sessions', () => {
   it('creates session with correct computed metrics', async () => {
     mockAuth.api.getSession.mockResolvedValue({ user: { id: 'user-1' } });
     mockPrisma.athlete.findFirst.mockResolvedValue({ id: 1, groupId: 5 });
-    mockPrisma.trainingSession.create.mockResolvedValue({ id: 1 });
+    mockPrisma.trainingSession.create.mockResolvedValue({ id: 1, athleteData: [{ id: 10 }] });
 
     await POST(makeRequest(baseBody));
 
@@ -101,7 +105,7 @@ describe('POST /api/athlete/sessions', () => {
   it('handles empty HR readings gracefully (null hrAvg, null hrMax)', async () => {
     mockAuth.api.getSession.mockResolvedValue({ user: { id: 'user-1' } });
     mockPrisma.athlete.findFirst.mockResolvedValue({ id: 1, groupId: 5 });
-    mockPrisma.trainingSession.create.mockResolvedValue({ id: 2 });
+    mockPrisma.trainingSession.create.mockResolvedValue({ id: 2, athleteData: [{ id: 20 }] });
 
     await POST(makeRequest({ ...baseBody, hrReadings: [] }));
 
@@ -119,7 +123,7 @@ describe('POST /api/athlete/sessions', () => {
   it('verifies caller is the athlete or coach via findFirst OR clause', async () => {
     mockAuth.api.getSession.mockResolvedValue({ user: { id: 'coach-99' } });
     mockPrisma.athlete.findFirst.mockResolvedValue({ id: 1, groupId: 5 });
-    mockPrisma.trainingSession.create.mockResolvedValue({ id: 3 });
+    mockPrisma.trainingSession.create.mockResolvedValue({ id: 3, athleteData: [{ id: 30 }] });
 
     await POST(makeRequest(baseBody));
 

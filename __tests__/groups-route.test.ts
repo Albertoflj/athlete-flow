@@ -4,6 +4,7 @@ vi.mock('@/lib/prisma', () => ({
   default: {
     coach: { findUnique: vi.fn() },
     group: { findMany: vi.fn() },
+    athlete: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
 
