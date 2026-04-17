@@ -641,7 +641,7 @@ function SeasonTab({ sessionRows, athleteId }: { sessionRows: SessionRow[]; athl
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
               { label: "Sessions",    value: String(rows.length) },
-              { label: "Distance",    value: totalDist > 0 ? `${totalDist.toFixed(1)} km` : "—" },
+              { label: "Distance",    value: totalDist > 0 ? `${(totalDist / 1000).toFixed(1)} km` : "—" },
               { label: "Avg Load",    value: avgCardio != null ? avgCardio.toFixed(0) : "—" },
               { label: "Avg HR",      value: avgHr != null ? `${avgHr.toFixed(0)} bpm` : "—" },
               { label: "Peak VO2max", value: peakVo2 != null ? peakVo2.toFixed(1) : "—" },
@@ -711,7 +711,7 @@ function SeasonTab({ sessionRows, athleteId }: { sessionRows: SessionRow[]; athl
                     {stat(row!.cardioLoad, " load")}
                   </p>
                   <p className="text-xs text-af-muted mt-1">
-                    {stat(row!.distance, " km", 1)} · {stat(row!.hrAvg, " bpm avg HR")}
+                    {stat(row!.distance != null ? row!.distance / 1000 : null, " km", 1)} · {stat(row!.hrAvg, " bpm avg HR")}
                   </p>
                 </div>
               ))}

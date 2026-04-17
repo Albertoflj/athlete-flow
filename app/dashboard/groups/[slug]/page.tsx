@@ -238,7 +238,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
                           <span className="text-xs text-af-muted">HR {s.avgHrPercent.toFixed(0)}%</span>
                         )}
                         {s.avgDistance   != null && (
-                          <span className="text-xs text-af-muted">{s.avgDistance.toFixed(1)} km</span>
+                          <span className="text-xs text-af-muted">{(s.avgDistance / 1000).toFixed(1)} km</span>
                         )}
                         {s.avgCardioLoad != null && (
                           <span className="text-xs text-af-muted">Load {s.avgCardioLoad.toFixed(0)}</span>

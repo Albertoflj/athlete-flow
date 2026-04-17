@@ -204,7 +204,7 @@ export default function AthleteView({ user }: AthleteViewProps) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <StatCard label="HR Avg"   value={fmt(latest?.hrAvg,       " bpm")} />
                 <StatCard label="HR Max"   value={fmt(latest?.hrMax,       " bpm")} />
-                <StatCard label="Distance" value={fmt(latest?.distance,    " km", 1)} />
+                <StatCard label="Distance" value={fmt(latest?.distance != null ? latest.distance / 1000 : null, " km", 1)} />
                 <StatCard label="Load"     value={fmt(latest?.cardioLoad,  "",    0)} />
                 <StatCard label="VO2max"   value={fmt(latest?.vo2max,      "",    1)} />
                 <StatCard label="Height"   value={fmt(measurement?.height, " cm")} />

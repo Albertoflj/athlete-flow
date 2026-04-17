@@ -276,7 +276,7 @@ export default function SessionDetailPage() {
                     <div className="flex items-center gap-0 divide-x divide-af-border">
                       {[
                         { label: "HR %",     value: fmt(session.avgHrPercent, "%", 0) },
-                        { label: "Distance", value: fmt(session.avgDistance,  " km", 1) },
+                        { label: "Distance", value: session.avgDistance != null ? fmt(session.avgDistance / 1000, " km", 1) : "—" },
                         { label: "C.Load",   value: fmt(session.avgCardioLoad, "",  0) },
                         { label: "M.Load",   value: fmt(session.avgMuscleLoad, "",  0) },
                       ].map(({ label, value }, i) => (
@@ -348,7 +348,7 @@ export default function SessionDetailPage() {
                             </td>
                             <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.hrAvg, " bpm")}</td>
                             <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.hrMax, " bpm")}</td>
-                            <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.distance, " km", 2)}</td>
+                            <td className="px-4 py-3.5 text-af-muted tabular-nums">{row.distance != null ? fmt(row.distance / 1000, " km", 2) : "—"}</td>
                             <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.sprintCount)}</td>
                             <td className="px-4 py-3.5 text-af-muted tabular-nums">{fmt(row.maxSpeed, " m/s", 1)}</td>
                             <td className="px-4 py-3.5">
