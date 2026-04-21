@@ -51,13 +51,14 @@ const COLOR_MODEL   = "none";
 export default function BodyMap({ value, onChange, readOnly = false }: Props) {
   const [view, setView]   = useState<View>("front");
   const [hovered, setHovered] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState({ front: false, back: false });
   const frontRef = useRef<HTMLDivElement>(null);
   const backRef  = useRef<HTMLDivElement>(null);
 
   const containerRef = view === "front" ? frontRef : backRef;
 
   // ── Load + paint SVG into a div ─────────────────────────────────────────────
-  function loadSvg(url: string, div: HTMLDivElement) {
+  function loadSvg(url: string, div: HTMLDivElement, onDone: () => void) {
     fetch(url)
       .then((r) => r.text())
       .then((raw) => {
@@ -104,29 +105,30 @@ export default function BodyMap({ value, onChange, readOnly = false }: Props) {
 
         div.innerHTML = "";
         div.appendChild(svg);
+        onDone();
       });
   }
 
   // Load SVGs on mount
   useEffect(() => {
-    if (frontRef.current) loadSvg("/body/front.svg", frontRef.current);
-    if (backRef.current)  loadSvg("/body/back.svg",  backRef.current);
+    if (frontRef.current) loadSvg("/body/front.svg", frontRef.current, () => setLoaded((l) => ({ ...l, front: true })));
+    if (backRef.current)  loadSvg("/body/back.svg",  backRef.current,  () => setLoaded((l) => ({ ...l, back: true })));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Repaint fills whenever value or view changes ─────────────────────────────
+  // ── Repaint fills whenever value, view, or a newly-loaded SVG changes ───────
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    container.querySelectorAll<SVGGElement>("g.bm-group").forEach((g) => {
-      const id = g.id;
-      const state = value[id];
-      if (state === "sore")    g.style.fill = COLOR_SORE;
-      else if (state === "injured") g.style.fill = COLOR_INJURED;
-      else                     g.style.fill = COLOR_BASE;
+    [frontRef.current, backRef.current].forEach((container) => {
+      if (!container) return;
+      container.querySelectorAll<SVGGElement>("g.bm-group").forEach((g) => {
+        const id = g.id;
+        const state = value[id];
+        if (state === "sore")    g.style.fill = COLOR_SORE;
+        else if (state === "injured") g.style.fill = COLOR_INJURED;
+        else                     g.style.fill = COLOR_BASE;
+      });
     });
-  }, [value, view, containerRef]);
+  }, [value, view, loaded]);
 
   // ── Hover ────────────────────────────────────────────────────────────────────
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

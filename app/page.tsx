@@ -123,103 +123,232 @@ const ROLES = [
   },
 ];
 
-// ─── Body avatar mock ─────────────────────────────────────────────────────────
+// ─── Body avatar mock (real front.svg / back.svg) ────────────────────────────
 
-const MUSCLE_GROUPS = [
-  { id: "head",         label: "Head",          cx: 100, cy: 28,  r: 18 },
-  { id: "neck",         label: "Neck",          cx: 100, cy: 52,  r: 8  },
-  { id: "left-shoulder",label: "L. Shoulder",   cx: 68,  cy: 68,  r: 13 },
-  { id: "right-shoulder",label:"R. Shoulder",   cx: 132, cy: 68,  r: 13 },
-  { id: "chest",        label: "Chest",         cx: 100, cy: 82,  r: 18 },
-  { id: "left-arm",     label: "L. Arm",        cx: 58,  cy: 100, r: 10 },
-  { id: "right-arm",    label: "R. Arm",        cx: 142, cy: 100, r: 10 },
-  { id: "abdomen",      label: "Abdomen",       cx: 100, cy: 110, r: 14 },
-  { id: "left-forearm", label: "L. Forearm",    cx: 52,  cy: 128, r: 9  },
-  { id: "right-forearm",label: "R. Forearm",    cx: 148, cy: 128, r: 9  },
-  { id: "left-quad",    label: "L. Quad",       cx: 84,  cy: 155, r: 13 },
-  { id: "right-quad",   label: "R. Quad",       cx: 116, cy: 155, r: 13 },
-  { id: "left-knee",    label: "L. Knee",       cx: 84,  cy: 178, r: 9  },
-  { id: "right-knee",   label: "R. Knee",       cx: 116, cy: 178, r: 9  },
-  { id: "left-calf",    label: "L. Calf",       cx: 84,  cy: 198, r: 10 },
-  { id: "right-calf",   label: "R. Calf",       cx: 116, cy: 198, r: 10 },
-];
+const MUSCLE_IDS = new Set([
+  // front
+  "calves", "quads", "abdominals", "obliques", "hands", "forearms",
+  "biceps", "front-shoulders", "chest", "traps", "shoulders",
+  "elbow", "wrist", "ankles", "hips", "knees",
+  // back
+  "hamstrings", "glutes", "lats", "lowerback", "lower-spine",
+  "upper-spine", "scapula", "traps-middle", "rear-shoulders", "triceps",
+]);
 
-// Pre-selected to make the demo look realistic
-const DEMO_SORE    = new Set(["left-quad", "left-knee", "left-calf"]);
-const DEMO_FATIGUE = new Set(["abdomen", "chest"]);
+const BODY_COLOR_BASE    = "#3a4155";
+const BODY_COLOR_HOVER   = "#5a6280";
+const BODY_COLOR_SORE    = "#f59e0b"; // amber — fatigued
+const BODY_COLOR_INJURED = "#f87171"; // rose — sore/injured
+
+// Pre-selected for a realistic demo
+const DEMO_SORE    = new Set(["quads", "knees", "calves"]);       // front view
+const DEMO_FATIGUE = new Set(["chest", "abdominals"]);            // front view
+const DEMO_BACK_SORE    = new Set(["hamstrings", "lowerback"]);
+const DEMO_BACK_FATIGUE = new Set(["traps-middle"]);
+
+type BodyState = Record<string, "sore" | "fatigued">;
 
 function BodyAvatarMock() {
-  const [sore, setSore] = useState<Set<string>>(new Set(DEMO_SORE));
-  const [tooltip, setTooltip] = useState<string | null>(null);
+  const [view, setView] = useState<"front" | "back">("front");
+  const [frontState, setFrontState] = useState<BodyState>(() => {
+    const s: BodyState = {};
+    DEMO_SORE.forEach((id) => (s[id] = "sore"));
+    DEMO_FATIGUE.forEach((id) => (s[id] = "fatigued"));
+    return s;
+  });
+  const [backState, setBackState] = useState<BodyState>(() => {
+    const s: BodyState = {};
+    DEMO_BACK_SORE.forEach((id) => (s[id] = "sore"));
+    DEMO_BACK_FATIGUE.forEach((id) => (s[id] = "fatigued"));
+    return s;
+  });
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState({ front: false, back: false });
 
-  const toggle = (id: string) => {
-    setSore((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+  const frontRef = useRef<HTMLDivElement>(null);
+  const backRef  = useRef<HTMLDivElement>(null);
+  const containerRef = view === "front" ? frontRef : backRef;
+  const value = view === "front" ? frontState : backState;
+  const setValue = view === "front" ? setFrontState : setBackState;
+
+  // Load SVGs on mount
+  useEffect(() => {
+    function loadSvg(url: string, div: HTMLDivElement, onDone: () => void) {
+      fetch(url)
+        .then((r) => r.text())
+        .then((raw) => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(raw, "image/svg+xml");
+          const svg = doc.querySelector("svg");
+          if (!svg) return;
+
+          svg.setAttribute("width", "100%");
+          svg.setAttribute("height", "100%");
+          svg.removeAttribute("class");
+
+          svg.querySelectorAll("g").forEach((g) => {
+            const id = g.getAttribute("id") ?? "";
+
+            if (g.classList.contains("body-map__model") || id === "body-map__model") {
+              g.style.fill = "none";
+              g.style.pointerEvents = "none";
+              return;
+            }
+
+            if (MUSCLE_IDS.has(id)) {
+              g.removeAttribute("class");
+              g.setAttribute("class", "bm-group");
+              g.style.fill = BODY_COLOR_BASE;
+              g.style.cursor = "pointer";
+              g.style.transition = "fill 0.15s ease";
+
+              g.querySelectorAll("[fill]").forEach((el) => {
+                const f = el.getAttribute("fill");
+                if (f && f !== "none") el.removeAttribute("fill");
+              });
+            } else if (id.startsWith("hover") || id === "body") {
+              g.style.display = "none";
+            }
+          });
+
+          div.innerHTML = "";
+          div.appendChild(svg);
+          onDone();
+        });
+    }
+
+    if (frontRef.current) loadSvg("/body/front.svg", frontRef.current, () => setLoaded((l) => ({ ...l, front: true })));
+    if (backRef.current)  loadSvg("/body/back.svg",  backRef.current,  () => setLoaded((l) => ({ ...l, back: true })));
+  }, []);
+
+  // Repaint whenever state, view, or a newly-loaded SVG changes
+  useEffect(() => {
+    [
+      { ref: frontRef, state: frontState },
+      { ref: backRef,  state: backState  },
+    ].forEach(({ ref, state: s }) => {
+      const container = ref.current;
+      if (!container) return;
+      container.querySelectorAll<SVGGElement>("g.bm-group").forEach((g) => {
+        const st = s[g.id];
+        if (st === "sore")          g.style.fill = BODY_COLOR_INJURED;
+        else if (st === "fatigued") g.style.fill = BODY_COLOR_SORE;
+        else                        g.style.fill = BODY_COLOR_BASE;
+      });
+    });
+  }, [frontState, backState, view, loaded]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as SVGElement;
+    const g = target.closest<SVGGElement>("g.bm-group");
+    if (!g) { setHovered(null); return; }
+    setHovered(g.id);
+    containerRef.current?.querySelectorAll<SVGGElement>("g.bm-group").forEach((el) => {
+      const state = value[el.id];
+      if (el === g) {
+        if (!state) el.style.fill = BODY_COLOR_HOVER;
+      } else {
+        if (!state) el.style.fill = BODY_COLOR_BASE;
+      }
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setHovered(null);
+    containerRef.current?.querySelectorAll<SVGGElement>("g.bm-group").forEach((g) => {
+      const state = value[g.id];
+      if (!state) g.style.fill = BODY_COLOR_BASE;
+    });
+  };
+
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as SVGElement;
+    const g = target.closest<SVGGElement>("g.bm-group");
+    if (!g) return;
+    const id = g.id;
+    setValue((prev) => {
+      const next = { ...prev };
+      const cur = next[id];
+      if (!cur) next[id] = "sore";
+      else if (cur === "sore") next[id] = "fatigued";
+      else delete next[id];
       return next;
     });
   };
 
+  const flaggedCount = Object.keys(frontState).length + Object.keys(backState).length;
+  const hoveredLabel = hovered ? hovered.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) : null;
+  const wrapperClass = "w-full h-full [&_svg]:w-full [&_svg]:h-full";
+
   return (
     <div className="relative flex flex-col items-center gap-4">
-      {/* Card */}
-      <div className="bg-af-surface border border-af-border rounded-2xl p-6 flex flex-col items-center gap-4 w-72">
+      <div className="bg-af-surface border border-af-border rounded-2xl p-6 flex flex-col items-center gap-4 w-80">
         {/* Header */}
         <div className="w-full flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-widest text-af-muted">Pre-session check-in</span>
           <span className="inline-flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-widest text-rose-400 bg-rose-400/10 border border-rose-400/20 px-2 py-0.5 rounded-md">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
-            {sore.size} flagged
+            {flaggedCount} flagged
           </span>
         </div>
 
-        {/* SVG body */}
-        <svg viewBox="0 0 200 230" className="w-48 h-auto select-none" style={{ overflow: "visible" }}>
-          {/* Body outline */}
-          <ellipse cx="100" cy="120" rx="42" ry="70" fill="none" stroke="var(--af-border)" strokeWidth="1.5" />
-          {/* Legs */}
-          <ellipse cx="84"  cy="185" rx="16" ry="38" fill="none" stroke="var(--af-border)" strokeWidth="1.5" />
-          <ellipse cx="116" cy="185" rx="16" ry="38" fill="none" stroke="var(--af-border)" strokeWidth="1.5" />
-          {/* Arms */}
-          <ellipse cx="58"  cy="108" rx="12" ry="30" fill="none" stroke="var(--af-border)" strokeWidth="1.5" />
-          <ellipse cx="142" cy="108" rx="12" ry="30" fill="none" stroke="var(--af-border)" strokeWidth="1.5" />
+        {/* Front / Back toggle */}
+        <div className="flex rounded-lg border border-af-border overflow-hidden text-[0.65rem] font-semibold uppercase tracking-widest">
+          {(["front", "back"] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              className={`px-5 py-1.5 transition-colors ${
+                view === v ? "bg-af-accent text-af-base" : "bg-af-surface text-af-muted hover:text-af-text"
+              }`}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
 
-          {/* Muscle group hit areas */}
-          {MUSCLE_GROUPS.map(({ id, label, cx, cy, r }) => {
-            const isSore    = sore.has(id);
-            const isFatigue = DEMO_FATIGUE.has(id);
-            const isHovered = tooltip === id;
-            return (
-              <g key={id} onClick={() => toggle(id)} onMouseEnter={() => setTooltip(label)} onMouseLeave={() => setTooltip(null)} style={{ cursor: "pointer" }}>
-                <circle
-                  cx={cx} cy={cy} r={r + (isHovered ? 2 : 0)}
-                  fill={isSore ? "rgba(248,113,113,0.35)" : isFatigue ? "rgba(251,191,36,0.2)" : isHovered ? "rgba(0,255,135,0.1)" : "rgba(255,255,255,0.03)"}
-                  stroke={isSore ? "#f87171" : isFatigue ? "#fbbf24" : isHovered ? "var(--af-accent)" : "var(--af-border-strong)"}
-                  strokeWidth={isSore || isFatigue ? 1.5 : 1}
-                  style={{ transition: "all 0.15s ease" }}
-                />
-              </g>
-            );
-          })}
-        </svg>
+        {/* SVG container */}
+        <div className="relative w-full max-w-56 mx-auto">
+          <div
+            ref={frontRef}
+            className={`w-full aspect-11/20 ${wrapperClass} ${view === "front" ? "block" : "hidden"}`}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            onClick={handleClick}
+          />
+          <div
+            ref={backRef}
+            className={`w-full aspect-11/20 ${wrapperClass} ${view === "back" ? "block" : "hidden"}`}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            onClick={handleClick}
+          />
+        </div>
 
-        {/* Tooltip */}
+        {/* Hovered label */}
         <div className="h-5 flex items-center justify-center">
-          {tooltip && (
-            <span className="text-xs text-af-muted">{tooltip} — click to toggle</span>
+          {hoveredLabel && (
+            <span className="text-xs text-af-muted">
+              {hoveredLabel}
+              {value[hovered!] && (
+                <span className={value[hovered!] === "sore" ? " text-rose-400" : " text-amber-400"}>
+                  {" "}— {value[hovered!]}
+                </span>
+              )}
+            </span>
           )}
         </div>
 
         {/* Legend */}
         <div className="w-full flex items-center justify-center gap-4 pt-2 border-t border-af-border">
           <span className="flex items-center gap-1.5 text-[0.65rem] text-af-dim">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-400/50 border border-rose-400" />Sore
+            <span className="w-2.5 h-2.5 rounded-sm" style={{ background: BODY_COLOR_INJURED }} />Sore
           </span>
           <span className="flex items-center gap-1.5 text-[0.65rem] text-af-dim">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400/30 border border-amber-400" />Fatigued
+            <span className="w-2.5 h-2.5 rounded-sm" style={{ background: BODY_COLOR_SORE }} />Fatigued
           </span>
           <span className="flex items-center gap-1.5 text-[0.65rem] text-af-dim">
-            <span className="w-2.5 h-2.5 rounded-full bg-af-elevated border border-af-border-strong" />Fine
+            <span className="w-2.5 h-2.5 rounded-sm" style={{ background: BODY_COLOR_BASE }} />Fine
           </span>
         </div>
 
@@ -229,7 +358,7 @@ function BodyAvatarMock() {
         </button>
       </div>
 
-      <p className="text-xs text-af-dim text-center max-w-[200px]">Interactive — click muscle groups to flag soreness</p>
+      <p className="text-xs text-af-dim text-center max-w-55">Interactive — tap once = sore · twice = fatigued · again = clear</p>
     </div>
   );
 }
