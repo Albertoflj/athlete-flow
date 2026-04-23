@@ -15,6 +15,21 @@ function hashPassword(password: string): Promise<string> {
 
 const ATHLETE_PASSWORD = "Athlete123!";
 
+// Dev-convenience overrides for specific athletes. Used by the ESP32 firmware
+// hardcoded to athleteId=1 (Popescu).
+const ATHLETE_OVERRIDES: Record<string, { email: string; password: string }> = {
+  "alexandru.popescu": { email: "athlete@athlete.com", password: "athlete" },
+};
+
+function athleteCredentials(firstName: string, lastName: string) {
+  const key = `${firstName.toLowerCase()}.${lastName.toLowerCase()}`;
+  const override = ATHLETE_OVERRIDES[key];
+  return {
+    email: override?.email ?? `${key}@athleteflow.local`,
+    password: override?.password ?? ATHLETE_PASSWORD,
+  };
+}
+
 const adapter = new PrismaPg({
   connectionString:
     process.env.DATABASE_URL ||
@@ -228,7 +243,7 @@ async function main() {
   // 3. Ensure all seeded athletes have credential accounts (idempotent)
   for (const g of GROUPS) {
     for (const a of g.athletes) {
-      const email = `${a.firstName.toLowerCase()}.${a.lastName.toLowerCase()}@athleteflow.local`;
+      const { email, password } = athleteCredentials(a.firstName, a.lastName);
       const user = await prisma.user.findUnique({ where: { email } });
       if (!user) continue;
       const existing = await prisma.account.findFirst({ where: { userId: user.id, providerId: "credential" } });
@@ -236,7 +251,7 @@ async function main() {
         await prisma.account.create({
           data: {
             id: crypto.randomUUID(), accountId: user.id, providerId: "credential",
-            userId: user.id, password: await hashPassword(ATHLETE_PASSWORD),
+            userId: user.id, password: await hashPassword(password),
             createdAt: new Date(), updatedAt: new Date(),
           },
         });
@@ -262,7 +277,7 @@ async function main() {
     // Create athlete users + profiles + measurements
     const athleteIds: number[] = [];
     for (const a of g.athletes) {
-      const email = `${a.firstName.toLowerCase()}.${a.lastName.toLowerCase()}@athleteflow.local`;
+      const { email, password } = athleteCredentials(a.firstName, a.lastName);
 
       const user = await prisma.user.upsert({
         where: { email },
@@ -290,7 +305,7 @@ async function main() {
             accountId:  user.id,
             providerId: "credential",
             userId:     user.id,
-            password:   await hashPassword(ATHLETE_PASSWORD),
+            password:   await hashPassword(password),
             createdAt:  new Date(),
             updatedAt:  new Date(),
           },

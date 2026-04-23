@@ -1,12 +1,12 @@
-#include <OneWire.h>
-#include <DallasTemperature.h>
+#include <Adafruit_MLX90614.h>
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
 #include <Wire.h>
 
 // ── Pin config ────────────────────────────────────────────────────────────────
-#define ONE_WIRE_BUS 5   // DS18B20 data pin
-// MPU-6050: SDA = GPIO 21, SCL = GPIO 22 (Wire defaults on ESP32)
+// ESP32-C3 PRO MINI default I2C: SDA = GPIO 8, SCL = GPIO 9
+// MLX90614: I2C addr 0x5A (default)
+// MPU-6050: I2C addr 0x68 (AD0 → GND)
 
 // ── Step detection ────────────────────────────────────────────────────────────
 #define STEP_THRESHOLD   12.5   // m/s² — acceleration magnitude to count a step
@@ -15,8 +15,7 @@
 #define SPEED_DECAY_MS   2000   // zero out speed after this many ms with no step
 
 // ── Globals ───────────────────────────────────────────────────────────────────
-OneWire           oneWire(ONE_WIRE_BUS);
-DallasTemperature tempSensor(&oneWire);
+Adafruit_MLX90614 mlx;
 Adafruit_MPU6050  mpu;
 
 long    stepCount      = 0;
@@ -29,11 +28,13 @@ unsigned long lastSendMs  = 0;
 // ── Setup ─────────────────────────────────────────────────────────────────────
 void setup() {
   Serial.begin(115200);
-  Wire.begin(21, 22);  // SDA, SCL
+  Wire.begin(8, 9);  // SDA = GPIO 8, SCL = GPIO 9 (ESP32-C3 PRO MINI)
 
-  // DS18B20 — enable internal pull-up on data pin (replaces external 4.7kΩ resistor)
-  pinMode(ONE_WIRE_BUS, INPUT_PULLUP);
-  tempSensor.begin();
+  // MLX90614 IR temperature sensor
+  if (!mlx.begin()) {
+    Serial.println("MLX90614 not found — check wiring!");
+    while (true) delay(100);
+  }
 
   // MPU-6050
   if (!mpu.begin()) {
@@ -66,9 +67,9 @@ void loop() {
     if (now - lastStepMs > STEP_COOLDOWN_MS) {
       unsigned long interval = now - lastStepMs;
       stepCount++;
-      totalDist   = stepCount * STRIDE_LENGTH_M;
+      totalDist    = stepCount * STRIDE_LENGTH_M;
       currentSpeed = STRIDE_LENGTH_M / (interval / 1000.0);
-      lastStepMs  = now;
+      lastStepMs   = now;
     }
   } else if (stepHigh && magnitude < STEP_THRESHOLD * 0.75) {
     stepHigh = false;  // hysteresis: reset only when magnitude drops below 75% of threshold
@@ -83,9 +84,8 @@ void loop() {
   if (now - lastSendMs >= 500) {
     lastSendMs = now;
 
-    // Read DS18B20
-    tempSensor.requestTemperatures();
-    float tempC = tempSensor.getTempCByIndex(0);
+    // Read MLX90614 — object temperature (skin surface)
+    float tempC = mlx.readObjectTempC();
 
     // Build JSON
     String json = "{";

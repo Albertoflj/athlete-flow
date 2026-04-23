@@ -8,16 +8,13 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  ReferenceLine,
 } from "recharts";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Phase = "loading" | "setup" | "idle" | "training" | "saving" | "done";
+type Phase = "connecting" | "online" | "training" | "saving" | "done";
 
 type Reading = { time: number; value: number };
-
-type Devices = { esp32Port: string | null; polarDeviceId: string | null };
 
 type SavedStats = {
   hrAvg: number | null;
@@ -26,7 +23,20 @@ type SavedStats = {
   durationMin: number;
 };
 
-const WINDOW_MS = 30_000; // 30-second rolling window
+type Ingest = {
+  athleteId: number;
+  hr?: number;
+  temp?: number;
+  steps?: number;
+  dist?: number;
+  speed?: number;
+  receivedAt: number;
+};
+
+const WINDOW_MS = 30_000;            // rolling window for live charts
+const OFFLINE_GRACE_MS = 10_000;     // auto-stop recording if device silent this long
+const OFFLINE_WARN_MS = 3_000;       // banner turns amber when this many ms silent
+const BODY_TEMP_OFFSET = 2;          // MLX reads skin; body-core estimate
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -46,22 +56,18 @@ function LiveChart({
   readings,
   startTime,
   color,
-  domain,
   unit,
   label,
 }: {
   readings: Reading[];
   startTime: number;
   color: string;
-  domain?: [number, number]; // optional — auto-adapts when omitted
   unit: string;
   label: string;
 }) {
   const data = readings.map((r) => ({ t: r.time, v: r.value }));
 
-  // Compute adaptive domain with 0.5-unit padding when not fixed
   const adaptiveDomain: [number | string, number | string] = (() => {
-    if (domain) return domain;
     if (data.length === 0) return ["auto", "auto"];
     const vals = data.map((d) => d.v);
     const lo = Math.min(...vals);
@@ -130,231 +136,141 @@ function LiveChart({
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) {
-  const [phase, setPhase] = useState<Phase>("loading");
-
-  // Device config
-  const [devices, setDevices] = useState<Devices>({ esp32Port: null, polarDeviceId: null });
-  const [availablePorts, setAvailablePorts] = useState<{ port: string; description: string }[]>([]);
-  const [polarDevices, setPolarDevices] = useState<{ address: string; name: string }[]>([]);
-  const [setupPort, setSetupPort] = useState("");
-  const [setupPolar, setSetupPolar] = useState("");
-  const [setupSaving, setSetupSaving] = useState(false);
-  const [setupError, setSetupError] = useState<string | null>(null);
-  const [loadingPorts, setLoadingPorts] = useState(false);
-  const [loadingPolar, setLoadingPolar] = useState(false);
+  const [phase, setPhase] = useState<Phase>("connecting");
 
   // Live training data
   const [hrReadings, setHrReadings] = useState<Reading[]>([]);
   const [tempReadings, setTempReadings] = useState<Reading[]>([]);
   const [steps, setSteps] = useState(0);
-  const [dist, setDist] = useState(0);       // metres
+  const [dist, setDist] = useState(0);
   const [startTime, setStartTime] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [savedStats, setSavedStats] = useState<SavedStats | null>(null);
-  const [polarStatus, setPolarStatus] = useState<"connecting" | "live" | "error">("connecting");
-  const [polarError, setPolarError] = useState<string | null>(null);
 
-  const hrSourceRef = useRef<EventSource | null>(null);
-  const tempSourceRef = useRef<EventSource | null>(null);
+  // Device connection state
+  const [lastSeen, setLastSeen] = useState<number | null>(null);
+  const [deviceOnline, setDeviceOnline] = useState(false);
+  const [nowTick, setNowTick] = useState(Date.now());
+
+  const esRef = useRef<EventSource | null>(null);
+  const phaseRef = useRef<Phase>("connecting");
   const elapsedRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Full-session accumulators (not subject to rolling window) — used when saving
   const allHrRef = useRef<Reading[]>([]);
   const allTempRef = useRef<Reading[]>([]);
-  // Speed readings (non-zero only) for avg speed computation
   const allSpeedRef = useRef<number[]>([]);
+  const lastSeenRef = useRef<number | null>(null);
+  const startTimeRef = useRef(0);
 
-  // ── Load stored devices on mount ─────────────────────────────────────────
+  useEffect(() => { phaseRef.current = phase; }, [phase]);
+  useEffect(() => { startTimeRef.current = startTime; }, [startTime]);
 
-  useEffect(() => {
-    fetch(`/api/athlete/devices?athleteId=${athleteId}`)
-      .then((r) => r.json())
-      .then((d: Devices) => {
-        if (d.esp32Port && d.polarDeviceId) {
-          setDevices(d);
-          setPhase("idle");
-        } else {
-          setDevices(d);
-          setSetupPort(d.esp32Port ?? "");
-          setSetupPolar(d.polarDeviceId ?? "");
-          setPhase("setup");
-        }
-      })
-      .catch(() => setPhase("setup"));
-  }, []);
+  // ── Append a reading to the rolling window + full-session accumulator ────
 
-  // ── Helpers ──────────────────────────────────────────────────────────────
-
-  const addReading = useCallback(
+  const pushReading = useCallback(
     (
       setter: React.Dispatch<React.SetStateAction<Reading[]>>,
       allRef: React.MutableRefObject<Reading[]>,
       value: number,
+      time: number,
     ) => {
-      const now = Date.now();
-      const reading = { time: now, value };
-      allRef.current.push(reading);
+      const reading = { time, value };
+      if (phaseRef.current === "training") allRef.current.push(reading);
       setter((prev) =>
-        [...prev, reading].filter((r) => r.time >= now - WINDOW_MS),
+        [...prev, reading].filter((r) => r.time >= time - WINDOW_MS),
       );
     },
     [],
   );
 
-  const stopStreams = useCallback(() => {
-    hrSourceRef.current?.close();
-    hrSourceRef.current = null;
-    tempSourceRef.current?.close();
-    tempSourceRef.current = null;
+  // ── Handle one ingest payload ────────────────────────────────────────────
+
+  const handleIngest = useCallback(
+    (data: Ingest) => {
+      const now = Date.now();
+      lastSeenRef.current = now;
+      setLastSeen(now);
+      setDeviceOnline(true);
+
+      if (typeof data.hr === "number") {
+        pushReading(setHrReadings, allHrRef, data.hr, now);
+      }
+      if (typeof data.temp === "number") {
+        pushReading(setTempReadings, allTempRef, data.temp + BODY_TEMP_OFFSET, now);
+      }
+      if (typeof data.steps === "number") setSteps(data.steps);
+      if (typeof data.dist === "number") setDist(data.dist);
+      if (typeof data.speed === "number" && data.speed > 0 && phaseRef.current === "training") {
+        allSpeedRef.current.push(data.speed);
+      }
+    },
+    [pushReading],
+  );
+
+  // ── SSE lifecycle — open once on mount, stay open forever ───────────────
+
+  useEffect(() => {
+    const es = new EventSource(`/api/esp32/live?athleteId=${athleteId}`);
+    esRef.current = es;
+
+    es.onmessage = (ev) => {
+      try {
+        const data = JSON.parse(ev.data) as Ingest;
+        handleIngest(data);
+      } catch {
+        // ignore malformed
+      }
+    };
+    es.onerror = () => {
+      // Let the offline watchdog handle state; EventSource auto-reconnects.
+    };
+
+    return () => {
+      es.close();
+      esRef.current = null;
+    };
+  }, [athleteId, handleIngest]);
+
+  // ── Offline watchdog ─────────────────────────────────────────────────────
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      const now = Date.now();
+      setNowTick(now);
+
+      const last = lastSeenRef.current;
+      const online = last != null && now - last < OFFLINE_WARN_MS;
+      setDeviceOnline(online);
+
+      // Phase transitions driven by device presence
+      if (phaseRef.current === "connecting" && last != null) {
+        setPhase("online");
+      }
+      if (phaseRef.current === "training" && last != null && now - last > OFFLINE_GRACE_MS) {
+        // Auto-stop: device silent for too long. Inline because we can't call the
+        // `stopTraining` callback before it's defined below.
+        autoStopTrainingRef.current?.();
+      }
+    }, 1_000);
+
+    return () => clearInterval(id);
+  }, []);
+
+  // ── Stop & save ──────────────────────────────────────────────────────────
+
+  const stopTraining = useCallback(async () => {
+    if (phaseRef.current !== "training") return;
     if (elapsedRef.current) {
       clearInterval(elapsedRef.current);
       elapsedRef.current = null;
     }
-  }, []);
-
-  // ── Setup flow ───────────────────────────────────────────────────────────
-
-  const scanPorts = useCallback(async () => {
-    setLoadingPorts(true);
-    setSetupError(null);
-    try {
-      const res = await fetch("/api/esp32/ports");
-      const data = await res.json();
-      setAvailablePorts(data.ports ?? []);
-      if (data.ports?.length > 0 && !setupPort) setSetupPort(data.ports[0].port);
-      if (data.error) setSetupError(data.error);
-    } catch {
-      setSetupError("Cannot reach Python service. Is it running?");
-    } finally {
-      setLoadingPorts(false);
-    }
-  }, [setupPort]);
-
-  const scanPolar = useCallback(async () => {
-    setLoadingPolar(true);
-    setSetupError(null);
-    try {
-      const res = await fetch("/api/polar/scan?timeout=8");
-      const data = await res.json();
-      setPolarDevices(data.devices ?? []);
-      if (data.devices?.length > 0 && !setupPolar) setSetupPolar(data.devices[0].address);
-      if (data.error) setSetupError(data.error);
-    } catch {
-      setSetupError("Polar scan failed.");
-    } finally {
-      setLoadingPolar(false);
-    }
-  }, [setupPolar]);
-
-  const saveDevices = useCallback(async () => {
-    if (!setupPort || !setupPolar) {
-      setSetupError("Please select both an ESP32 port and a Polar device.");
-      return;
-    }
-    setSetupSaving(true);
-    setSetupError(null);
-    try {
-      const res = await fetch(`/api/athlete/devices?athleteId=${athleteId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ esp32Port: setupPort, polarDeviceId: setupPolar }),
-      });
-      if (!res.ok) throw new Error("Save failed");
-      setDevices({ esp32Port: setupPort, polarDeviceId: setupPolar });
-      setPhase("idle");
-    } catch {
-      setSetupError("Failed to save device config.");
-    } finally {
-      setSetupSaving(false);
-    }
-  }, [setupPort, setupPolar]);
-
-  // ── Training flow ─────────────────────────────────────────────────────────
-
-  const startTraining = useCallback(() => {
-    if (!devices.esp32Port || !devices.polarDeviceId) return;
-
-    const now = Date.now();
-    setStartTime(now);
-    setHrReadings([]);
-    setTempReadings([]);
-    setSteps(0);
-    setDist(0);
-    setElapsed(0);
-    allHrRef.current = [];
-    allTempRef.current = [];
-    allSpeedRef.current = [];
-    setPolarStatus("connecting");
-    setPolarError(null);
-    setPhase("training");
-
-    // HR stream (Polar)
-    const hrEs = new EventSource(
-      `/api/polar/stream?deviceId=${encodeURIComponent(devices.polarDeviceId)}`,
-    );
-    hrEs.onmessage = (e) => {
-      try {
-        const parsed = JSON.parse(e.data);
-        if (parsed.type === "hr" && parsed.data?.heartRate != null) {
-          setPolarStatus("live");
-          addReading(setHrReadings, allHrRef, parsed.data.heartRate);
-        } else if (parsed.type === "error" || parsed.error) {
-          setPolarStatus("error");
-          setPolarError(parsed.error ?? "Polar stream error");
-        }
-        // "heartbeat" events → still connecting, no action needed
-      } catch {
-        // ignore malformed events
-      }
-    };
-    hrEs.onerror = () => {
-      // Close to stop automatic reconnect loops
-      hrEs.close();
-      hrSourceRef.current = null;
-      // Only show the generic error if a more specific one wasn't already set by onmessage
-      setPolarStatus((prev) => {
-        if (prev !== "error") setPolarError("Cannot reach Polar stream. Is the Python service running natively?");
-        return "error";
-      });
-    };
-    hrSourceRef.current = hrEs;
-
-    // Temp stream (ESP32) — +2 °C offset: DS18B20 reads skin temp, body core is ~2°C higher
-    const BODY_TEMP_OFFSET = 2;
-    const tempEs = new EventSource(
-      `/api/esp32/stream?port=${encodeURIComponent(devices.esp32Port)}`,
-    );
-    tempEs.onmessage = (e) => {
-      try {
-        const parsed = JSON.parse(e.data);
-        if (parsed.temp != null) {
-          addReading(setTempReadings, allTempRef, parsed.temp + BODY_TEMP_OFFSET);
-        }
-        if (parsed.steps != null) setSteps(parsed.steps);
-        if (parsed.dist  != null) setDist(parsed.dist);
-        if (parsed.speed != null && parsed.speed > 0) allSpeedRef.current.push(parsed.speed);
-      } catch {
-        // ignore malformed events
-      }
-    };
-    tempSourceRef.current = tempEs;
-
-    // Elapsed timer
-    elapsedRef.current = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - now) / 1000));
-    }, 1000);
-  }, [devices, addReading]);
-
-  const stopTraining = useCallback(async () => {
-    stopStreams();
 
     const endTime = Date.now();
     setPhase("saving");
 
-    // Use full-session accumulators (not the rolling 30-s window) for saving
     const hr = allHrRef.current;
     const temp = allTempRef.current;
 
-    const durationMin = Math.max(1, Math.round((endTime - startTime) / 60_000));
+    const durationMin = Math.max(1, Math.round((endTime - startTimeRef.current) / 60_000));
     const hrVals = hr.map((r) => r.value);
     const stats: SavedStats = {
       hrAvg: hrVals.length ? hrVals.reduce((a, b) => a + b, 0) / hrVals.length : null,
@@ -369,161 +285,102 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           athleteId,
-          hrReadings: hr.map((r) => ({ time: r.time, value: r.value })),
-          tempReadings: temp.map((r) => ({ time: r.time, value: r.value })),
-          startTime,
+          hrReadings: hr,
+          tempReadings: temp,
+          startTime: startTimeRef.current,
           endTime,
         }),
       });
     } catch {
-      // Session save failed silently — still show stats
+      // Save failed silently — still show stats
     }
 
     setSavedStats(stats);
     setPhase("done");
-    setTimeout(() => {
-      setSavedStats(null);
-      setPhase("idle");
-    }, 5000);
-  }, [stopStreams, startTime, athleteId]);
+  }, [athleteId]);
+
+  const dismissDone = useCallback(() => {
+    setSavedStats(null);
+    const live = lastSeenRef.current != null && Date.now() - lastSeenRef.current < OFFLINE_WARN_MS;
+    setPhase(live ? "online" : "connecting");
+  }, []);
+
+  // Bridge for the offline watchdog (defined before stopTraining exists)
+  const autoStopTrainingRef = useRef<() => void>(() => {});
+  useEffect(() => { autoStopTrainingRef.current = stopTraining; }, [stopTraining]);
+
+  // ── Start training ───────────────────────────────────────────────────────
+
+  const startTraining = useCallback(() => {
+    if (!deviceOnline) return;
+
+    const now = Date.now();
+    setStartTime(now);
+    setHrReadings([]);
+    setTempReadings([]);
+    setSteps(0);
+    setDist(0);
+    setElapsed(0);
+    allHrRef.current = [];
+    allTempRef.current = [];
+    allSpeedRef.current = [];
+    setPhase("training");
+
+    elapsedRef.current = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - now) / 1000));
+    }, 1000);
+  }, [deviceOnline]);
 
   // Cleanup on unmount
-  useEffect(() => () => stopStreams(), [stopStreams]);
+  useEffect(() => () => {
+    if (elapsedRef.current) clearInterval(elapsedRef.current);
+  }, []);
 
-  // ── Elapsed format ────────────────────────────────────────────────────────
+  // ── Derived values ───────────────────────────────────────────────────────
 
   const elapsedFmt = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+  const silentFor = lastSeen == null ? null : nowTick - lastSeen;
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // ── Render ───────────────────────────────────────────────────────────────
 
-  if (phase === "loading") {
+  if (phase === "connecting") {
     return (
-      <div className="h-20 flex items-center justify-center">
+      <div className="bg-af-surface border border-af-border rounded-xl px-6 py-5 flex items-center gap-3">
         <div className="w-5 h-5 border-2 border-af-border border-t-af-muted rounded-full animate-spin" />
+        <div className="space-y-0.5">
+          <p className="text-sm text-af-text">Waiting for wristband…</p>
+          <p className="text-xs text-af-dim">
+            Make sure the device is powered on and connected to Wi-Fi.
+          </p>
+        </div>
       </div>
     );
   }
 
-  if (phase === "setup") {
-    return (
-      <div className="bg-af-surface border border-af-border rounded-xl px-6 py-5 space-y-5">
-        <p className="text-sm text-af-muted">Configure your sensor devices once — they will be remembered for future sessions.</p>
-
-        {/* ESP32 port */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-af-text uppercase tracking-wider">ESP32 Serial Port</p>
-            <button
-              onClick={scanPorts}
-              disabled={loadingPorts}
-              className="text-xs text-sky-400 hover:text-sky-300 disabled:opacity-50 transition-colors"
-            >
-              {loadingPorts ? "Scanning…" : "Scan ports"}
-            </button>
-          </div>
-          {availablePorts.length > 0 ? (
-            <select
-              value={setupPort}
-              onChange={(e) => setSetupPort(e.target.value)}
-              className="w-full bg-af-elevated border border-af-border rounded-lg px-3 py-2 text-sm text-af-text focus:outline-none focus:border-af-accent"
-            >
-              {availablePorts.map((p) => (
-                <option key={p.port} value={p.port}>
-                  {p.port} — {p.description}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              type="text"
-              placeholder="/dev/tty.ESP32-Temp"
-              value={setupPort}
-              onChange={(e) => setSetupPort(e.target.value)}
-              className="w-full bg-af-elevated border border-af-border rounded-lg px-3 py-2 text-sm text-af-text placeholder:text-af-dim focus:outline-none focus:border-af-accent"
-            />
-          )}
-        </div>
-
-        {/* Polar device */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-af-text uppercase tracking-wider">Polar Device</p>
-            <button
-              onClick={scanPolar}
-              disabled={loadingPolar}
-              className="text-xs text-sky-400 hover:text-sky-300 disabled:opacity-50 transition-colors"
-            >
-              {loadingPolar ? "Scanning…" : "Scan BLE"}
-            </button>
-          </div>
-          {polarDevices.length > 0 ? (
-            <select
-              value={setupPolar}
-              onChange={(e) => setSetupPolar(e.target.value)}
-              className="w-full bg-af-elevated border border-af-border rounded-lg px-3 py-2 text-sm text-af-text focus:outline-none focus:border-af-accent"
-            >
-              {polarDevices.map((d) => (
-                <option key={d.address} value={d.address}>
-                  {d.name || "Unknown"} ({d.address})
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              type="text"
-              placeholder="Device address e.g. 0870663E"
-              value={setupPolar}
-              onChange={(e) => setSetupPolar(e.target.value)}
-              className="w-full bg-af-elevated border border-af-border rounded-lg px-3 py-2 text-sm text-af-text placeholder:text-af-dim focus:outline-none focus:border-af-accent"
-            />
-          )}
-        </div>
-
-        {setupError && <p className="text-xs text-red-400">{setupError}</p>}
-
-        <button
-          onClick={saveDevices}
-          disabled={setupSaving || !setupPort || !setupPolar}
-          className="w-full py-2.5 rounded-lg bg-af-accent text-af-base text-sm font-semibold hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-        >
-          {setupSaving ? "Saving…" : "Save & Continue"}
-        </button>
-      </div>
-    );
-  }
-
-  if (phase === "idle") {
+  if (phase === "online") {
+    const warn = silentFor != null && silentFor > OFFLINE_WARN_MS;
     return (
       <div className="bg-af-surface border border-af-border rounded-xl px-6 py-5 flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm text-af-text">Ready to record</p>
+          <div className="flex items-center gap-2">
+            <span className={`w-2 h-2 rounded-full ${warn ? "bg-amber-400" : "bg-green-400 animate-pulse"}`} />
+            <p className="text-sm text-af-text">
+              {warn ? "Wristband signal lost" : "Wristband connected"}
+            </p>
+          </div>
           <p className="text-xs text-af-dim">
-            ESP32: <span className="text-af-muted">{devices.esp32Port}</span>
-            {" · "}
-            Polar: <span className="text-af-muted">{devices.polarDeviceId}</span>
+            {warn
+              ? `No readings for ${Math.floor((silentFor ?? 0) / 1000)}s — check the device.`
+              : "Ready to record."}
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => {
-              setSetupPort(devices.esp32Port ?? "");
-              setSetupPolar(devices.polarDeviceId ?? "");
-              setAvailablePorts([]);
-              setPolarDevices([]);
-              setSetupError(null);
-              setPhase("setup");
-            }}
-            className="text-xs text-af-dim hover:text-af-text transition-colors"
-          >
-            Change devices
-          </button>
-          <button
-            onClick={startTraining}
-            className="px-5 py-2.5 rounded-lg bg-af-accent text-af-base text-sm font-semibold hover:brightness-110 transition-all"
-          >
-            Start Training
-          </button>
-        </div>
+        <button
+          onClick={startTraining}
+          disabled={!deviceOnline}
+          className="px-5 py-2.5 rounded-lg bg-af-accent text-af-base text-sm font-semibold hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+        >
+          Start Training
+        </button>
       </div>
     );
   }
@@ -541,21 +398,18 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     const speedVals = allSpeedRef.current;
     const avgSpeed = speedVals.length ? speedVals.reduce((a, b) => a + b, 0) / speedVals.length : null;
 
+    const warn = silentFor != null && silentFor > OFFLINE_WARN_MS;
+
     return (
       <div className="space-y-3">
-        {/* Header bar */}
         <div className="bg-af-surface border border-af-border rounded-xl px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+            <span className={`w-2 h-2 rounded-full ${warn ? "bg-amber-400" : "bg-green-400 animate-pulse"}`} />
             <span className="text-sm font-semibold text-af-text">Live · {elapsedFmt}</span>
-            {polarStatus === "connecting" && (
-              <span className="text-xs text-af-dim flex items-center gap-1.5">
-                <span className="w-3 h-3 border border-af-border border-t-af-muted rounded-full animate-spin inline-block" />
-                Connecting to Polar…
+            {warn && (
+              <span className="text-xs text-amber-400">
+                Signal lost — auto-stop in {Math.max(0, Math.ceil((OFFLINE_GRACE_MS - (silentFor ?? 0)) / 1000))}s
               </span>
-            )}
-            {polarStatus === "error" && polarError && (
-              <span className="text-xs text-red-400">{polarError}</span>
             )}
           </div>
           <div className="flex items-center gap-6 text-sm">
@@ -580,7 +434,6 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
           </div>
         </div>
 
-        {/* Charts — last 30 s */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <LiveChart
             readings={hrReadings}
@@ -598,19 +451,18 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
           />
         </div>
 
-        {/* Session averages */}
         <div className="bg-af-surface border border-af-border rounded-xl px-5 py-3">
           <p className="text-xs text-af-dim uppercase tracking-wider mb-2">Session stats</p>
           <div className="grid grid-cols-2 sm:grid-cols-8 gap-x-6 gap-y-2 text-xs">
             {[
-              { label: "HR avg",    value: fmt(sessionHrAvg,        " bpm", 0), color: "text-red-400" },
-              { label: "HR max",    value: fmt(sessionHrMax,        " bpm", 0), color: "text-red-300" },
-              { label: "Temp avg",  value: fmt(sessionTempAvg,      " °C",  1), color: "text-amber-400" },
-              { label: "Temp min",  value: fmt(sessionTempMin,      " °C",  1), color: "text-amber-300" },
-              { label: "Temp max",  value: fmt(sessionTempMax,      " °C",  1), color: "text-amber-500" },
-              { label: "Steps",     value: steps > 0 ? String(steps) : "—",    color: "text-sky-400" },
+              { label: "HR avg",    value: fmt(sessionHrAvg,   " bpm", 0), color: "text-red-400" },
+              { label: "HR max",    value: fmt(sessionHrMax,   " bpm", 0), color: "text-red-300" },
+              { label: "Temp avg",  value: fmt(sessionTempAvg, " °C",  1), color: "text-amber-400" },
+              { label: "Temp min",  value: fmt(sessionTempMin, " °C",  1), color: "text-amber-300" },
+              { label: "Temp max",  value: fmt(sessionTempMax, " °C",  1), color: "text-amber-500" },
+              { label: "Steps",     value: steps > 0 ? String(steps) : "—", color: "text-sky-400" },
               { label: "Distance",  value: dist  > 0 ? `${(dist / 1000).toFixed(2)} km` : "—", color: "text-sky-300" },
-              { label: "Avg speed", value: fmt(avgSpeed,            " m/s", 1), color: "text-sky-200" },
+              { label: "Avg speed", value: fmt(avgSpeed, " m/s", 1), color: "text-sky-200" },
             ].map((s) => (
               <div key={s.label}>
                 <p className="text-af-dim">{s.label}</p>
@@ -634,10 +486,18 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
 
   if (phase === "done" && savedStats) {
     return (
-      <div className="bg-af-surface border border-green-500/20 rounded-xl px-6 py-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-green-400" />
-          <p className="text-sm font-semibold text-green-400">Session saved</p>
+      <div className="bg-af-surface border border-green-500/20 rounded-xl px-6 py-5 space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-400" />
+            <p className="text-sm font-semibold text-green-400">Session saved</p>
+          </div>
+          <button
+            onClick={dismissDone}
+            className="px-4 py-2 rounded-lg bg-af-accent text-af-base text-xs font-semibold hover:brightness-110 transition-all"
+          >
+            Record another
+          </button>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
