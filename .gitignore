@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# thesis / coursework — local-only, not part of the app handoff
+/college/
 
 # vercel
 .vercel

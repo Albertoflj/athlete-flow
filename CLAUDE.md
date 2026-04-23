@@ -92,7 +92,7 @@ athlete-flow/
 │   └── run-native.sh           # Must run natively on macOS for BT access
 │
 └── arduino_esp32/
-    └── arduino_esp32.ino       # ESP32 firmware (DS18B20 temp + MPU-6050 IMU via BT Classic)
+    └── arduino_esp32.ino       # ESP32 firmware (DS18B20 temp + MPU-6050 IMU via USB serial)
 ```
 
 ---
@@ -134,19 +134,24 @@ Gender:           MALE | FEMALE
 - Endpoints: `GET /api/polar/scan`, `GET /api/polar/stream?deviceId=<address>`
 - Python endpoints: `GET /polar/scan`, `GET /polar/stream/{device_id}` (path param)
 
-### ESP32 Sensor Node (Body Temp + Motion Tracking)
+### ESP32-C3 PRO MINI Sensor Node (Body Temp + Motion Tracking)
+- Board: **ESP32-C3 PRO MINI** (module ESP32-C3FH4, RISC-V single-core, USB-C native)
 - Firmware: [arduino_esp32/arduino_esp32.ino](arduino_esp32/arduino_esp32.ino)
-- Transmission: **Bluetooth Classic** via `BluetoothSerial`
-- Paired with macOS via System Settings → Bluetooth → appears as `/dev/cu.ESP32-*` or `/dev/tty.ESP32-*`
-- The Python service reads via `pyserial` (serial port), NOT Web Bluetooth API
+- Transmission: **USB serial** via `Serial` (115200 baud)
+- Connected to macOS via USB-C cable, appears as `/dev/cu.usbmodem*`
+- The Python service reads via `pyserial`, NOT Bluetooth
 - Endpoints: `GET /api/esp32/ports`, `GET /api/esp32/stream?port=<port>`
 
-#### DS18B20 — Body Temperature
-- GPIO 5, OneWire protocol
-- Reads skin temperature; **+2 °C offset applied in the UI** to estimate body core temp
+#### MLX90614ESF / GY-906 — Body Temperature (IR non-contact)
+- I2C: SDA = GPIO 8, SCL = GPIO 9, address 0x5A (default)
+- Shares I2C bus with MPU-6050
+- Measures skin/object temperature without contact (IR thermopile)
+- Precision ±0.5 °C (medical range 36–42 °C), resolution 0.02 °C
+- No offset needed in firmware — reads ambient and object temp directly (`Tobj`)
+- **+2 °C offset still applied in the UI** for body core temp estimate
 
 #### MPU-6050 GY-521 — Accelerometer + Gyroscope
-- I2C: SDA = GPIO 21, SCL = GPIO 22, address 0x68 (AD0 → GND)
+- I2C: SDA = GPIO 8, SCL = GPIO 9, address 0x68 (AD0 → GND)
 - 3-axis accelerometer (±4g range for running) + 3-axis gyroscope (±500°/s)
 - Used for: step counting, distance estimation, speed, direction changes/pivots
 - Step detection: threshold on acceleration magnitude (~12.5 m/s²) with hysteresis
@@ -161,8 +166,8 @@ Gender:           MALE | FEMALE
 #### Required Arduino libraries
 - `Adafruit MPU6050`
 - `Adafruit Unified Sensor`
-- `DallasTemperature`
-- `OneWire`
+- `Adafruit MLX90614` (replaces DallasTemperature + OneWire)
+- `Wire` (I2C)
 
 ---
 
@@ -284,5 +289,6 @@ PYTHON_SERVICE_URL=http://host.docker.internal:8000
 - **Auth session:** use `auth.api.getSession()` server-side or `authClient` client-side
 - **Role checks:** always check `user.role` before returning coach-only or athlete-only data
 - **`/api/athlete/devices`:** accepts `?athleteId=` query param; verifies caller is the athlete OR their coach
-- **Seeded coach login:** `abagiualbertoflorian@gmail.com` / see seed script for password
-- **Seeded athlete password:** `Athlete123!`
+- **Seeded coach login:** `coach@athleteflow.com` / `Coach123!`
+- **Seeded athlete password:** `Athlete123!` (Popescu overridden to `athlete@athlete.com` / `athlete` for wristband test)
+- **Seeded admin login:** `admin@athleteflow.com` / `Admin123!`

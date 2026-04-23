@@ -37,7 +37,9 @@ const adapter = new PrismaPg({
 });
 const prisma = new PrismaClient({ adapter });
 
-const COACH_EMAIL = "abagiualbertoflorian@gmail.com";
+const COACH_EMAIL    = "coach@athleteflow.com";
+const COACH_PASSWORD = "Coach123!";
+const COACH_NAME     = "Head Coach";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -223,22 +225,41 @@ async function main() {
   });
   console.log(`✅ Admin: ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}\n`);
 
-  // 1. Find the coach user (must have signed up already)
-  const coachUser = await prisma.user.findUnique({ where: { email: COACH_EMAIL } });
-  if (!coachUser) {
-    throw new Error(
-      `User ${COACH_EMAIL} not found.\nPlease sign up with that email first, then run the seed.`
-    );
+  // 1. Ensure the coach user + credential account + coach profile exist
+  const coachUser = await prisma.user.upsert({
+    where:  { email: COACH_EMAIL },
+    create: {
+      email: COACH_EMAIL,
+      name: COACH_NAME,
+      firstName: "Head",
+      lastName: "Coach",
+      role: "COACH",
+      emailVerified: true,
+    },
+    update: { role: "COACH" },
+  });
+  const coachAccountExists = await prisma.account.findFirst({
+    where: { userId: coachUser.id, providerId: "credential" },
+  });
+  if (!coachAccountExists) {
+    await prisma.account.create({
+      data: {
+        id: crypto.randomUUID(),
+        accountId: coachUser.id,
+        providerId: "credential",
+        userId: coachUser.id,
+        password: await hashPassword(COACH_PASSWORD),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    });
   }
-
-  // 2. Set their role and create Coach profile
-  await prisma.user.update({ where: { id: coachUser.id }, data: { role: "COACH" } });
   const coach = await prisma.coach.upsert({
     where:  { userId: coachUser.id },
     create: { userId: coachUser.id },
     update: {},
   });
-  console.log(`✅ Coach: ${coachUser.name || coachUser.email}\n`);
+  console.log(`✅ Coach: ${COACH_EMAIL} / ${COACH_PASSWORD}\n`);
 
   // 3. Ensure all seeded athletes have credential accounts (idempotent)
   for (const g of GROUPS) {
