@@ -22,8 +22,8 @@
 | ORM | Prisma 7 |
 | Database | PostgreSQL 16 |
 | Charts | Recharts |
-| IoT/BLE | FastAPI (Python) + Bleak + Polar SDK + pyserial |
-| Hardware | ESP32 (DS18B20 temperature + MPU-6050 IMU via Bluetooth Classic) |
+| Hardware | ESP32-C3 PRO MINI (BLE central → Polar OH1) + MLX90614 (I2C body temp) + MPU-6050 (I2C IMU) |
+| Firmware transport | WiFi HTTP → Next.js ingest endpoint |
 | DevOps | Docker + Docker Compose |
 
 ---
@@ -40,13 +40,9 @@ athlete-flow/
 │   │   │   ├── devices/        # Athlete device config (GET + PUT, ?athleteId=)
 │   │   │   └── sessions/       # Save live training session (POST)
 │   │   ├── esp32/
-│   │   │   ├── ports/          # List available serial ports (GET)
-│   │   │   └── stream/         # SSE proxy for ESP32 temp stream (GET, ?port=)
+│   │   │   ├── ingest/         # POST: ESP32 → app reading ingest (Bearer auth)
+│   │   │   └── live/           # SSE: live readings per athlete (?athleteId=)
 │   │   ├── groups/             # Groups list
-│   │   ├── polar/
-│   │   │   ├── scan/           # Scan for Polar BLE devices (GET)
-│   │   │   └── stream/         # SSE proxy for Polar HR stream (GET, ?deviceId=)
-│   │   ├── python/health/      # Python service health check
 │   │   ├── profile/            # Get/update user profile
 │   │   └── profile-setup/      # Post-signup profile setup
 │   ├── dashboard/
@@ -57,7 +53,7 @@ athlete-flow/
 │   ├── sign-in/page.tsx
 │   ├── sign-up/page.tsx        # Includes role selection
 │   ├── profile-setup/page.tsx
-│   └── polar/page.tsx          # Polar device connection UI
+│   └── esp32-test/page.tsx     # Dev-only live ingest viewer
 │
 ├── components/
 │   ├── dashboard/
@@ -80,19 +76,13 @@ athlete-flow/
 ├── prisma/
 │   ├── schema.prisma           # Database schema
 │   ├── seed.ts                 # Seed with coach + 22 athletes + sessions
+│   ├── seed.sql                # Snapshot SQL dump of a freshly seeded DB
 │   └── migrations/             # Migration history
 │
-├── python-service/             # FastAPI microservice for BLE (Polar) + serial (ESP32)
-│   ├── app/
-│   │   ├── main.py             # FastAPI app
-│   │   ├── services/
-│   │   │   ├── polar_service.py   # Polar BLE via bleak + polar-python
-│   │   │   └── esp32_service.py   # ESP32 serial via pyserial
-│   ├── requirements.txt        # includes pyserial>=3.5
-│   └── run-native.sh           # Must run natively on macOS for BT access
-│
 └── arduino_esp32/
-    └── arduino_esp32.ino       # ESP32 firmware (DS18B20 temp + MPU-6050 IMU via USB serial)
+    ├── arduino_esp32.ino       # Older firmware (USB serial) — kept for reference
+    └── polar_ble_test/
+        └── polar_ble_test.ino  # Active wristband firmware (BLE Polar + WiFi POST)
 ```
 
 ---
@@ -127,20 +117,17 @@ Gender:           MALE | FEMALE
 
 ### Polar OH1 (Heart Rate Monitor)
 - Connected via Bluetooth Low Energy (BLE)
-- Handled by the **Python FastAPI service** using Bleak + polar-python SDK
-- Next.js proxies requests to the Python service
-- **Critical:** On macOS, the Python service must run **natively** (not in Docker) because Docker cannot access the host Bluetooth adapter
-- Polar OH1 can only hold **one active BLE connection** — disconnect from Polar Flow / Beat app first
-- Endpoints: `GET /api/polar/scan`, `GET /api/polar/stream?deviceId=<address>`
-- Python endpoints: `GET /polar/scan`, `GET /polar/stream/{device_id}` (path param)
+- Connected to the **ESP32-C3** as BLE central (NimBLE-Arduino) — the wristband is the only BLE peer the OH1 needs.
+- Polar OH1 can only hold **one active BLE connection** — disconnect from Polar Flow / Beat app first.
+- HR readings are merged into the wristband's combined JSON payload and POSTed over WiFi to the app (`POST /api/esp32/ingest`).
 
-### ESP32-C3 PRO MINI Sensor Node (Body Temp + Motion Tracking)
+### ESP32-C3 PRO MINI Sensor Node (HR + Body Temp + Motion)
 - Board: **ESP32-C3 PRO MINI** (module ESP32-C3FH4, RISC-V single-core, USB-C native)
-- Firmware: [arduino_esp32/arduino_esp32.ino](arduino_esp32/arduino_esp32.ino)
-- Transmission: **USB serial** via `Serial` (115200 baud)
-- Connected to macOS via USB-C cable, appears as `/dev/cu.usbmodem*`
-- The Python service reads via `pyserial`, NOT Bluetooth
-- Endpoints: `GET /api/esp32/ports`, `GET /api/esp32/stream?port=<port>`
+- Firmware: [arduino_esp32/polar_ble_test/polar_ble_test.ino](arduino_esp32/polar_ble_test/polar_ble_test.ino)
+- Roles: BLE central (Polar OH1) **and** WiFi STA (HTTP POST to the app)
+- Transmission: **WiFi HTTP** to `INGEST_HOST:3000/api/esp32/ingest` every ~500 ms, `Authorization: Bearer ESP32_INGEST_SECRET`
+- Sensors are independently optional: a missing MPU-6050 or MLX90614 simply omits its fields from the payload
+- See [docs/HARDWARE.md](docs/HARDWARE.md) for wiring, libraries, and flashing
 
 #### MLX90614ESF / GY-906 — Body Temperature (IR non-contact)
 - I2C: SDA = GPIO 8, SCL = GPIO 9, address 0x5A (default)
@@ -158,16 +145,21 @@ Gender:           MALE | FEMALE
 - Distance: step count × stride length (default 0.75 m, calibratable per athlete)
 - Speed: stride length / step interval (m/s), decays to 0 after 2 s of inactivity
 
-#### Combined data format (JSON, sent every 500 ms)
+#### Combined data format (JSON, POSTed every ~500 ms)
 ```json
-{"temp":36.5,"steps":142,"dist":106.5,"speed":3.21,"gx":0.0,"gy":0.0,"gz":0.0}
+{"athleteId":1,"hr":142,"temp":36.5,"steps":142,"dist":106.5,"speed":3.21}
 ```
+Fields are present only when the corresponding sensor initialised at boot. The
+ingest route validates `athleteId` and republishes the reading on an in-process
+pub/sub bus, which the SSE endpoint at `/api/esp32/live?athleteId=` fans out
+to subscribed browsers.
 
 #### Required Arduino libraries
+- `NimBLE-Arduino` (v2.x, central role for Polar OH1)
 - `Adafruit MPU6050`
 - `Adafruit Unified Sensor`
-- `Adafruit MLX90614` (replaces DallasTemperature + OneWire)
-- `Wire` (I2C)
+- `Adafruit MLX90614`
+- `Wire` (I2C, bundled with the ESP32 core)
 
 ---
 
@@ -176,28 +168,26 @@ Gender:           MALE | FEMALE
 A client component rendered on both the athlete dashboard and the coach's athlete detail page.
 
 ### Phase state machine
-`loading → setup → idle → training → saving → done (→ idle after 5 s)`
+`connecting → online → training → saving → done`
 
-### Setup phase
-- Scan ESP32 serial ports via `GET /api/esp32/ports`
-- Scan Polar BLE devices via `GET /api/polar/scan`
-- Save selections to DB via `PUT /api/athlete/devices?athleteId=<id>`
-- Selections are remembered for future sessions
+### Connecting / online
+- Single `EventSource` opened on mount: `GET /api/esp32/live?athleteId=<id>`.
+- A 1 Hz watchdog tracks `lastSeenAt`. **Online** = a reading arrived within the last 3 s; longer than that flips the banner amber.
+- "Start Training" is disabled until the device is online.
 
 ### Training phase
-- Opens two `EventSource` streams simultaneously:
-  - Polar HR: `/api/polar/stream?deviceId=<id>` → listens for `type === "hr"` events → `parsed.data.heartRate`
-  - ESP32 temp: `/api/esp32/stream?port=<port>` → listens for `parsed.temp` → applies +2 °C offset
-- **Rolling 30-second window** displayed in charts (state)
-- **Full-session accumulators** in refs (`allHrRef`, `allTempRef`) — used when saving
-- Recharts `LineChart` with numeric XAxis (`dataKey="t"`, `type="number"`) for correct time positioning
-- Adaptive Y-axis on both charts (auto-scales to min/max of actual readings + 15% padding)
-- Polar connection status shown: "Connecting to Polar…" spinner until first HR event; error message if BLE fails
+- The same SSE keeps streaming. Every payload is split by which fields are present (`hr`, `temp`, `steps`, `dist`, `speed`).
+- **Rolling 30-second window** displayed in charts (component state).
+- **Full-session accumulators** in refs (`allHrRef`, `allTempRef`, `allSpeedRef`) — used when saving.
+- Recharts `LineChart` with numeric XAxis (`dataKey="t"`, `type="number"`) for correct time positioning.
+- Adaptive Y-axis on both charts (auto-scales to min/max of actual readings + 15 % padding).
+- If the device goes silent for >10 s during training, the panel **auto-stops and saves** (configurable via `OFFLINE_GRACE_MS`).
 
 ### Stop & Save
-- Closes both EventSources
-- POSTs to `/api/athlete/sessions` with full-session readings + timestamps
-- API computes `hrAvg`, `hrMax`, `avgBodyTemp`, `duration` and writes `TrainingSession` + `AthleteSessionData`
+- Stops the elapsed timer; SSE remains open for live status.
+- POSTs to `/api/athlete/sessions` with full-session readings + timestamps.
+- API computes `hrAvg`, `hrMax`, `avgBodyTemp`, `duration` and writes `TrainingSession` + `AthleteSessionData`.
+- "Record another" button on the saved-stats card clears state and returns to `online` / `connecting`.
 
 ---
 
@@ -222,13 +212,9 @@ Services started:
 - PostgreSQL on port 5432
 - Next.js app on port 3000
 - Prisma Studio on port 5555
-- Python service on port 8000 (BT won't work in Docker on macOS — run natively instead)
 
-### Python service (native, required for Bluetooth on macOS)
-```bash
-cd python-service
-./run-native.sh
-```
+The wristband (if present) talks **directly** to Next.js over WiFi — no host
+Bluetooth bridge is required.
 
 ### Database
 ```bash
@@ -239,14 +225,13 @@ npm run db:studio      # Open Prisma Studio
 ```
 
 ### Environment Variables
+See `.env.example`. Required:
 ```env
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/athlete_flow?schema=public"
-BETTER_AUTH_SECRET=<secret>
+BETTER_AUTH_SECRET=<openssl rand -hex 32>
 BETTER_AUTH_URL=http://localhost:3000
-PYTHON_SERVICE_URL=http://host.docker.internal:8000
+ESP32_INGEST_SECRET=<openssl rand -hex 32>   # only required if running the wristband
 ```
-
-> Note: `PYTHON_SERVICE_URL` must be port **8000** (not 8001). In Docker, `host.docker.internal` is used so the containerised Next.js app can reach the natively-running Python service.
 
 ---
 
@@ -258,12 +243,9 @@ PYTHON_SERVICE_URL=http://host.docker.internal:8000
 - [x] Group management and group detail pages
 - [x] Athlete performance charts (HR, load, distance, VO2max, alerts)
 - [x] Database schema + seed data (`prisma db push` based, not migrate)
-- [x] Polar BLE scan + SSE stream endpoint
-- [x] Python FastAPI service (Polar BLE + ESP32 serial)
-- [x] ESP32 firmware (DS18B20 temperature + MPU-6050 step/speed/distance via BT Classic)
-- [x] Live Training Panel (setup → stream → save) on athlete dashboard + coach athlete detail page
-- [x] ESP32 serial port stream via pyserial (Python service)
-- [x] Device config stored on Athlete model (`esp32Port`, `polarDeviceId`)
+- [x] ESP32-C3 wristband firmware: BLE central (Polar OH1) + I2C sensors (MLX90614, MPU-6050) + WiFi POST to ingest
+- [x] In-process ingest bus + per-athlete SSE fan-out (`/api/esp32/ingest` + `/api/esp32/live`)
+- [x] Live Training Panel rewritten around the single live stream (connecting → online → training → saving → done)
 - [x] `avgBodyTemp` saved per session and displayed in session history tables
 
 ### In Progress / Next
@@ -288,7 +270,7 @@ PYTHON_SERVICE_URL=http://host.docker.internal:8000
 - **Schema changes:** use `npx prisma db push` (run inside Docker: `docker compose exec app npx prisma db push`), then `npx prisma generate` to regenerate the client, then clear `.next` cache
 - **Auth session:** use `auth.api.getSession()` server-side or `authClient` client-side
 - **Role checks:** always check `user.role` before returning coach-only or athlete-only data
-- **`/api/athlete/devices`:** accepts `?athleteId=` query param; verifies caller is the athlete OR their coach
+- **`/api/esp32/ingest`:** Bearer-auth POST endpoint that the wristband firmware calls every ~500 ms; secret in `ESP32_INGEST_SECRET` env var
 - **Seeded coach login:** `coach@athleteflow.com` / `Coach123!`
 - **Seeded athlete password:** `Athlete123!` (Popescu overridden to `athlete@athlete.com` / `athlete` for wristband test)
 - **Seeded admin login:** `admin@athleteflow.com` / `Admin123!`

@@ -1,2 +1,0 @@
-# Python service application package
-
