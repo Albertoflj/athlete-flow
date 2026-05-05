@@ -37,6 +37,7 @@ export default function SignUpPage() {
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
   const [gender, setGender] = useState<Gender | "">("");
+  const [consentGiven, setConsentGiven] = useState(false);
 
   useEffect(() => {
     if (!isPending && session?.user) router.push("/dashboard");
@@ -45,6 +46,7 @@ export default function SignUpPage() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!role) return;
+    if (!consentGiven) return;
     setError(null);
     setIsLoading(true);
 
@@ -182,9 +184,28 @@ export default function SignUpPage() {
               </div>
             )}
 
+            {/* GDPR consent ── obligatoriu pentru continuare */}
+            <div className="pt-3">
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={consentGiven}
+                  onChange={(e) => setConsentGiven(e.target.checked)}
+                  disabled={isLoading}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border border-af-border bg-af-base accent-af-accent cursor-pointer focus:outline-none focus:ring-1 focus:ring-af-accent/30"
+                />
+                <span className="text-[0.7rem] leading-snug text-af-muted">
+                  Sunt de acord cu prelucrarea datelor mele biometrice (frecvență cardiacă,
+                  temperatură corporală, mișcare) în scopul monitorizării antrenamentelor sportive,
+                  conform Regulamentului General privind Protecția Datelor (GDPR). Pot solicita
+                  oricând ștergerea integrală a datelor din pagina de setări.
+                </span>
+              </label>
+            </div>
+
             <div className="pt-1">
               <button
-                type="submit" disabled={isLoading || !role}
+                type="submit" disabled={isLoading || !role || !consentGiven}
                 className="w-full h-11 rounded-xl bg-af-accent text-af-base font-display font-bold tracking-widest uppercase text-sm transition-all hover:brightness-110 hover:shadow-[0_0_20px_color-mix(in_srgb,var(--color-af-accent)_30%,transparent)] disabled:opacity-40 disabled:shadow-none cursor-pointer"
               >
                 {isLoading ? <Spinner size="sm" /> : "Create Account"}
