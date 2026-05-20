@@ -39,6 +39,7 @@ const sessionTypeMeta: Record<string, { text: string; bg: string; label: string 
 };
 
 const categoryMeta: Record<string, { text: string; bg: string; border: string; bar: string; init: string }> = {
+  U13:    { text: "text-violet-400",  bg: "bg-violet-400/10",  border: "border-violet-400/20",  bar: "from-violet-400/60",  init: "text-violet-400 bg-violet-400/10 border-violet-400/20" },
   U15:    { text: "text-sky-400",     bg: "bg-sky-400/10",     border: "border-sky-400/20",     bar: "from-sky-400/60",     init: "text-sky-400 bg-sky-400/10 border-sky-400/20" },
   U17:    { text: "text-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20", bar: "from-emerald-400/60", init: "text-emerald-400 bg-emerald-400/10 border-emerald-400/20" },
   U19:    { text: "text-amber-400",   bg: "bg-amber-400/10",   border: "border-amber-400/20",   bar: "from-amber-400/60",   init: "text-amber-400 bg-amber-400/10 border-amber-400/20" },

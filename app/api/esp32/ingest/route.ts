@@ -32,6 +32,8 @@ export async function POST(request: NextRequest) {
     steps: typeof body.steps === 'number' ? body.steps : undefined,
     dist: typeof body.dist === 'number' ? body.dist : undefined,
     speed: typeof body.speed === 'number' ? body.speed : undefined,
+    cad: typeof body.cad === 'number' ? body.cad : undefined,
+    sprints: typeof body.sprints === 'number' ? body.sprints : undefined,
     gx: typeof body.gx === 'number' ? body.gx : undefined,
     gy: typeof body.gy === 'number' ? body.gy : undefined,
     gz: typeof body.gz === 'number' ? body.gz : undefined,

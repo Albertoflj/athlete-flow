@@ -8,6 +8,8 @@ export type Esp32Reading = {
   steps?: number;
   dist?: number;
   speed?: number;
+  cad?: number;
+  sprints?: number;
   gx?: number;
   gy?: number;
   gz?: number;

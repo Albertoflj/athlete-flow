@@ -39,6 +39,7 @@ interface AthleteViewProps { user: SessionUser; }
 // ─── Design maps ──────────────────────────────────────────────────────────────
 
 const categoryMeta: Record<string, { text: string; bg: string; border: string }> = {
+  U13:    { text: "text-violet-400",  bg: "bg-violet-400/10",  border: "border-violet-400/20" },
   U15:    { text: "text-sky-400",     bg: "bg-sky-400/10",     border: "border-sky-400/20" },
   U17:    { text: "text-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20" },
   U19:    { text: "text-amber-400",   bg: "bg-amber-400/10",   border: "border-amber-400/20" },

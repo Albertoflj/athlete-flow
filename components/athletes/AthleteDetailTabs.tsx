@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IconChevronRight, IconArrowLeft, IconArrowUp, IconArrowDown, IconMinus, IconRefresh, IconSalad, IconDroplet, IconFlame, IconMeat } from "@tabler/icons-react";
 import {
@@ -468,7 +469,23 @@ export default function AthleteDetailTabs({
   sessionRows,
   latestSession,
 }: Props) {
-  const [activeTab, setActiveTab] = useState("overview");
+  // Tab state is derived from the URL (?tab=...) so it survives refresh and
+  // can be linked directly. "overview" is the default and is omitted from the URL.
+  const TAB_VALUES = ["overview", "performance", "composition", "sessions", "condition", "season", "nutrition", "live"] as const;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const activeTab = (TAB_VALUES as readonly string[]).includes(tabParam ?? "") ? tabParam! : "overview";
+
+  function setActiveTab(v: string) {
+    const params = new URLSearchParams(searchParams);
+    if (v === "overview") params.delete("tab");
+    else params.set("tab", v);
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
 
   function openSession(id: number) {
