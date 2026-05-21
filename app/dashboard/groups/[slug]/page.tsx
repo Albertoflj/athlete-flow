@@ -4,7 +4,7 @@ import { AgeCategory } from "@/generated/prisma/enums";
 import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
-import { IconUsers, IconCalendar, IconActivity, IconAlertTriangle } from "@tabler/icons-react";
+import { IconUsers, IconCalendar, IconActivity, IconAlertTriangle, IconDownload } from "@tabler/icons-react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import AthleteRoster from "@/components/athletes/AthleteRoster";
 import NewSessionButton from "@/components/sessions/NewSessionButton";
@@ -135,7 +135,25 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
 
             {/* Quick stats + action */}
             <div className="flex items-center gap-6">
-            <NewSessionButton groupId={group.id} />
+            <div className="flex items-center gap-2">
+              <NewSessionButton groupId={group.id} />
+              <a
+                href={`/api/coach/groups/${slug}/export-pdf`}
+                download
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
+              >
+                <IconDownload size={13} />
+                PDF
+              </a>
+              <a
+                href={`/api/coach/groups/${slug}/export`}
+                download
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
+              >
+                <IconDownload size={13} />
+                Excel
+              </a>
+            </div>
             <div className="flex items-center gap-8 divide-x divide-af-border">
               {[
                 { icon: <IconUsers size={16} />, label: "Athletes", value: String(athletes.length) },

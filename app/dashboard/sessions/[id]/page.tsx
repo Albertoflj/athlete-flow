@@ -265,14 +265,24 @@ export default function SessionDetailPage() {
 
                   {/* Right: aggregate stats + export */}
                   <div className="flex flex-col items-end gap-5">
-                    <a
-                      href={`/api/coach/sessions/${session.id}/export`}
-                      download
-                      className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
-                    >
-                      <IconDownload size={13} />
-                      Export
-                    </a>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={`/api/coach/sessions/${session.id}/export-pdf`}
+                        download
+                        className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
+                      >
+                        <IconDownload size={13} />
+                        PDF
+                      </a>
+                      <a
+                        href={`/api/coach/sessions/${session.id}/export`}
+                        download
+                        className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
+                      >
+                        <IconDownload size={13} />
+                        Excel
+                      </a>
+                    </div>
                     <div className="flex items-center gap-0 divide-x divide-af-border">
                       {[
                         { label: "HR %",     value: fmt(session.avgHrPercent, "%", 0) },

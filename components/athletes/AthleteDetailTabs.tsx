@@ -623,7 +623,8 @@ function SeasonTab({ sessionRows, athleteId }: { sessionRows: SessionRow[]; athl
     TRAINING: "bg-blue-400", MATCH: "bg-violet-400", TEST: "bg-cyan-400",
   };
 
-  const exportUrl = `/api/coach/athletes/${athleteId}/export?season=${selectedSeason}`;
+  const exportXlsx = `/api/coach/athletes/${athleteId}/export?season=${selectedSeason}`;
+  const exportPdf = `/api/coach/athletes/${athleteId}/export-pdf?season=${selectedSeason}`;
 
   return (
     <div className="space-y-6">
@@ -641,13 +642,22 @@ function SeasonTab({ sessionRows, athleteId }: { sessionRows: SessionRow[]; athl
             ))}
           </select>
         </div>
-        <a
-          href={exportUrl}
-          download
-          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
-        >
-          Export Excel
-        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href={exportPdf}
+            download
+            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
+          >
+            Export PDF
+          </a>
+          <a
+            href={exportXlsx}
+            download
+            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest border border-af-border hover:border-af-accent/40 text-af-muted hover:text-af-accent px-4 py-2 rounded-xl transition-colors"
+          >
+            Export Excel
+          </a>
+        </div>
       </div>
 
       {rows.length === 0 ? (
