@@ -1090,9 +1090,16 @@ function NutritionTab({ athleteId }: { athleteId: number }) {
           </div>
 
           {/* Notes */}
-          <div className="bg-af-surface border border-af-border rounded-2xl p-5 space-y-2">
+          <div className="bg-af-surface border border-af-border rounded-2xl p-5 space-y-3">
             <p className="text-[0.65rem] font-semibold text-af-dim uppercase tracking-widest">Coach Notes</p>
-            <p className="text-sm text-af-muted leading-relaxed">{rec.notes}</p>
+            <ul className="space-y-2">
+              {rec.notes.split(/(?<=\.)\s+/).filter(Boolean).map((sentence: string, i: number) => (
+                <li key={i} className="flex gap-2 text-sm text-af-muted leading-relaxed">
+                  <span className="text-af-accent mt-1 shrink-0">&#8226;</span>
+                  <span>{sentence.trim()}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </>
       )}

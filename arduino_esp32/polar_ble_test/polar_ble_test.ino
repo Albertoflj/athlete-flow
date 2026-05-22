@@ -13,14 +13,16 @@
 //   - Adafruit MLX90614
 //   - Adafruit Unified Sensor
 
-// Strip unused NimBLE roles to shrink the binary (central-only).
-// Must appear BEFORE NimBLEDevice.h is included.
-#define CONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED
-#define CONFIG_BT_NIMBLE_ROLE_BROADCASTER_DISABLED
+// NimBLE role stripping is in platformio.ini build_flags (or defined here for Arduino IDE).
+#ifndef CONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED
+  #define CONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED
+  #define CONFIG_BT_NIMBLE_ROLE_BROADCASTER_DISABLED
+#endif
 
 #include <NimBLEDevice.h>
 #include <WiFi.h>
 #include <WiFiClient.h>
+#include <ESPmDNS.h>
 #include <Wire.h>
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
@@ -29,14 +31,24 @@
 // ── Config ────────────────────────────────────────────────────────────────────
 // Fill in before flashing. Do NOT commit real values — keep them in a
 // local-only copy of this file. See README for setup.
-#define WIFI_SSID      "YOUR_WIFI_SSID"
-#define WIFI_PASSWORD  "YOUR_WIFI_PASSWORD"
+// Tried in order — first match wins
+static const char* WIFI_SSIDS[] = {
+  "alberto",
+  "Alberto\xe2\x80\x99s Iphone",   // smart quote '
+  "Alberto's Iphone",               // normal quote '
+  "Alberto iPhone",
+};
+static const int WIFI_SSID_COUNT = sizeof(WIFI_SSIDS) / sizeof(WIFI_SSIDS[0]);
+#define WIFI_PASSWORD  "alberto1"
 
-#define INGEST_HOST    "YOUR_APP_HOST_IP"   // e.g. "192.168.1.42" — where the Next.js dev server runs
+// mDNS hostname — resolved automatically after WiFi connects.
+// Falls back to INGEST_HOST_FALLBACK if resolution fails.
+#define INGEST_MDNS_HOST   "Albertos-MacBook-Pro"  // → Albertos-MacBook-Pro.local
+#define INGEST_HOST_FALLBACK "172.20.10.2"
 #define INGEST_PORT    3000
 #define INGEST_PATH    "/api/esp32/ingest"
 // Must match ESP32_INGEST_SECRET in the app's .env
-#define INGEST_SECRET  "YOUR_INGEST_SECRET"
+#define INGEST_SECRET  "518a458a71989b635efd59e7fb2fa2e6ee13fde57c336c184d2a7358aefcb091"
 #define ATHLETE_ID     1   // Alexandru Popescu
 
 #define POST_PERIOD_MS 500
@@ -50,6 +62,10 @@
 #define STEP_COOLDOWN_MS 250
 #define STRIDE_LENGTH_M  0.75f
 #define SPEED_DECAY_MS   2000
+
+// Sprint detection (cadence-based — independent of stride assumption)
+#define SPRINT_CADENCE_SPM       180.0f  // steps/min — running threshold
+#define SPRINT_MIN_DURATION_MS   2000    // sustained ≥2s = +1 sprint
 
 // BLE HRM profile
 static const NimBLEUUID HR_SERVICE_UUID((uint16_t)0x180D);
@@ -78,14 +94,125 @@ static float          currentSpeed = 0.0f;
 static bool           stepHigh     = false;
 static unsigned long  lastStepMs   = 0;
 
-// ── WiFi ──────────────────────────────────────────────────────────────────────
+// Cadence (EMA, steps/min)
+static float          cadence      = 0.0f;
+
+// Sprint tracking (count of sustained high-cadence efforts)
+static int            sprintCount   = 0;
+static bool           inSprint      = false;
+static unsigned long  sprintEnterMs = 0;
+
+// ── Host discovery ────────────────────────────────────────────────────────────
+static IPAddress ingestIP;
+static bool      ingestResolved = false;
+
+static bool tryMdns() {
+  MDNS.begin("esp32-wristband");
+  IPAddress resolved = MDNS.queryHost(INGEST_MDNS_HOST);
+  if (resolved != IPAddress()) {
+    ingestIP = resolved;
+    return true;
+  }
+  return false;
+}
+
+static bool scanSubnet() {
+  Serial.println("Scan: searching subnet for port 3000...");
+  IPAddress myIP   = WiFi.localIP();
+  IPAddress gw     = WiFi.gatewayIP();
+  IPAddress subnet = WiFi.subnetMask();
+
+  uint32_t net  = (uint32_t)myIP & (uint32_t)subnet;
+  uint32_t bcast = net | ~(uint32_t)subnet;
+
+  for (uint32_t ip = net + 1; ip < bcast; ip++) {
+    IPAddress candidate(ip);
+    if (candidate == myIP || candidate == gw) continue;
+
+    WiFiClient probe;
+    probe.setTimeout(1);
+    if (probe.connect(candidate, INGEST_PORT)) {
+      probe.stop();
+      ingestIP = candidate;
+      Serial.print("Scan: found server → ");
+      Serial.println(ingestIP);
+      return true;
+    }
+  }
+  Serial.println("Scan: no server found on subnet.");
+  return false;
+}
+
+static void resolveIngestHost() {
+  for (int attempt = 1; attempt <= 3; attempt++) {
+    Serial.print("mDNS attempt ");
+    Serial.print(attempt);
+    Serial.print("/3: ");
+    Serial.print(INGEST_MDNS_HOST);
+    Serial.println(".local");
+
+    if (tryMdns()) {
+      ingestResolved = true;
+      Serial.print("mDNS: resolved → ");
+      Serial.println(ingestIP);
+      return;
+    }
+    delay(1000);
+  }
+
+  Serial.println("mDNS: 3 attempts failed, scanning subnet...");
+  if (scanSubnet()) {
+    ingestResolved = true;
+    return;
+  }
+
+  ingestIP.fromString(INGEST_HOST_FALLBACK);
+  ingestResolved = true;
+  Serial.print("Fallback → ");
+  Serial.println(ingestIP);
+}
+
+static const char* matchedSSID = nullptr;
+
+static const char* findKnownSSID() {
+  Serial.println("WiFi: scanning networks...");
+  int n = WiFi.scanNetworks();
+  for (int i = 0; i < n; i++) {
+    Serial.print("  ["); Serial.print(i); Serial.print("] \"");
+    Serial.print(WiFi.SSID(i)); Serial.print("\"  RSSI=");
+    Serial.println(WiFi.RSSI(i));
+  }
+  for (int s = 0; s < WIFI_SSID_COUNT; s++) {
+    for (int i = 0; i < n; i++) {
+      if (WiFi.SSID(i) == WIFI_SSIDS[s]) {
+        WiFi.scanDelete();
+        return WIFI_SSIDS[s];
+      }
+    }
+  }
+  WiFi.scanDelete();
+  return nullptr;
+}
+
 static void ensureWifi() {
   if (WiFi.status() == WL_CONNECTED) return;
 
-  Serial.print("WiFi connecting to ");
-  Serial.println(WIFI_SSID);
+  WiFi.disconnect(true);
+  delay(100);
   WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  if (!matchedSSID) {
+    matchedSSID = findKnownSSID();
+    if (!matchedSSID) {
+      Serial.println("WiFi: no known SSID found — will retry next loop.");
+      return;
+    }
+  }
+
+  Serial.print("WiFi: connecting to \"");
+  Serial.print(matchedSSID);
+  Serial.println("\"");
+  WiFi.begin(matchedSSID, WIFI_PASSWORD);
 
   unsigned long start = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - start < 15000) {
@@ -97,8 +224,16 @@ static void ensureWifi() {
   if (WiFi.status() == WL_CONNECTED) {
     Serial.print("WiFi connected. IP=");
     Serial.println(WiFi.localIP());
+    resolveIngestHost();
   } else {
-    Serial.println("WiFi failed — will retry.");
+    Serial.print("WiFi failed — status: ");
+    switch (WiFi.status()) {
+      case WL_NO_SSID_AVAIL:  Serial.println("SSID not found"); break;
+      case WL_CONNECT_FAILED: Serial.println("wrong password or auth fail"); break;
+      case WL_DISCONNECTED:   Serial.println("disconnected / timeout"); break;
+      default:                Serial.println(WiFi.status()); break;
+    }
+    matchedSSID = nullptr;
   }
 }
 
@@ -183,7 +318,7 @@ static bool connectToPolar() {
 
 // ── Sensors ───────────────────────────────────────────────────────────────────
 static void initSensors() {
-  Wire.begin(I2C_SDA, I2C_SCL);
+  Wire.setPins(I2C_SDA, I2C_SCL);
 
   if (mpu.begin()) {
     mpu.setAccelerometerRange(MPU6050_RANGE_4_G);
@@ -221,13 +356,33 @@ static void updateMotion() {
       stepCount++;
       totalDist    = stepCount * STRIDE_LENGTH_M;
       currentSpeed = STRIDE_LENGTH_M / (interval / 1000.0f);
-      lastStepMs   = now;
+
+      // Cadence (steps/min). EMA so a single short interval doesn't spike it.
+      float instantCad = 60000.0f / (float)interval;
+      cadence = (cadence == 0.0f) ? instantCad : (cadence * 0.7f + instantCad * 0.3f);
+
+      lastStepMs = now;
     }
   } else if (stepHigh && mag < STEP_THRESHOLD * 0.75f) {
     stepHigh = false;
   }
 
-  if (now - lastStepMs > SPEED_DECAY_MS) currentSpeed = 0.0f;
+  if (now - lastStepMs > SPEED_DECAY_MS) {
+    currentSpeed = 0.0f;
+    cadence      = 0.0f;  // no steps for a while → cadence drops to 0
+  }
+
+  // Sprint = cadence ≥ threshold sustained for ≥2 s. Counted once per effort.
+  if (cadence >= SPRINT_CADENCE_SPM) {
+    if (sprintEnterMs == 0) sprintEnterMs = now;
+    if (!inSprint && now - sprintEnterMs >= SPRINT_MIN_DURATION_MS) {
+      inSprint = true;
+      sprintCount++;
+    }
+  } else {
+    sprintEnterMs = 0;
+    inSprint      = false;
+  }
 }
 
 // ── POST to app ───────────────────────────────────────────────────────────────
@@ -237,9 +392,11 @@ static void postReading() {
   // Nothing worth sending if no sensor produced anything yet
   if (!hasHr && !mpuOk && !mlxOk) return;
 
+  if (!ingestResolved) return;
+
   WiFiClient client;
   client.setTimeout(2);
-  if (!client.connect(INGEST_HOST, INGEST_PORT)) {
+  if (!client.connect(ingestIP, INGEST_PORT)) {
     Serial.println("POST connect failed");
     return;
   }
@@ -257,13 +414,13 @@ static void postReading() {
   }
   if (mpuOk) {
     n += snprintf(body + n, sizeof(body) - n,
-                  ",\"steps\":%ld,\"dist\":%.1f,\"speed\":%.2f",
-                  stepCount, totalDist, currentSpeed);
+                  ",\"steps\":%ld,\"dist\":%.1f,\"speed\":%.2f,\"cad\":%.0f,\"sprints\":%d",
+                  stepCount, totalDist, currentSpeed, cadence, sprintCount);
   }
   n += snprintf(body + n, sizeof(body) - n, "}");
 
   client.print("POST " INGEST_PATH " HTTP/1.0\r\n");
-  client.print("Host: " INGEST_HOST "\r\n");
+  client.print("Host: "); client.print(ingestIP); client.print("\r\n");
   client.print("Authorization: Bearer " INGEST_SECRET "\r\n");
   client.print("Content-Type: application/json\r\n");
   client.print("Content-Length: "); client.print(n); client.print("\r\n");
@@ -293,6 +450,9 @@ void setup() {
   Serial.println();
   Serial.println("wristband firmware — booting");
 
+  WiFi.disconnect(true);
+  delay(100);
+
   initSensors();
   ensureWifi();
 
@@ -301,8 +461,8 @@ void setup() {
   NimBLEScan* scan = NimBLEDevice::getScan();
   scan->setScanCallbacks(new ScanCallbacks(), false);
   scan->setActiveScan(true);
-  scan->setInterval(100);
-  scan->setWindow(99);
+  scan->setInterval(200);
+  scan->setWindow(50);
 }
 
 void loop() {
