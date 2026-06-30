@@ -558,7 +558,9 @@ export default function AthleteDetailTabs({
         <NutritionTab athleteId={athleteId} />
       </TabsContent>
 
-      <TabsContent value="live">
+      {/* forceMount keeps the live panel (SSE + in-progress training) alive
+          across tab switches; Radix sets `hidden` when inactive. */}
+      <TabsContent value="live" forceMount className="data-[state=inactive]:hidden">
         <LiveTrainingPanel athleteId={athleteId} />
       </TabsContent>
     </Tabs>

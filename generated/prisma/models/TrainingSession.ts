@@ -52,6 +52,7 @@ export type TrainingSessionSumAggregateOutputType = {
 
 export type TrainingSessionMinAggregateOutputType = {
   id: number | null
+  clientSessionId: string | null
   groupId: number | null
   type: $Enums.SessionType | null
   date: Date | null
@@ -73,6 +74,7 @@ export type TrainingSessionMinAggregateOutputType = {
 
 export type TrainingSessionMaxAggregateOutputType = {
   id: number | null
+  clientSessionId: string | null
   groupId: number | null
   type: $Enums.SessionType | null
   date: Date | null
@@ -94,6 +96,7 @@ export type TrainingSessionMaxAggregateOutputType = {
 
 export type TrainingSessionCountAggregateOutputType = {
   id: number
+  clientSessionId: number
   groupId: number
   type: number
   date: number
@@ -141,6 +144,7 @@ export type TrainingSessionSumAggregateInputType = {
 
 export type TrainingSessionMinAggregateInputType = {
   id?: true
+  clientSessionId?: true
   groupId?: true
   type?: true
   date?: true
@@ -162,6 +166,7 @@ export type TrainingSessionMinAggregateInputType = {
 
 export type TrainingSessionMaxAggregateInputType = {
   id?: true
+  clientSessionId?: true
   groupId?: true
   type?: true
   date?: true
@@ -183,6 +188,7 @@ export type TrainingSessionMaxAggregateInputType = {
 
 export type TrainingSessionCountAggregateInputType = {
   id?: true
+  clientSessionId?: true
   groupId?: true
   type?: true
   date?: true
@@ -291,6 +297,7 @@ export type TrainingSessionGroupByArgs<ExtArgs extends runtime.Types.Extensions.
 
 export type TrainingSessionGroupByOutputType = {
   id: number
+  clientSessionId: string | null
   groupId: number
   type: $Enums.SessionType
   date: Date
@@ -335,6 +342,7 @@ export type TrainingSessionWhereInput = {
   OR?: Prisma.TrainingSessionWhereInput[]
   NOT?: Prisma.TrainingSessionWhereInput | Prisma.TrainingSessionWhereInput[]
   id?: Prisma.IntFilter<"TrainingSession"> | number
+  clientSessionId?: Prisma.StringNullableFilter<"TrainingSession"> | string | null
   groupId?: Prisma.IntFilter<"TrainingSession"> | number
   type?: Prisma.EnumSessionTypeFilter<"TrainingSession"> | $Enums.SessionType
   date?: Prisma.DateTimeFilter<"TrainingSession"> | Date | string
@@ -359,6 +367,7 @@ export type TrainingSessionWhereInput = {
 
 export type TrainingSessionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  clientSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
   groupId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   date?: Prisma.SortOrder
@@ -383,6 +392,7 @@ export type TrainingSessionOrderByWithRelationInput = {
 
 export type TrainingSessionWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  clientSessionId?: string
   AND?: Prisma.TrainingSessionWhereInput | Prisma.TrainingSessionWhereInput[]
   OR?: Prisma.TrainingSessionWhereInput[]
   NOT?: Prisma.TrainingSessionWhereInput | Prisma.TrainingSessionWhereInput[]
@@ -406,10 +416,11 @@ export type TrainingSessionWhereUniqueInput = Prisma.AtLeast<{
   group?: Prisma.XOR<Prisma.GroupScalarRelationFilter, Prisma.GroupWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   athleteData?: Prisma.AthleteSessionDataListRelationFilter
-}, "id">
+}, "id" | "clientSessionId">
 
 export type TrainingSessionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  clientSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
   groupId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   date?: Prisma.SortOrder
@@ -439,6 +450,7 @@ export type TrainingSessionScalarWhereWithAggregatesInput = {
   OR?: Prisma.TrainingSessionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.TrainingSessionScalarWhereWithAggregatesInput | Prisma.TrainingSessionScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"TrainingSession"> | number
+  clientSessionId?: Prisma.StringNullableWithAggregatesFilter<"TrainingSession"> | string | null
   groupId?: Prisma.IntWithAggregatesFilter<"TrainingSession"> | number
   type?: Prisma.EnumSessionTypeWithAggregatesFilter<"TrainingSession"> | $Enums.SessionType
   date?: Prisma.DateTimeWithAggregatesFilter<"TrainingSession"> | Date | string
@@ -459,6 +471,7 @@ export type TrainingSessionScalarWhereWithAggregatesInput = {
 }
 
 export type TrainingSessionCreateInput = {
+  clientSessionId?: string | null
   type: $Enums.SessionType
   date: Date | string
   duration: number
@@ -481,6 +494,7 @@ export type TrainingSessionCreateInput = {
 
 export type TrainingSessionUncheckedCreateInput = {
   id?: number
+  clientSessionId?: string | null
   groupId: number
   type: $Enums.SessionType
   date: Date | string
@@ -502,6 +516,7 @@ export type TrainingSessionUncheckedCreateInput = {
 }
 
 export type TrainingSessionUpdateInput = {
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duration?: Prisma.IntFieldUpdateOperationsInput | number
@@ -524,6 +539,7 @@ export type TrainingSessionUpdateInput = {
 
 export type TrainingSessionUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -546,6 +562,7 @@ export type TrainingSessionUncheckedUpdateInput = {
 
 export type TrainingSessionCreateManyInput = {
   id?: number
+  clientSessionId?: string | null
   groupId: number
   type: $Enums.SessionType
   date: Date | string
@@ -566,6 +583,7 @@ export type TrainingSessionCreateManyInput = {
 }
 
 export type TrainingSessionUpdateManyMutationInput = {
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duration?: Prisma.IntFieldUpdateOperationsInput | number
@@ -585,6 +603,7 @@ export type TrainingSessionUpdateManyMutationInput = {
 
 export type TrainingSessionUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -616,6 +635,7 @@ export type TrainingSessionOrderByRelationAggregateInput = {
 
 export type TrainingSessionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientSessionId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   date?: Prisma.SortOrder
@@ -649,6 +669,7 @@ export type TrainingSessionAvgOrderByAggregateInput = {
 
 export type TrainingSessionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientSessionId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   date?: Prisma.SortOrder
@@ -670,6 +691,7 @@ export type TrainingSessionMaxOrderByAggregateInput = {
 
 export type TrainingSessionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientSessionId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   date?: Prisma.SortOrder
@@ -821,6 +843,7 @@ export type TrainingSessionUpdateOneRequiredWithoutAthleteDataNestedInput = {
 }
 
 export type TrainingSessionCreateWithoutCreatedByInput = {
+  clientSessionId?: string | null
   type: $Enums.SessionType
   date: Date | string
   duration: number
@@ -842,6 +865,7 @@ export type TrainingSessionCreateWithoutCreatedByInput = {
 
 export type TrainingSessionUncheckedCreateWithoutCreatedByInput = {
   id?: number
+  clientSessionId?: string | null
   groupId: number
   type: $Enums.SessionType
   date: Date | string
@@ -892,6 +916,7 @@ export type TrainingSessionScalarWhereInput = {
   OR?: Prisma.TrainingSessionScalarWhereInput[]
   NOT?: Prisma.TrainingSessionScalarWhereInput | Prisma.TrainingSessionScalarWhereInput[]
   id?: Prisma.IntFilter<"TrainingSession"> | number
+  clientSessionId?: Prisma.StringNullableFilter<"TrainingSession"> | string | null
   groupId?: Prisma.IntFilter<"TrainingSession"> | number
   type?: Prisma.EnumSessionTypeFilter<"TrainingSession"> | $Enums.SessionType
   date?: Prisma.DateTimeFilter<"TrainingSession"> | Date | string
@@ -912,6 +937,7 @@ export type TrainingSessionScalarWhereInput = {
 }
 
 export type TrainingSessionCreateWithoutGroupInput = {
+  clientSessionId?: string | null
   type: $Enums.SessionType
   date: Date | string
   duration: number
@@ -933,6 +959,7 @@ export type TrainingSessionCreateWithoutGroupInput = {
 
 export type TrainingSessionUncheckedCreateWithoutGroupInput = {
   id?: number
+  clientSessionId?: string | null
   type: $Enums.SessionType
   date: Date | string
   duration: number
@@ -979,6 +1006,7 @@ export type TrainingSessionUpdateManyWithWhereWithoutGroupInput = {
 }
 
 export type TrainingSessionCreateWithoutAthleteDataInput = {
+  clientSessionId?: string | null
   type: $Enums.SessionType
   date: Date | string
   duration: number
@@ -1000,6 +1028,7 @@ export type TrainingSessionCreateWithoutAthleteDataInput = {
 
 export type TrainingSessionUncheckedCreateWithoutAthleteDataInput = {
   id?: number
+  clientSessionId?: string | null
   groupId: number
   type: $Enums.SessionType
   date: Date | string
@@ -1036,6 +1065,7 @@ export type TrainingSessionUpdateToOneWithWhereWithoutAthleteDataInput = {
 }
 
 export type TrainingSessionUpdateWithoutAthleteDataInput = {
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duration?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1057,6 +1087,7 @@ export type TrainingSessionUpdateWithoutAthleteDataInput = {
 
 export type TrainingSessionUncheckedUpdateWithoutAthleteDataInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1078,6 +1109,7 @@ export type TrainingSessionUncheckedUpdateWithoutAthleteDataInput = {
 
 export type TrainingSessionCreateManyCreatedByInput = {
   id?: number
+  clientSessionId?: string | null
   groupId: number
   type: $Enums.SessionType
   date: Date | string
@@ -1097,6 +1129,7 @@ export type TrainingSessionCreateManyCreatedByInput = {
 }
 
 export type TrainingSessionUpdateWithoutCreatedByInput = {
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duration?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1118,6 +1151,7 @@ export type TrainingSessionUpdateWithoutCreatedByInput = {
 
 export type TrainingSessionUncheckedUpdateWithoutCreatedByInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1139,6 +1173,7 @@ export type TrainingSessionUncheckedUpdateWithoutCreatedByInput = {
 
 export type TrainingSessionUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1159,6 +1194,7 @@ export type TrainingSessionUncheckedUpdateManyWithoutCreatedByInput = {
 
 export type TrainingSessionCreateManyGroupInput = {
   id?: number
+  clientSessionId?: string | null
   type: $Enums.SessionType
   date: Date | string
   duration: number
@@ -1178,6 +1214,7 @@ export type TrainingSessionCreateManyGroupInput = {
 }
 
 export type TrainingSessionUpdateWithoutGroupInput = {
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duration?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1199,6 +1236,7 @@ export type TrainingSessionUpdateWithoutGroupInput = {
 
 export type TrainingSessionUncheckedUpdateWithoutGroupInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duration?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1220,6 +1258,7 @@ export type TrainingSessionUncheckedUpdateWithoutGroupInput = {
 
 export type TrainingSessionUncheckedUpdateManyWithoutGroupInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumSessionTypeFieldUpdateOperationsInput | $Enums.SessionType
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duration?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1271,6 +1310,7 @@ export type TrainingSessionCountOutputTypeCountAthleteDataArgs<ExtArgs extends r
 
 export type TrainingSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  clientSessionId?: boolean
   groupId?: boolean
   type?: boolean
   date?: boolean
@@ -1296,6 +1336,7 @@ export type TrainingSessionSelect<ExtArgs extends runtime.Types.Extensions.Inter
 
 export type TrainingSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  clientSessionId?: boolean
   groupId?: boolean
   type?: boolean
   date?: boolean
@@ -1319,6 +1360,7 @@ export type TrainingSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
 
 export type TrainingSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  clientSessionId?: boolean
   groupId?: boolean
   type?: boolean
   date?: boolean
@@ -1342,6 +1384,7 @@ export type TrainingSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
 
 export type TrainingSessionSelectScalar = {
   id?: boolean
+  clientSessionId?: boolean
   groupId?: boolean
   type?: boolean
   date?: boolean
@@ -1361,7 +1404,7 @@ export type TrainingSessionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TrainingSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "groupId" | "type" | "date" | "duration" | "context" | "temperature" | "weatherCondition" | "notes" | "avgCardioLoad" | "avgMuscleLoad" | "avgHrPercent" | "avgDistance" | "avgHrv" | "staffConclusions" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["trainingSession"]>
+export type TrainingSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientSessionId" | "groupId" | "type" | "date" | "duration" | "context" | "temperature" | "weatherCondition" | "notes" | "avgCardioLoad" | "avgMuscleLoad" | "avgHrPercent" | "avgDistance" | "avgHrv" | "staffConclusions" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["trainingSession"]>
 export type TrainingSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1386,6 +1429,7 @@ export type $TrainingSessionPayload<ExtArgs extends runtime.Types.Extensions.Int
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    clientSessionId: string | null
     groupId: number
     type: $Enums.SessionType
     date: Date
@@ -1830,6 +1874,7 @@ export interface Prisma__TrainingSessionClient<T, Null = never, ExtArgs extends 
  */
 export interface TrainingSessionFieldRefs {
   readonly id: Prisma.FieldRef<"TrainingSession", 'Int'>
+  readonly clientSessionId: Prisma.FieldRef<"TrainingSession", 'String'>
   readonly groupId: Prisma.FieldRef<"TrainingSession", 'Int'>
   readonly type: Prisma.FieldRef<"TrainingSession", 'SessionType'>
   readonly date: Prisma.FieldRef<"TrainingSession", 'DateTime'>

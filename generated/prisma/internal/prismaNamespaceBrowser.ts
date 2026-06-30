@@ -188,6 +188,7 @@ export type GroupScalarFieldEnum = (typeof GroupScalarFieldEnum)[keyof typeof Gr
 
 export const TrainingSessionScalarFieldEnum = {
   id: 'id',
+  clientSessionId: 'clientSessionId',
   groupId: 'groupId',
   type: 'type',
   date: 'date',
