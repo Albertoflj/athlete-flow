@@ -1,6 +1,8 @@
 // In-process pub/sub for ESP32 ingest → SSE fan-out.
 // Keyed by athleteId. Dev-mode HMR safe via globalThis pin.
 
+import { touch } from '@/lib/presence';
+
 export type Esp32Reading = {
   athleteId: number;
   hr?: number;
@@ -31,6 +33,8 @@ export function publish(reading: Esp32Reading) {
   bus.latest.set(reading.athleteId, reading);
   const subs = bus.listeners.get(reading.athleteId);
   if (subs) for (const fn of subs) fn(reading);
+  // Keep training presence fresh as long as the device is streaming.
+  touch(reading.athleteId);
 }
 
 export function subscribe(athleteId: number, fn: Listener): () => void {

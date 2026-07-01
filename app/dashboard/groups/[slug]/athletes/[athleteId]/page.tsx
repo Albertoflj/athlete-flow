@@ -182,6 +182,7 @@ export default async function AthleteDetailPage({
         {/* ── Tabbed content ── */}
         <AthleteDetailTabs
           athleteId={athlete.id}
+          spectator={session.user.id !== athlete.userId}
           chartData={chartData}
           measurements={serializedMeasurements}
           actualAge={actualAgeNum}

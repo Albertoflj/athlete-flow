@@ -175,7 +175,13 @@ function LiveChart({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) {
+export default function LiveTrainingPanel({
+  athleteId,
+  spectator = false,
+}: {
+  athleteId: number;
+  spectator?: boolean;
+}) {
   const [phase, setPhase] = useState<Phase>("connecting");
 
   // Live training data
@@ -183,6 +189,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
   const [tempReadings, setTempReadings] = useState<Reading[]>([]);
   const [steps, setSteps] = useState(0);
   const [dist, setDist] = useState(0);
+  const [currentSpeed, setCurrentSpeed] = useState(0);
   const [startTime, setStartTime] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [savedStats, setSavedStats] = useState<SavedStats | null>(null);
@@ -249,6 +256,25 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     lastCheckpointAtRef.current = 0;
   }, [athleteId]);
 
+  // ── Training-presence broadcast (athlete recorder only) ──────────────────
+  // Lets a coach spectating this athlete's detail page see a live "training"
+  // badge. Fire-and-forget; never blocks or breaks the save path.
+  const broadcastPresence = useCallback(
+    (status: "training" | "idle") => {
+      if (spectator || typeof window === "undefined") return;
+      const body =
+        status === "training"
+          ? { athleteId, status, sessionId: sessionIdRef.current }
+          : { athleteId, status };
+      fetch("/api/esp32/presence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }).catch(() => {});
+    },
+    [athleteId, spectator],
+  );
+
   // ── Append a reading to the rolling window + full-session accumulator ────
 
   const pushReading = useCallback(
@@ -284,8 +310,11 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
       }
       if (typeof data.steps === "number") setSteps(data.steps);
       if (typeof data.dist === "number") setDist(data.dist);
-      if (typeof data.speed === "number" && data.speed > 0 && phaseRef.current === "training") {
-        allSpeedRef.current.push(data.speed);
+      if (typeof data.speed === "number") {
+        setCurrentSpeed(data.speed);
+        if (data.speed > 0 && phaseRef.current === "training") {
+          allSpeedRef.current.push(data.speed);
+        }
       }
 
       // Persist progress (throttled) so a refresh / close can resume.
@@ -343,6 +372,15 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     return () => clearInterval(id);
   }, []);
 
+  // ── Presence heartbeat — keep the coach's "training" badge alive ─────────
+  useEffect(() => {
+    if (spectator || phase !== "training") return;
+    const id = setInterval(() => {
+      if (phaseRef.current === "training") broadcastPresence("training");
+    }, 5_000);
+    return () => clearInterval(id);
+  }, [spectator, phase, broadcastPresence]);
+
   // ── Stop & save ──────────────────────────────────────────────────────────
 
   // Attempt (or re-attempt) the POST for the currently pending session.
@@ -393,6 +431,9 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     phaseRef.current = "saving";
     setPhase("saving");
 
+    // Training ended (manual or watchdog auto-stop) — clear the coach's badge.
+    broadcastPresence("idle");
+
     const hr = allHrRef.current;
     const temp = allTempRef.current;
 
@@ -407,9 +448,10 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
 
     pendingSaveRef.current = { startTime: startTimeRef.current, endTime, stats };
     await attemptSave();
-  }, [attemptSave]);
+  }, [attemptSave, broadcastPresence]);
 
   const dismissDone = useCallback(() => {
+    broadcastPresence("idle");
     setSavedStats(null);
     setResumed(false);
     setSaveError(false);
@@ -418,7 +460,7 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     clearCheckpoint();
     const live = lastSeenRef.current != null && Date.now() - lastSeenRef.current < OFFLINE_WARN_MS;
     setPhase(live ? "online" : "connecting");
-  }, [clearCheckpoint]);
+  }, [clearCheckpoint, broadcastPresence]);
 
   // Bridge for the offline watchdog (defined before stopTraining exists)
   const autoStopTrainingRef = useRef<() => void>(() => {});
@@ -451,14 +493,18 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     lastCheckpointAtRef.current = 0;
     saveCheckpoint();
 
+    // Tell the coach's spectator view this athlete just started training.
+    broadcastPresence("training");
+
     elapsedRef.current = setInterval(() => {
       setElapsed(Math.floor((Date.now() - now) / 1000));
     }, 1000);
-  }, [deviceOnline, saveCheckpoint]);
+  }, [deviceOnline, saveCheckpoint, broadcastPresence]);
 
   // ── Resume an in-progress session from a checkpoint (mount) ───────────────
 
   useEffect(() => {
+    if (spectator) return;
     const cp = loadCheckpoint(athleteId);
     if (!cp) return;
 
@@ -486,6 +532,9 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
     setResumed(true);
     setPhase("training");
 
+    // Resumed session re-enters training — re-announce presence to the coach.
+    broadcastPresence("training");
+
     if (elapsedRef.current) clearInterval(elapsedRef.current);
     elapsedRef.current = setInterval(() => {
       setElapsed(Math.floor((Date.now() - cp.startTime) / 1000));
@@ -497,13 +546,13 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
         elapsedRef.current = null;
       }
     };
-  }, [athleteId, clearCheckpoint]);
+  }, [athleteId, clearCheckpoint, spectator, broadcastPresence]);
 
   // ── Save-on-close safety net ──────────────────────────────────────────────
   // Tab-switch / hidden → checkpoint only (the user may return & resume).
   // Real unload → beacon-save the session + clear the checkpoint (no resume).
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (spectator || typeof window === "undefined") return;
 
     const onVisibility = () => {
       if (document.visibilityState === "hidden" && phaseRef.current === "training") {
@@ -516,6 +565,16 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
       saveCheckpoint();
       // bfcache restore (persisted) — keep the checkpoint, don't persist server-side.
       if (e.persisted) return;
+
+      // Real unload while training — clear the coach's live badge.
+      try {
+        navigator.sendBeacon(
+          "/api/esp32/presence",
+          new Blob([JSON.stringify({ athleteId, status: "idle" })], { type: "application/json" }),
+        );
+      } catch {
+        // best effort
+      }
 
       const hr = allHrRef.current;
       const temp = allTempRef.current;
@@ -549,13 +608,16 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
     };
-  }, [athleteId, saveCheckpoint, clearCheckpoint]);
+  }, [athleteId, saveCheckpoint, clearCheckpoint, spectator]);
 
   // Cleanup on unmount — flush a checkpoint if still training (covers SPA nav).
-  useEffect(() => () => {
-    if (elapsedRef.current) clearInterval(elapsedRef.current);
-    if (phaseRef.current === "training") saveCheckpoint();
-  }, [saveCheckpoint]);
+  useEffect(() => {
+    if (spectator) return;
+    return () => {
+      if (elapsedRef.current) clearInterval(elapsedRef.current);
+      if (phaseRef.current === "training") saveCheckpoint();
+    };
+  }, [saveCheckpoint, spectator]);
 
   // ── Derived values ───────────────────────────────────────────────────────
 
@@ -563,6 +625,67 @@ export default function LiveTrainingPanel({ athleteId }: { athleteId: number }) 
   const silentFor = lastSeen == null ? null : nowTick - lastSeen;
 
   // ── Render ───────────────────────────────────────────────────────────────
+
+  // Coach spectator — read-only live view. No controls, no presence, no save.
+  if (spectator) {
+    const currentHr = hrReadings.at(-1)?.value ?? null;
+    const currentTemp = tempReadings.at(-1)?.value ?? null;
+    const spectatorStart = hrReadings[0]?.time ?? tempReadings[0]?.time ?? nowTick;
+
+    return (
+      <div className="space-y-3">
+        <div className="bg-af-surface border border-af-border rounded-xl px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-2">
+            {deviceOnline ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                <span className="text-sm font-semibold text-green-400">● LIVE</span>
+              </>
+            ) : (
+              <>
+                <span className="w-2 h-2 rounded-full bg-af-border" />
+                <span className="text-sm text-af-dim">Fără date live</span>
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-6 text-sm">
+            {currentHr != null && (
+              <span className="text-red-400 font-semibold">{currentHr.toFixed(0)} bpm</span>
+            )}
+            {currentTemp != null && (
+              <span className="text-amber-400 font-semibold">{currentTemp.toFixed(1)} °C</span>
+            )}
+            {steps > 0 && (
+              <span className="text-sky-400 font-semibold">{steps} steps</span>
+            )}
+            {dist > 0 && (
+              <span className="text-sky-300 font-semibold">{(dist / 1000).toFixed(2)} km</span>
+            )}
+            {currentSpeed > 0 && (
+              <span className="text-sky-200 font-semibold">{currentSpeed.toFixed(1)} m/s</span>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <LiveChart
+            readings={hrReadings}
+            startTime={spectatorStart}
+            color="#f87171"
+            unit=" bpm"
+            label="Heart Rate (bpm) — last 30 s"
+          />
+          <LiveChart
+            readings={tempReadings}
+            startTime={spectatorStart}
+            color="#fbbf24"
+            unit="°C"
+            label="Body Temperature (°C) — last 30 s"
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (phase === "connecting") {
     return (

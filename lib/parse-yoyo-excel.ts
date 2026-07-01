@@ -74,7 +74,7 @@ export function parseDatetimeString(raw: string): {
 
 // ─── Age category from sheet name ─────────────────────────────────────────────
 
-const VALID_AGE_CATEGORIES = new Set(["U15", "U17", "U19", "SENIOR"]);
+const VALID_AGE_CATEGORIES = new Set(["U13", "U15", "U17", "U19", "SENIOR"]);
 
 export function parseAgeCategory(sheetName: string): string | null {
   const match = sheetName.match(/U(\d+)/i);

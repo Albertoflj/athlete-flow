@@ -6,6 +6,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { IconUpload, IconUsers, IconCalendar, IconChevronRight, IconAlertTriangle } from "@tabler/icons-react";
 import { DashboardHeader } from "./DashboardHeader";
 import ImportSessionModal from "@/components/import/ImportSessionModal";
+import CoachChatbot from "@/components/chatbot/CoachChatbot";
+import { useCoachLive } from "@/lib/use-coach-live";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -29,6 +31,9 @@ type ActivitySession = {
 
 type SessionUser = { name: string | null; email: string };
 interface CoachViewProps { user: SessionUser; }
+
+// athleteId → display name + group slug, used to label/link live entries
+type AthleteMeta = { name: string; slug: string };
 
 // ─── Category config ──────────────────────────────────────────────────────────
 
@@ -124,6 +129,9 @@ export default function CoachView({ user }: CoachViewProps) {
   const [activity, setActivity] = useState<ActivitySession[]>([]);
   const [loading, setLoading] = useState(true);
   const [importOpen, setImportOpen] = useState(false);
+  const [athleteMeta, setAthleteMeta] = useState<Map<number, AthleteMeta>>(new Map());
+
+  const { liveList } = useCoachLive();
 
   useEffect(() => {
     Promise.all([
@@ -137,6 +145,35 @@ export default function CoachView({ user }: CoachViewProps) {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  // Build an athleteId → { name, slug } lookup so live entries (which only carry
+  // athleteId) can be labelled and deep-linked. One fetch per group; groups are few.
+  useEffect(() => {
+    if (groups.length === 0) return;
+    let cancelled = false;
+
+    Promise.all(
+      groups.map((g) =>
+        fetch(`/api/coach/athletes?groupId=${g.id}`)
+          .then((r) => r.json())
+          .then((data) => ({ slug: g.ageCategory.toLowerCase(), athletes: data.athletes ?? [] }))
+          .catch(() => ({ slug: g.ageCategory.toLowerCase(), athletes: [] as { id: number; name: string }[] })),
+      ),
+    ).then((results) => {
+      if (cancelled) return;
+      const map = new Map<number, AthleteMeta>();
+      for (const { slug, athletes } of results) {
+        for (const a of athletes as { id: number; name: string }[]) {
+          map.set(a.id, { name: a.name, slug });
+        }
+      }
+      setAthleteMeta(map);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [groups]);
 
   const totalAthletes = groups.reduce((sum, g) => sum + g._count.athletes, 0);
   const totalAtRisk   = groups.reduce((sum, g) => sum + (g.alertCounts?.atRisk ?? 0), 0);
@@ -225,6 +262,45 @@ export default function CoachView({ user }: CoachViewProps) {
           </div>
         )}
 
+        {/* Training-now strip */}
+        {liveList.length > 0 && (
+          <div className="mb-8">
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-af-dim uppercase tracking-widest mb-3">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
+              </span>
+              Se antrenează acum · {liveList.length}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {liveList.map((entry) => {
+                const info = athleteMeta.get(entry.athleteId);
+                const label = info?.name || `Atlet #${entry.athleteId}`;
+                const chip = (
+                  <span className="inline-flex items-center gap-2 bg-af-surface border border-green-400/20 rounded-xl pl-2.5 pr-3 py-1.5 text-sm transition-colors hover:border-green-400/40">
+                    <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse shrink-0" />
+                    <span className="font-medium text-af-text truncate max-w-[10rem]">{label}</span>
+                    {typeof entry.hr === "number" && (
+                      <span className="text-xs text-green-400 tabular-nums">{entry.hr} bpm</span>
+                    )}
+                  </span>
+                );
+                return info ? (
+                  <Link
+                    key={entry.athleteId}
+                    href={`/dashboard/groups/${info.slug}/athletes/${entry.athleteId}?tab=live`}
+                    className="block"
+                  >
+                    {chip}
+                  </Link>
+                ) : (
+                  <div key={entry.athleteId}>{chip}</div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <ImportSessionModal open={importOpen} onClose={() => setImportOpen(false)} />
 
 
@@ -290,6 +366,8 @@ export default function CoachView({ user }: CoachViewProps) {
           </>
         )}
       </div>
+
+      <CoachChatbot />
     </main>
   );
 }

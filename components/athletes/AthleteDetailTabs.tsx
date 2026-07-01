@@ -43,6 +43,7 @@ type Props = {
   actualAge?: number;
   sessionRows: SessionRow[];
   latestSession: SessionRow | null;
+  spectator?: boolean;
 };
 
 // ─── Design maps ─────────────────────────────────────────────────────────────
@@ -468,6 +469,7 @@ export default function AthleteDetailTabs({
   actualAge,
   sessionRows,
   latestSession,
+  spectator = false,
 }: Props) {
   // Tab state is derived from the URL (?tab=...) so it survives refresh and
   // can be linked directly. "overview" is the default and is omitted from the URL.
@@ -561,7 +563,7 @@ export default function AthleteDetailTabs({
       {/* forceMount keeps the live panel (SSE + in-progress training) alive
           across tab switches; Radix sets `hidden` when inactive. */}
       <TabsContent value="live" forceMount className="data-[state=inactive]:hidden">
-        <LiveTrainingPanel athleteId={athleteId} />
+        <LiveTrainingPanel athleteId={athleteId} spectator={spectator} />
       </TabsContent>
     </Tabs>
   );

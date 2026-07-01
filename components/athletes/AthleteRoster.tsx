@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { IconChevronRight, IconUsers, IconSearch, IconX } from "@tabler/icons-react";
+import { useCoachLive } from "@/lib/use-coach-live";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -48,6 +49,7 @@ function getAge(dob: Date | null): string {
 export default function AthleteRoster({ athletes, slug, meta }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [alertFilter, setAlertFilter] = useState("ALL");
+  const { liveById } = useCoachLive();
 
   const filteredAthletes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -123,8 +125,12 @@ export default function AthleteRoster({ athletes, slug, meta }: Props) {
           {filteredAthletes.map((a) => {
             const latestData = a.sessionData[0];
             const alertM = latestData?.alertLevel ? alertMeta[latestData.alertLevel] : null;
+            const live = liveById.get(a.id);
+            const href = live
+              ? `/dashboard/groups/${slug}/athletes/${a.id}?tab=live`
+              : `/dashboard/groups/${slug}/athletes/${a.id}`;
             return (
-              <Link key={a.id} href={`/dashboard/groups/${slug}/athletes/${a.id}`} className="block group/row">
+              <Link key={a.id} href={href} className="block group/row">
                 <div className="bg-af-surface border border-af-border rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 transition-colors hover:border-af-border-strong">
                   {/* Avatar + name */}
                   <div className="flex items-center gap-3 min-w-0">
@@ -139,6 +145,16 @@ export default function AthleteRoster({ athletes, slug, meta }: Props) {
 
                   {/* Right: unseen condition dot + alert + chevron */}
                   <div className="flex items-center gap-2 shrink-0">
+                    {live && (
+                      <span
+                        title="În antrenament acum"
+                        className="inline-flex items-center gap-1 text-[0.65rem] font-medium px-2 py-0.5 rounded-md border text-green-400 bg-green-400/10 border-green-400/20"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+                        LIVE
+                        {typeof live.hr === "number" && <span className="tabular-nums">{live.hr} bpm</span>}
+                      </span>
+                    )}
                     {a.conditions.length > 0 && (
                       <span title="Unseen condition report" className="w-2 h-2 rounded-full bg-af-accent animate-pulse" />
                     )}
