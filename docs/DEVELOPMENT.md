@@ -36,6 +36,12 @@ Paste the first value into `BETTER_AUTH_SECRET` and the second into
 `ESP32_INGEST_SECRET`. The remaining defaults (Postgres URL,
 `BETTER_AUTH_URL=http://localhost:3000`) work out of the box.
 
+**Optional — AI features.** The coach chatbot and the AI nutrition
+recommendations call the Anthropic API. To enable them, put an API key from
+<https://console.anthropic.com> into `ANTHROPIC_API_KEY`. Without it the app
+still runs: the chatbot answers "AI assistant not configured" and nutrition
+falls back to rule-based recommendations.
+
 ## 2. Start the stack
 
 ```bash
@@ -49,7 +55,6 @@ Services:
 | `db` | 5432 | PostgreSQL 16 |
 | `app` | 3000 | Next.js dev server |
 | `studio` | 5555 | Prisma Studio (optional visual DB inspector) |
-| `python-service` | 8000 | Legacy BLE/serial bridge — not required, safe to ignore |
 
 The Next.js container auto-installs dependencies on first boot. Watch the
 logs:
@@ -85,6 +90,18 @@ docker compose exec -T db psql -U postgres -d athlete_flow < prisma/seed.sql
 
 The SQL dump is a snapshot of option A applied against an empty database. It
 uses `DROP TABLE IF EXISTS … CASCADE` so it is safe to re-run.
+
+### Option C — larger presentation dataset
+
+```bash
+docker compose exec app npx prisma db push
+docker compose exec app npx tsx prisma/seed-presentation.ts
+```
+
+Builds a richer demo database: 6 groups, ~32 athletes, 90 days of sessions,
+wellness reports, nutrition recommendations, and unread coach notifications.
+It **wipes** existing domain data (sessions, athletes, groups, measurements)
+before seeding.
 
 ## 4. Log in
 
@@ -142,6 +159,22 @@ docker compose exec app npm test
 Vitest runs the unit suite under `__tests__/`. No live DB required — the
 tests mock Prisma.
 
+### Simulate the wristband
+
+To test the live training panel without hardware, run the fake feed on the
+host while the app is up:
+
+```bash
+node fake-live-feed.mjs              # athleteId=1, http://localhost:3000
+ATHLETE_ID=3 node fake-live-feed.mjs # another athlete
+```
+
+It POSTs synthetic heart rate, temperature, steps, distance, and speed to
+`/api/esp32/ingest` every 500 ms. The script does not read `.env`: if your
+`ESP32_INGEST_SECRET` differs from the default baked into the script, pass it
+explicitly (`ESP32_INGEST_SECRET=<value> node fake-live-feed.mjs`). Stop it
+with Ctrl+C.
+
 ### Stop everything
 
 ```bash
@@ -186,9 +219,7 @@ database*) or edit `prisma/seed.ts` back to your email.
 
 ## What's **not** required for a code review
 
-- The Python service (`python-service/`) is a legacy BLE/serial bridge. The
-  live training panel now talks to the ESP32 directly over WiFi, so you can
-  ignore or stop the `python-service` container without breaking anything.
+- An Anthropic API key. Only the chatbot and AI nutrition need it.
 - The hardware wristband is optional. The live training panel will show
   "Waiting for wristband…" if no device is connected; everything else works
   unchanged.

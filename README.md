@@ -15,11 +15,17 @@ while athletes train.
   and ACWR-based alert levels trended over time.
 - **Live training panel** — single-page, real-time stream of the athlete's
   heart rate (Polar OH1), body-surface temperature (MLX90614), and motion
-  (MPU-6050 step / distance / speed) during a session.
+  (MPU-6050 step / distance / speed) during a session. Coaches can follow
+  athletes training live from their own dashboard.
 - **Session import** — Excel / PDF ingestion for historical session data
-  (including ZIP bundles of per-athlete exports).
+  (including ZIP bundles of per-athlete exports), plus body-composition import.
+- **Export** — PDF and Excel reports per athlete, per group, and per session.
 - **Wellness + alerts** — athletes submit self-reports, coaches get
   notifications, and system alerts flag training-load spikes.
+- **AI features** (optional, need `ANTHROPIC_API_KEY`) — a coach chatbot that
+  answers questions about the squad's data, and per-athlete nutrition
+  recommendations. Without the key the chatbot is disabled and nutrition
+  falls back to rule-based recommendations.
 
 ## Tech stack
 
@@ -32,6 +38,9 @@ while athletes train.
 | ORM | Prisma 7 |
 | Database | PostgreSQL 16 |
 | Charts | Recharts |
+| AI | Anthropic Claude API (`@anthropic-ai/sdk`) |
+| Export | pdfkit (PDF), exceljs (Excel) |
+| Tests | Vitest |
 | Hardware | ESP32-C3 PRO MINI + Polar OH1 (BLE) + MLX90614 (I2C) + MPU-6050 (I2C) |
 | Firmware transport | WiFi HTTP → Next.js ingest endpoint |
 | DevOps | Docker + Docker Compose |
@@ -53,10 +62,8 @@ while athletes train.
                                                                 └───────────────┘
 ```
 
-There is also a legacy FastAPI service (`python-service/`) that used to handle
-the Polar and ESP32 connections before the firmware moved them on-device. It is
-no longer required for the live training path but remains in the repo for
-reference.
+The ESP32 talks to the Next.js app directly over WiFi — no host-side Bluetooth
+bridge or extra service is needed.
 
 ## Getting started
 
@@ -68,6 +75,17 @@ Two separate guides live in [docs/](docs/):
 - **[docs/HARDWARE.md](docs/HARDWARE.md)** — flash the wristband firmware,
   pair the Polar OH1, and stream live data from the ESP32. Optional — the web
   app works end-to-end with seeded data alone.
+
+Quick start (details in DEVELOPMENT.md):
+
+```bash
+cp .env.example .env          # then fill in the secrets
+docker compose up -d
+docker compose exec app npx prisma db push
+docker compose exec app npm run db:seed
+```
+
+Then open <http://localhost:3000>.
 
 ## Dev credentials (seeded)
 
@@ -86,15 +104,18 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full setup.
 
 ```
 athlete-flow/
-├── app/                  # Next.js App Router (pages + API routes)
+├── app/                  # Next.js App Router (pages + API routes under app/api)
 ├── components/           # React components
-├── lib/                  # Auth, Prisma singleton, small utilities
+├── lib/                  # Auth, Prisma singleton, AI helpers, utilities
 ├── prisma/
 │   ├── schema.prisma     # Database schema
 │   ├── seed.ts           # Programmatic seed (recommended)
+│   ├── seed-presentation.ts  # Larger demo dataset (wipes domain data)
+│   ├── fix-conditions.ts # One-off data fix for wellness conditions
 │   └── seed.sql          # SQL dump of a freshly seeded DB (shortcut)
-├── arduino_esp32/        # Wristband firmware (ESP32-C3, Arduino)
-├── python-service/       # Legacy FastAPI BLE/serial service (optional)
+├── __tests__/            # Vitest unit tests
+├── arduino_esp32/        # Wristband firmware (ESP32-C3; Arduino IDE or PlatformIO)
+├── fake-live-feed.mjs    # Simulates the wristband for testing without hardware
 └── docs/
     ├── DEVELOPMENT.md
     └── HARDWARE.md

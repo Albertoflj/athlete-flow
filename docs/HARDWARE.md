@@ -51,7 +51,27 @@ MLX at `0x5A`.
 
 No additional pull-ups are needed — both breakout boards include them.
 
-## Arduino IDE setup
+## Toolchain
+
+The firmware can be built with either the **Arduino IDE** or **PlatformIO**.
+Both compile the same source file,
+`arduino_esp32/polar_ble_test/polar_ble_test.ino`.
+
+### Option A — PlatformIO
+
+The project config is
+[`arduino_esp32/polar_ble_test/platformio.ini`](../arduino_esp32/polar_ble_test/platformio.ini).
+It pins the board (`esp32-c3-devkitc-02`), the libraries, and the USB CDC
+flags, so no manual setup is needed. `src/main.cpp` is a symlink to the
+`.ino` file.
+
+```bash
+cd arduino_esp32/polar_ble_test
+pio run -t upload        # build + flash
+pio device monitor       # serial output at 115200 baud
+```
+
+### Option B — Arduino IDE
 
 1. Install the **ESP32 board package** (by Espressif Systems) via Boards
    Manager.
@@ -73,13 +93,18 @@ No additional pull-ups are needed — both breakout boards include them.
 The firmware lives at
 [`arduino_esp32/polar_ble_test/polar_ble_test.ino`](../arduino_esp32/polar_ble_test/polar_ble_test.ino).
 
-Before flashing, open it and fill in the four placeholders:
+Before flashing, open it and edit the config block near the top:
 
 ```c
-#define WIFI_SSID      "YOUR_WIFI_SSID"
-#define WIFI_PASSWORD  "YOUR_WIFI_PASSWORD"
-#define INGEST_HOST    "YOUR_APP_HOST_IP"   // e.g. 192.168.1.42
-#define INGEST_SECRET  "YOUR_INGEST_SECRET" // must match .env
+static const char* WIFI_SSIDS[] = {       // tried in order, first match wins
+  "YOUR_WIFI_SSID",
+};
+#define WIFI_PASSWORD        "YOUR_WIFI_PASSWORD"
+#define INGEST_MDNS_HOST     "Your-Laptop-Name"  // resolved as Your-Laptop-Name.local
+#define INGEST_HOST_FALLBACK "192.168.1.42"      // used if discovery fails
+#define INGEST_PORT          3000
+#define INGEST_SECRET        "YOUR_INGEST_SECRET" // must match .env
+#define ATHLETE_ID           1                    // athlete the readings belong to
 ```
 
 **Do not commit real values.** They are personal credentials and a shared
@@ -87,10 +112,16 @@ secret. Keep your edits local (the `.ino` file is tracked, so either revert
 before committing or use `git update-index --skip-worktree` on your local
 copy).
 
-### Picking the host IP
+### How the wristband finds the app
 
-`INGEST_HOST` is the IP your development machine shows on the local network —
-the ESP32 connects to it directly over WiFi.
+After joining WiFi, the firmware looks for your laptop in this order:
+
+1. **mDNS** — resolves `INGEST_MDNS_HOST.local` (3 attempts). On macOS the
+   name is shown in *System Settings → General → Sharing → Local hostname*.
+2. **Subnet scan** — probes the local subnet for a server on port 3000.
+3. **Fallback IP** — `INGEST_HOST_FALLBACK`.
+
+To find your laptop's LAN IP for the fallback:
 
 ```bash
 # macOS
@@ -113,7 +144,9 @@ openssl rand -hex 32
 Paste it into both `.env` and `polar_ble_test.ino` before flashing. If you
 change it later, re-flash.
 
-### Flash
+### Flash (Arduino IDE)
+
+With PlatformIO, `pio run -t upload` does all of this (see *Toolchain*).
 
 1. Plug the ESP32-C3 into USB-C.
 2. *Tools → Port* → pick `/dev/cu.usbmodem*` (macOS) or `/dev/ttyACM*` (Linux).
@@ -153,7 +186,8 @@ just omitted from the JSON.
 
 ## Seeing it in the app
 
-The firmware hard-codes `athleteId = 1` (Alexandru Popescu in the seed data).
+The firmware sends `ATHLETE_ID` (default `1`, Alexandru Popescu in the seed
+data).
 Log in as Popescu (`athlete@athlete.com` / `athlete`) or as the coach
 (`coach@athleteflow.com` / `Coach123!`) and open his profile. The Live
 Training Panel will flip from "Waiting for wristband…" to "Wristband
@@ -168,7 +202,8 @@ real time; **Stop & Save** writes the session to the DB.
 
 ESP32 can't reach your laptop. Check:
 - Both devices on the same WiFi.
-- `INGEST_HOST` is your laptop's LAN IP, not `localhost`.
+- `INGEST_MDNS_HOST` matches your laptop's local hostname, or
+  `INGEST_HOST_FALLBACK` is its LAN IP (never `localhost`).
 - Firewall isn't blocking inbound TCP/3000 (macOS: System Settings → Network
   → Firewall).
 - Next.js is actually running (`curl http://localhost:3000`).
