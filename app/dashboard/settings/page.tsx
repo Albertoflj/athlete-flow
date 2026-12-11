@@ -67,26 +67,26 @@ export default function SettingsPage() {
       <div className="max-w-screen-md mx-auto px-6 lg:px-10 py-8 space-y-8">
         <div>
           <h1 className="font-display font-bold text-4xl tracking-tight leading-none text-af-text">
-            Setări
+            Settings
           </h1>
           <p className="text-af-muted text-sm mt-2">
-            Gestionează preferințele contului tău.
+            Manage your account preferences.
           </p>
         </div>
 
-        {/* ── Secțiune GDPR ── */}
+        {/* ── GDPR section ── */}
         <section className="bg-af-surface border border-af-border rounded-2xl p-6">
           <h2 className="flex items-center gap-2 text-xs font-semibold text-af-dim uppercase tracking-widest mb-4">
             <IconShieldLock size={13} />
-            Date personale (GDPR)
+            Personal data (GDPR)
           </h2>
 
           <p className="text-sm text-af-muted leading-relaxed mb-5">
-            Conform Regulamentului General privind Protecția Datelor, ai dreptul
-            să soliciți ștergerea integrală a contului tău și a tuturor datelor
-            biometrice asociate (frecvență cardiacă, temperatură corporală,
-            mișcare, măsurători antropometrice, condiții și recomandări
-            nutriționale). Această acțiune este <strong>ireversibilă</strong>.
+            Under the General Data Protection Regulation, you have the right to
+            request the complete deletion of your account and all associated
+            biometric data (heart rate, body temperature, motion, anthropometric
+            measurements, conditions and nutrition recommendations). This action
+            is <strong>irreversible</strong>.
           </p>
 
           <button
@@ -96,7 +96,7 @@ export default function SettingsPage() {
             className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest bg-rose-500/10 text-rose-400 border border-rose-500/30 px-5 py-2.5 rounded-xl hover:bg-rose-500/20 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <IconTrash size={14} />
-            Șterge contul și datele
+            Delete account and data
           </button>
 
           {error && (
@@ -120,16 +120,16 @@ export default function SettingsPage() {
                 <IconAlertTriangle size={20} className="text-rose-400" />
               </div>
               <h3 className="font-display font-bold text-lg text-af-text">
-                Confirmare ștergere cont
+                Confirm account deletion
               </h3>
             </div>
 
             <p className="text-sm text-af-muted leading-relaxed mb-6">
-              Această acțiune este ireversibilă. Vor fi șterse permanent:
-              profilul tău, toate sesiunile de antrenament, măsurătorile,
-              condițiile, recomandările nutriționale și notificările.
+              This action is irreversible. The following will be permanently
+              deleted: your profile, all training sessions, measurements,
+              conditions, nutrition recommendations and notifications.
               <br /><br />
-              Ești sigur că vrei să continui?
+              Are you sure you want to continue?
             </p>
 
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
@@ -139,7 +139,7 @@ export default function SettingsPage() {
                 disabled={deleting}
                 className="px-5 py-2.5 rounded-xl border border-af-border bg-af-base text-sm font-medium text-af-text hover:border-af-border-strong transition-colors disabled:opacity-50 cursor-pointer"
               >
-                Anulează
+                Cancel
               </button>
               <button
                 type="button"
@@ -148,7 +148,7 @@ export default function SettingsPage() {
                 className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-bold uppercase tracking-widest hover:bg-rose-600 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {deleting ? <Spinner size="sm" /> : <IconTrash size={14} />}
-                {deleting ? "Se șterge…" : "Șterge definitiv"}
+                {deleting ? "Deleting…" : "Delete permanently"}
               </button>
             </div>
           </div>

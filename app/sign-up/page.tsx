@@ -195,10 +195,10 @@ export default function SignUpPage() {
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border border-af-border bg-af-base accent-af-accent cursor-pointer focus:outline-none focus:ring-1 focus:ring-af-accent/30"
                 />
                 <span className="text-[0.7rem] leading-snug text-af-muted">
-                  Sunt de acord cu prelucrarea datelor mele biometrice (frecvență cardiacă,
-                  temperatură corporală, mișcare) în scopul monitorizării antrenamentelor sportive,
-                  conform Regulamentului General privind Protecția Datelor (GDPR). Pot solicita
-                  oricând ștergerea integrală a datelor din pagina de setări.
+                  I agree to the processing of my biometric data (heart rate, body
+                  temperature, motion) for the purpose of training session monitoring,
+                  in accordance with the General Data Protection Regulation (GDPR). I can
+                  request full deletion of my data at any time from the settings page.
                 </span>
               </label>
             </div>
